@@ -11,6 +11,7 @@ from app.config import Settings
 
 request_id_context: ContextVar[str] = ContextVar("request_id", default="-")
 _REDIS_URL = re.compile(r"""rediss?://[^\s<>'"]+""", re.IGNORECASE)
+_POSTGRES_URL = re.compile(r"""postgres(?:ql)?(?:\+\w+)?://[^\s<>'"]+""", re.IGNORECASE)
 
 
 class AppLogFormatter(logging.Formatter):
@@ -29,7 +30,9 @@ class AppLogFormatter(logging.Formatter):
             "level": record.levelname,
             "module": record.name,
             "request_id": request_id_context.get(),
-            "message": _REDIS_URL.sub("[redis-url]", record.getMessage()),
+            "message": _POSTGRES_URL.sub(
+                "[postgres-url]", _REDIS_URL.sub("[redis-url]", record.getMessage())
+            ),
         }
 
         for key in (

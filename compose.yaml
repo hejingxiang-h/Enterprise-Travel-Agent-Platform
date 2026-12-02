@@ -1,0 +1,141 @@
+x-redis-environment: &redis-environment
+  COMPOSE_REDIS_PASSWORD: ${COMPOSE_REDIS_PASSWORD:?Set COMPOSE_REDIS_PASSWORD in .env}
+x-backend: &backend-image
+  image: enterprise-travel-backend:2.6
+  init: true
+
+services:
+  frontend:
+    build: ./frontend
+    image: enterprise-travel-frontend:2.6
+    ports:
+      - "127.0.0.1:${COMPOSE_FRONTEND_PORT:-8080}:80"
+    networks: [web]
+    depends_on:
+      backend: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD", "wget", "-qO", "/dev/null", "http://127.0.0.1/"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+  backend:
+    <<: *backend-image
+    build: ./backend
+    environment:
+      <<: *redis-environment
+      COMPOSE_DB_NAME: ${COMPOSE_DB_NAME:-travel}
+      COMPOSE_APP_RUNTIME_PASSWORD: ${COMPOSE_APP_RUNTIME_PASSWORD:?Set COMPOSE_APP_RUNTIME_PASSWORD in .env}
+      HOST: 0.0.0.0
+      PORT: "8000"
+      LOG_FORMAT: json
+    networks: [web, database, queue]
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+      redis: {condition: service_healthy}
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "from urllib.request import urlopen; [urlopen('http://127.0.0.1:8000/api/v1/health/'+p, timeout=4).close() for p in ('live','ready')]"
+      interval: 5s
+      timeout: 6s
+      retries: 15
+  postgres:
+    image: pgvector/pgvector:0.8.6-pg16@sha256:ccc6e83d6e35e931dc7c5def2022729d5a6c370318d099181995567ff1fb4d6b
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_DB: ${COMPOSE_DB_NAME:-travel}
+      POSTGRES_PASSWORD: ${COMPOSE_POSTGRES_PASSWORD:?Set COMPOSE_POSTGRES_PASSWORD in .env}
+      POSTGRES_INITDB_ARGS: "--encoding=UTF8 --locale=C"
+      COMPOSE_APP_RUNTIME_PASSWORD: ${COMPOSE_APP_RUNTIME_PASSWORD:?Set COMPOSE_APP_RUNTIME_PASSWORD in .env}
+      COMPOSE_APP_MIGRATOR_PASSWORD: ${COMPOSE_APP_MIGRATOR_PASSWORD:?Set COMPOSE_APP_MIGRATOR_PASSWORD in .env}
+    networks: [database]
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      - ./deploy/compose/postgres-init.sh:/docker-entrypoint-initdb.d/10-roles.sh:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
+      interval: 3s
+      timeout: 3s
+      retries: 25
+  redis:
+    image: redis:8.4.0-alpine@sha256:4eec4565e45aa0b3966554c866bc73211e281b0b3d89fe9a33c982e6faca809d
+    environment: *redis-environment
+    networks: [queue]
+    volumes:
+      - redis-data:/data
+    command:
+      - sh
+      - -ec
+      - |
+        case "$$COMPOSE_REDIS_PASSWORD" in *[!a-zA-Z0-9_-]*|'') echo "Use a URL-safe Redis password" >&2; exit 1;; esac
+        umask 077
+        printf 'requirepass %s\nappendonly yes\nappendfsync everysec\nsave 60 1\nmaxmemory 128mb\nmaxmemory-policy noeviction\ndir /data\n' "$$COMPOSE_REDIS_PASSWORD" >/tmp/redis-local.conf
+        chown redis:redis /tmp/redis-local.conf
+        exec docker-entrypoint.sh redis-server /tmp/redis-local.conf
+    healthcheck:
+      test: ["CMD-SHELL", "REDISCLI_AUTH=\"$$COMPOSE_REDIS_PASSWORD\" redis-cli ping | grep -qx PONG"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+  worker:
+    <<: *backend-image
+    environment:
+      <<: *redis-environment
+      COMPOSE_DB_NAME: ${COMPOSE_DB_NAME:-travel}
+      COMPOSE_APP_RUNTIME_PASSWORD: ${COMPOSE_APP_RUNTIME_PASSWORD:?Set COMPOSE_APP_RUNTIME_PASSWORD in .env}
+      DATABASE_POOL_SIZE: "1"
+      DATABASE_MAX_OVERFLOW: "0"
+      LOG_FORMAT: json
+      CELERY_DEPLOYMENT_PROBE: ${CELERY_DEPLOYMENT_PROBE:-false}
+      CELERY_VISIBILITY_TIMEOUT: ${CELERY_VISIBILITY_TIMEOUT:-120}
+    command: ["python", "-m", "app.workers", "worker", "--pool=prefork", "--concurrency=2", "--hostname=worker@%h"]
+    stop_grace_period: 30s
+    networks: [queue, database]
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+      redis: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD", "python", "/app/docker-entrypoint.py", "python", "-m", "app.workers.deployment_health", "worker"]
+      interval: 10s
+      timeout: 6s
+      retries: 8
+  beat:
+    <<: *backend-image
+    environment:
+      <<: *redis-environment
+      LOG_FORMAT: json
+      CELERY_VISIBILITY_TIMEOUT: ${CELERY_VISIBILITY_TIMEOUT:-120}
+    command: ["python", "-m", "app.workers", "beat", "--pidfile=/app/.celery/beat.pid"]
+    stop_grace_period: 20s
+    networks: [queue]
+    volumes:
+      - beat-data:/app/.celery
+    depends_on:
+      redis: {condition: service_healthy}
+      worker: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD", "python", "-m", "app.workers.deployment_health", "beat"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+  migrate:
+    <<: *backend-image
+    environment:
+      COMPOSE_DB_NAME: ${COMPOSE_DB_NAME:-travel}
+      COMPOSE_APP_MIGRATOR_PASSWORD: ${COMPOSE_APP_MIGRATOR_PASSWORD:?Set COMPOSE_APP_MIGRATOR_PASSWORD in .env}
+    command: ["sh", "-ec", "alembic upgrade head && alembic current"]
+    networks: [database]
+    depends_on:
+      postgres: {condition: service_healthy}
+    restart: "no"
+
+networks:
+  web: {}
+  database: {internal: true}
+  queue: {internal: true}
+volumes:
+  postgres-data: {}
+  redis-data: {}
+  beat-data: {}

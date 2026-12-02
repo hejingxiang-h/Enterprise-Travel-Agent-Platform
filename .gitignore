@@ -18,3 +18,4 @@ Thumbs.db
 logs/
 uploads/
 tmp_uploads/
+deploy/compose/backups/

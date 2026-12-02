@@ -42,4 +42,4 @@ def test_alembic_revision_and_offline_upgrade_downgrade() -> None:
     output.seek(0)
     output.truncate()
     command.downgrade(config, "head:base", sql=True)
-    assert "DROP EXTENSION vector RESTRICT" in output.getvalue()
+    assert "DROP EXTENSION" not in output.getvalue()

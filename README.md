@@ -4,7 +4,21 @@
 
 ## 当前状态
 
-**阶段 2.5 已完成 Redis 与 Celery 基础设施，待人工验收。** 当前可运行前端演示、后端健康检查，以及独立的 Worker 和 Beat。业务表、真实登录与差旅业务留待后续阶段。
+**阶段 2.6 提供 Docker Compose 本地开发环境，待人工验收。** 前端演示、后端 API、PostgreSQL、Redis、Worker 和 Beat 可统一启动。业务表、真实登录与差旅业务留待后续阶段。
+
+## Docker Compose 本地启动
+
+使用 Docker Desktop 的 Linux 容器模式。在仓库根目录复制 `.env.example` 为 `.env`，填写四个独立随机的 `COMPOSE_*_PASSWORD`，Redis 口令仅使用字母、数字、横线和下划线。此配置用于本地开发。
+
+```sh
+docker compose config --quiet
+docker compose build
+docker compose up -d --wait
+docker compose ps -a
+docker compose logs migrate
+```
+
+打开 [本地工作台](http://127.0.0.1:8080/) 或 [就绪检查](http://127.0.0.1:8080/api/v1/health/ready)。`migrate` 成功后退出，其余六项服务应通过健康检查。停止并移除容器用 `docker compose down`，命名卷保留。使用 `docker compose down -v` 会同时删除 PostgreSQL、Redis 和 Beat 数据卷。
 
 ## 技术栈与目录
 
@@ -66,6 +80,12 @@ Beat 默认每 60 秒投递一次只读 `system.health_check`，结果默认保�
 ## 阶段更新日志
 
 按阶段从新到旧记录已交付的内容。后续计划见[开发路线图](docs/DEVELOPMENT_ROADMAP.md)。
+
+### 阶段 2.6 · Docker Compose 容器化部署
+
+- 使用 Node 和 Nginx 多阶段镜像交付前端，后端、Worker、Beat 和迁移复用非 root Python 镜像。
+- 独立迁移支持 DBA 预装或由迁移创建的 pgvector，降级保留扩展。PostgreSQL、Redis 与 Beat 使用命名卷。
+- 提供备份与隔离恢复脚本、Redis 持久化和 Worker 故障实验。 [容器化验收报告](docs/reviews/PHASE2_6_DOCKER_REVIEW.md)
 
 ### 阶段 2.5 · Redis 与 Celery
 

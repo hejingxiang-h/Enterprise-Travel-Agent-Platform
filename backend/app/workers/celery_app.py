@@ -7,7 +7,6 @@ from app.workers.task_base import PlatformTask
 
 SYSTEM_QUEUE = "travel.system"
 HEALTH_TASK = "system.health_check"
-VISIBILITY_TIMEOUT = 120
 
 
 def create_celery_app(settings: Settings | None = None) -> Celery:
@@ -53,13 +52,13 @@ def create_celery_app(settings: Settings | None = None) -> Celery:
         broker_connection_max_retries=5,
         broker_pool_limit=settings.redis_max_connections,
         broker_transport_options={
-            "visibility_timeout": VISIBILITY_TIMEOUT,
+            "visibility_timeout": settings.celery_visibility_timeout,
             "socket_connect_timeout": settings.redis_connect_timeout,
             "socket_timeout": settings.redis_socket_timeout,
             "max_retries": 3,
         },
-        result_backend_transport_options={"visibility_timeout": VISIBILITY_TIMEOUT},
-        visibility_timeout=VISIBILITY_TIMEOUT,
+        result_backend_transport_options={"visibility_timeout": settings.celery_visibility_timeout},
+        visibility_timeout=settings.celery_visibility_timeout,
         redis_socket_connect_timeout=settings.redis_connect_timeout,
         redis_socket_timeout=settings.redis_socket_timeout,
         redis_max_connections=settings.redis_max_connections,
@@ -83,4 +82,13 @@ def create_celery_app(settings: Settings | None = None) -> Celery:
             "ssl_check_hostname": True,
         }
     app.autodiscover_tasks(["app.workers"], force=True)
+    if settings.celery_deployment_probe and settings.app_env != "production":
+        from app.workers.deployment_database_probe import database_probe
+        from app.workers.deployment_probe import recovery_probe
+
+        app.task(bind=True, name="system.deployment_probe")(recovery_probe)
+        app.task(bind=True, name="system.deployment_probe_requeue", reject_on_worker_lost=True)(
+            recovery_probe
+        )
+        app.task(bind=True, name="system.deployment_database_probe")(database_probe)
     return app

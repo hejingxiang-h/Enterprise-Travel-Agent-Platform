@@ -157,10 +157,14 @@ def test_formatter_redacts_broker_url() -> None:
         logging.ERROR,
         __file__,
         1,
-        "Cannot connect to %s",
-        ("redis://:my-private-password@127.0.0.1:56379/1",),
+        "Cannot connect to %s or %s",
+        (
+            "redis://:my-private-password@127.0.0.1:56379/1",
+            "postgresql+asyncpg://app_runtime:private-db-password@postgres/travel",
+        ),
         None,
     )
     text = AppLogFormatter("json").format(record)
     assert "[redis-url]" in text
     assert "redis://" not in text and "my-private-password" not in text
+    assert "[postgres-url]" in text and "private-db-password" not in text

@@ -51,6 +51,8 @@ class Settings(BaseSettings):
     celery_result_backend: SecretStr | None = None
     celery_result_expires: int = Field(default=3600, ge=60, le=86400)
     celery_health_interval: int = Field(default=60, ge=1)
+    celery_visibility_timeout: int = Field(default=120, ge=20)
+    celery_deployment_probe: bool = False
     secret_key: SecretStr | None = None
 
     @field_validator("redis_url", "celery_broker_url", "celery_result_backend")

@@ -9,30 +9,34 @@ depends_on = None
 
 
 def upgrade() -> None:
-    """校验服务端扩展包可用，再由本修订创建并登记扩展。"""
+    """接受兼容的 DBA 预装扩展，缺失时按权限创建。"""
     op.execute(
         """
         DO $$
+        DECLARE
+            installed text;
+            extension_schema text;
+            available text;
         BEGIN
-            IF NOT EXISTS (
-                SELECT 1 FROM pg_catalog.pg_available_extensions
-                WHERE name = 'vector' AND default_version IS NOT NULL
-            ) THEN
-                RAISE EXCEPTION 'pgvector extension package is not available on this server';
-            END IF;
-            IF EXISTS (
-                SELECT 1 FROM pg_catalog.pg_extension WHERE extname = 'vector'
-            ) THEN
-                RAISE EXCEPTION 'pgvector already installed; review extension ownership first';
+            SELECT e.extversion, n.nspname INTO installed, extension_schema
+              FROM pg_catalog.pg_extension AS e
+              JOIN pg_catalog.pg_namespace AS n ON n.oid = e.extnamespace
+             WHERE e.extname = 'vector';
+            IF installed IS NULL THEN
+                SELECT default_version INTO available
+                  FROM pg_catalog.pg_available_extensions WHERE name = 'vector';
+                IF available IS NULL OR available !~ '^0[.]8[.][0-9]+$' THEN
+                    RAISE EXCEPTION 'Install an available pgvector 0.8.x package before migrating';
+                END IF;
+                CREATE EXTENSION vector WITH SCHEMA public;
+            ELSIF installed !~ '^0[.]8[.][0-9]+$' OR extension_schema <> 'public' THEN
+                RAISE EXCEPTION 'Expected pgvector 0.8.x in schema public';
             END IF;
         END
         $$;
         """
     )
-    # 显式创建可确保回滚只移除由本修订管理的扩展。
-    op.execute("CREATE EXTENSION vector WITH SCHEMA public")
 
 
 def downgrade() -> None:
-    """仅在没有依赖对象时移除由本修订创建的扩展。"""
-    op.execute("DROP EXTENSION vector RESTRICT")
+    """保留共享扩展与依赖数据，回滚仅改变 Alembic 修订记录。"""
