@@ -4,11 +4,11 @@
 
 ## 当前状态
 
-**阶段 2.2 已完成 Vue 3 前端初始化，待人工验收。** 当前可运行演示工作台和登录占位页。真实登录、后端接口与差旅业务留待后续阶段接入。
+**阶段 2.3 已完成 FastAPI 后端基础工程，待人工验收。** 当前可独立运行前端演示和后端健康检查。真实登录、数据库与缓存连接、差旅业务留待后续阶段接入。
 
 ## 技术栈与目录
 
-前端采用 Vue 3、TypeScript、Vite、Element Plus、Pinia、Vue Router 和 Axios，使用 ESLint 与 Prettier 检查代码。后端计划采用 Python、FastAPI、SQLAlchemy、Alembic、PostgreSQL、pgvector、Redis 和 Celery。Agent 计划使用 LangGraph 和 LangChain，配合 Tool Gateway 和 MCP。可观测性计划采用 OpenTelemetry、Langfuse、Prometheus 和 Grafana。
+前端采用 Vue 3、TypeScript、Vite、Element Plus、Pinia、Vue Router 和 Axios，使用 ESLint 与 Prettier 检查代码。后端基础工程采用 Python、FastAPI、Uvicorn 和 Pydantic，依赖由 uv 管理，测试使用 Pytest 与 HTTPX，代码检查使用 Ruff。SQLAlchemy 和 Alembic 已作为依赖预留。PostgreSQL、pgvector、Redis 和 Celery 计划在后续阶段接入。Agent 计划使用 LangGraph 和 LangChain，配合 Tool Gateway 和 MCP。可观测性计划采用 OpenTelemetry、Langfuse、Prometheus 和 Grafana。
 
 | 路径 | 职责 |
 | --- | --- |
@@ -32,9 +32,29 @@ npm run dev
 
 在 `frontend/` 目录可运行 `npm run build`、`npm run type-check`、`npm run lint` 和 `npm run format:check`。生产构建完成后，运行 `npm run preview`，默认在 [本地预览](http://localhost:4173/) 查看。
 
+## 本地运行后端
+
+准备 Python 3.12 或更高版本及 uv。阶段 2.3 在 Python 3.13.12 和 uv 0.13.12 上验证。
+
+```sh
+cd backend
+uv sync --extra dev --locked --no-python-downloads
+uv run --no-sync python -m app.main
+```
+
+默认监听 `127.0.0.1:8000`。可访问 [Swagger UI](http://127.0.0.1:8000/docs)、[存活检查](http://127.0.0.1:8000/api/v1/health/live) 和 [就绪检查](http://127.0.0.1:8000/api/v1/health/ready)。当前就绪检查仅确认应用初始化。配置说明及 Windows 项目内 uv 的调用方式见 [后端验收报告](docs/reviews/PHASE2_3_BACKEND_REVIEW.md)。
+
+在 `backend/` 目录运行 `uv run --no-sync pytest`、`uv run --no-sync ruff check .` 和 `uv run --no-sync ruff format --check .` 可复核测试与代码质量。
+
 ## 阶段更新日志
 
 按阶段从新到旧记录已交付的内容。后续计划见[开发路线图](docs/DEVELOPMENT_ROADMAP.md)。
+
+### 阶段 2.3 · FastAPI 后端基础工程
+
+- 搭建应用工厂、版本化路由、Lifespan、Settings 和 OpenAPI，使用 `pyproject.toml` 与 `uv.lock` 管理依赖。
+- 加入统一响应与异常处理、CORS、Request ID、结构化日志和请求耗时记录。提供应用存活与就绪检查。
+- 14 项 Pytest 测试、Ruff 和依赖检查通过。使用 Uvicorn 实测两个健康接口均返回 200。 [后端验收报告](docs/reviews/PHASE2_3_BACKEND_REVIEW.md)
 
 ### 阶段 2.2 · Vue 3 前端工程
 
