@@ -4,11 +4,11 @@
 
 ## 当前状态
 
-**第一阶段 V1.2 设计已完成。第二阶段 2.1 已建立项目骨架与开发规范，待人工验收。** 当前仓库提供设计文档、目录骨架和配置变量示例。可运行工程将在后续小阶段初始化。
+**阶段 2.2 已完成 Vue 3 前端初始化，待人工验收。** 当前可运行演示工作台和登录占位页。真实登录、后端接口与差旅业务留待后续阶段接入。
 
 ## 技术栈与目录
 
-计划使用 Vue 3、TypeScript、Element Plus 和 Pinia 构建前端，使用 Python、FastAPI、SQLAlchemy、Alembic、PostgreSQL、pgvector、Redis 和 Celery 构建后端。Agent 使用 LangGraph 和 LangChain，配合 Tool Gateway 和 MCP。可观测性采用 OpenTelemetry、Langfuse、Prometheus 和 Grafana。
+前端采用 Vue 3、TypeScript、Vite、Element Plus、Pinia、Vue Router 和 Axios，使用 ESLint 与 Prettier 检查代码。后端计划采用 Python、FastAPI、SQLAlchemy、Alembic、PostgreSQL、pgvector、Redis 和 Celery。Agent 计划使用 LangGraph 和 LangChain，配合 Tool Gateway 和 MCP。可观测性计划采用 OpenTelemetry、Langfuse、Prometheus 和 Grafana。
 
 | 路径 | 职责 |
 | --- | --- |
@@ -18,11 +18,25 @@
 | `tests/` · `deploy/` | 端到端测试与夹具，以及本地部署和遥测配置 |
 | `docs/` · [AGENTS.md](AGENTS.md) | 设计、评审及全局开发规范 |
 
-## 开发阶段与本地运行计划
+## 本地运行前端
 
-第一阶段完成设计，第二阶段从目录和规范起步。后续按[开发路线图](docs/DEVELOPMENT_ROADMAP.md)交付可运行工程和 MVP。届时将提供依赖安装、使用 `.env.example` 配置开发环境、启动本地服务及运行测试的命令。当前的环境变量文件使用安全示例和空占位值。
+使用 Node.js 22.13 或更高的 22.x 版本，或 Node.js 24 及以上。已在 Node.js 24.22.3 和 npm 10.5.2 下验证。先用 `node --version` 检查当前终端使用的版本。
 
-本次骨架详见[阶段 2.1 验收报告](docs/reviews/PHASE2_1_PROJECT_SKELETON_REVIEW.md)。
+```sh
+cd frontend
+npm ci
+npm run dev
+```
+
+保持终端运行，打开 Vite 输出的地址，默认是 [工作台](http://localhost:5173/) 和 [登录占位页](http://localhost:5173/login)。页面统计和最近任务使用标记的演示数据。启动演示无需配置后端或凭据。
+
+在 `frontend/` 目录可运行 `npm run build`、`npm run type-check`、`npm run lint` 和 `npm run format:check`。生产构建完成后，运行 `npm run preview`，默认在 [本地预览](http://localhost:4173/) 查看。
+
+## 开发阶段
+
+- 第一阶段交付 V1.2 设计。 [最终评审](docs/reviews/PHASE1_FINAL_REVIEW.md)
+- 阶段 2.1 建立项目骨架与开发规范。 [骨架验收报告](docs/reviews/PHASE2_1_PROJECT_SKELETON_REVIEW.md)
+- 阶段 2.2 初始化前端工程、统一 HTTP 客户端和演示页面。 [前端验收报告](docs/reviews/PHASE2_2_FRONTEND_REVIEW.md)
 
 ## MVP 计划
 

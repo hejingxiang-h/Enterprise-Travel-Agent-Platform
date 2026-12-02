@@ -1,0 +1,217 @@
+/* 公用颜色与间距保持工作台和登录页视觉一致。 */
+:root {
+  font-family: Inter, 'Microsoft YaHei', 'PingFang SC', system-ui, sans-serif;
+  color: #172b3a;
+  background: #f3f6f7;
+  font-synthesis: none;
+  --accent: #087561;
+  --muted: #536673;
+  --line: #e0e8ec;
+}
+
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+}
+a {
+  color: inherit;
+}
+a:focus-visible {
+  outline: 3px solid #36a58d;
+  outline-offset: 4px;
+}
+h1,
+h2,
+p {
+  margin: 0;
+}
+
+.workspace {
+  display: grid;
+  grid-template-columns: 224px minmax(0, 1fr);
+  min-height: 100vh;
+}
+
+.sidebar {
+  padding: 26px 18px;
+  background: #102735;
+  color: #ecf4f6;
+}
+.brand {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  margin-bottom: 36px;
+}
+.brand small {
+  display: block;
+  margin-top: 3px;
+  color: #b0c4cc;
+}
+.brand-mark {
+  display: inline-grid;
+  width: 40px;
+  height: 40px;
+  place-items: center;
+  border-radius: 10px;
+  background: var(--accent);
+  color: white;
+  font-weight: 700;
+}
+
+.nav-link {
+  display: block;
+  padding: 11px 12px;
+  border-radius: 8px;
+  text-decoration: none;
+}
+.nav-link.router-link-exact-active {
+  background: #244756;
+  color: white;
+}
+.workspace-body {
+  min-width: 0;
+}
+.topbar {
+  display: flex;
+  min-height: 66px;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 12px 32px;
+  background: white;
+  border-bottom: 1px solid var(--line);
+}
+.user-area {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 14px;
+}
+.avatar {
+  display: grid;
+  width: 32px;
+  height: 32px;
+  place-items: center;
+  border-radius: 50%;
+  color: #06594b;
+  background: #dff0eb;
+}
+.text-link {
+  color: var(--accent);
+  text-underline-offset: 3px;
+}
+.content {
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 36px 32px;
+}
+.dashboard {
+  display: grid;
+  gap: 24px;
+}
+.page-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+.page-heading h1,
+.login-panel h1 {
+  font-size: clamp(22px, 3vw, 32px);
+}
+.page-heading p,
+.login-panel p {
+  margin-top: 8px;
+  color: var(--muted);
+  line-height: 1.6;
+}
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+.metric-card,
+.task-panel,
+.login-panel {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: white;
+}
+.metric-card {
+  padding: 20px;
+}
+.metric-card h2 {
+  font-size: 15px;
+  font-weight: 600;
+}
+.metric-card strong {
+  display: block;
+  margin-block: 10px;
+  font-size: 29px;
+}
+.metric-card p {
+  color: var(--muted);
+  font-size: 13px;
+}
+.task-panel {
+  min-width: 0;
+  padding: 20px;
+}
+.panel-heading {
+  margin-bottom: 10px;
+}
+.panel-heading h2 {
+  font-size: 18px;
+}
+
+.login-shell {
+  display: grid;
+  min-height: 100vh;
+  place-items: center;
+  padding: 24px;
+  background: linear-gradient(140deg, #dcece9, #f3f6f7 60%);
+}
+.login-panel {
+  width: min(100%, 470px);
+  padding: 34px;
+}
+.login-panel h1 {
+  margin-top: 16px;
+}
+.primary-link {
+  display: inline-block;
+  margin-top: 24px;
+  padding: 10px 15px;
+  border-radius: 7px;
+  background: var(--accent);
+  color: white;
+  text-decoration: none;
+}
+
+/* 窗口缩小时侧栏改为顶栏，避免挤压任务表格。 */
+@media (max-width: 760px) {
+  .workspace {
+    grid-template-columns: 1fr;
+  }
+  .sidebar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 16px;
+    padding: 12px 16px;
+  }
+  .brand {
+    margin: 0;
+  }
+  .topbar,
+  .content {
+    padding-inline: 16px;
+  }
+  .metrics {
+    grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+  }
+}
