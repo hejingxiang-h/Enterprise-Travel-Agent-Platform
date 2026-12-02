@@ -1,0 +1,18 @@
+-- 为每张租户业务表审查并替换 table_schema 与 tenant_table，再写入对应 revision。
+-- 本模板不属于 Alembic 版本链。表已包含 NOT NULL tenant_id 及租户复合约束。
+-- 升级
+ALTER TABLE table_schema.tenant_table ENABLE ROW LEVEL SECURITY;
+ALTER TABLE table_schema.tenant_table FORCE ROW LEVEL SECURITY;
+CREATE POLICY tenant_isolation ON table_schema.tenant_table
+    AS RESTRICTIVE FOR ALL TO PUBLIC
+    USING (tenant_id = NULLIF(pg_catalog.current_setting('app.tenant_id', true), '')::uuid)
+    WITH CHECK (tenant_id = NULLIF(pg_catalog.current_setting('app.tenant_id', true), '')::uuid);
+CREATE POLICY runtime_access ON table_schema.tenant_table
+    AS PERMISSIVE FOR ALL TO app_runtime
+    USING (true) WITH CHECK (true);
+-- 另按实际业务授予必要的 schema/table 权限。RLS 策略不会自动授予 SQL 权限。
+
+-- 回滚：先撤销该修订新增的业务授权；保持该表默认拒绝直到表被删除，
+-- 或由上一个已审查的修订恢复其原有策略。禁止留下无租户过滤的运行时授权。
+DROP POLICY runtime_access ON table_schema.tenant_table;
+DROP POLICY tenant_isolation ON table_schema.tenant_table;

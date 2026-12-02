@@ -1,11 +1,13 @@
 import json
 import logging
 from io import StringIO
+from unittest.mock import AsyncMock
 from uuid import UUID
 
 import pytest
 from fastapi import FastAPI
 from httpx import ASGITransport, AsyncClient
+from pydantic import SecretStr
 
 from app.bootstrap.application import create_app
 from app.config import Settings
@@ -33,12 +35,14 @@ async def test_liveness_and_envelope(client: AsyncClient) -> None:
     }
 
 
-async def test_readiness_only_reports_initialized_app(client: AsyncClient) -> None:
+async def test_readiness_reports_unconfigured_database(client: AsyncClient) -> None:
     response = await client.get("/api/v1/health/ready")
-    assert response.status_code == 200
-    assert response.json()["data"] == {
-        "status": "ready",
-        "checks": {"application": "initialized"},
+    assert response.status_code == 503
+    assert response.json() == {
+        "code": 50302,
+        "message": "PostgreSQL not configured",
+        "data": None,
+        "request_id": response.headers["X-Request-ID"],
     }
 
 
@@ -48,8 +52,37 @@ async def test_readiness_requires_lifespan(app: FastAPI) -> None:
     ) as client:
         assert (await client.get("/api/v1/health/ready")).status_code == 503
         async with app.router.lifespan_context(app):
-            assert (await client.get("/api/v1/health/ready")).status_code == 200
+            assert (await client.get("/api/v1/health/ready")).json()["code"] == 50302
         assert app.state.ready is False
+
+
+async def test_readiness_queries_configured_database(
+    settings: Settings, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    settings.database_url = SecretStr("postgresql://app_runtime@127.0.0.1/test")
+    database = AsyncMock()
+    database.ping.side_effect = [False, True, False]
+    allocations = []
+
+    def allocate(config: Settings) -> AsyncMock:
+        allocations.append(config)
+        return database
+
+    monkeypatch.setattr("app.bootstrap.application.create_database", allocate)
+    app = create_app(settings)
+    async with (
+        app.router.lifespan_context(app),
+        AsyncClient(transport=ASGITransport(app=app), base_url="http://testserver") as client,
+    ):
+        assert (await client.get("/api/v1/health/ready")).json()["code"] == 50303
+        healthy = await client.get("/api/v1/health/ready")
+        assert healthy.status_code == 200
+        assert healthy.json()["data"]["checks"]["postgresql"] == "available"
+        assert (await client.get("/api/v1/health/ready")).status_code == 503
+        assert (await client.get("/api/v1/health/live")).status_code == 200
+    assert database.ping.await_count == 3
+    database.close.assert_awaited_once()
+    assert allocations == [settings]
 
 
 async def test_request_id_is_unique_and_ignores_client_value(client: AsyncClient) -> None:

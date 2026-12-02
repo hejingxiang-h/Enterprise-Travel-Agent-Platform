@@ -4,11 +4,11 @@
 
 ## 当前状态
 
-**阶段 2.3 已完成 FastAPI 后端基础工程，待人工验收。** 当前可独立运行前端演示和后端健康检查。真实登录、数据库与缓存连接、差旅业务留待后续阶段接入。
+**阶段 2.4 已完成 PostgreSQL 数据库基础设施，待人工验收。** 当前可运行前端演示，并通过后端就绪检查验证 PostgreSQL 连接。业务表、缓存、真实登录与差旅业务留待后续阶段。
 
 ## 技术栈与目录
 
-前端采用 Vue 3、TypeScript、Vite、Element Plus、Pinia、Vue Router 和 Axios，使用 ESLint 与 Prettier 检查代码。后端基础工程采用 Python、FastAPI、Uvicorn 和 Pydantic，依赖由 uv 管理，测试使用 Pytest 与 HTTPX，代码检查使用 Ruff。SQLAlchemy 和 Alembic 已作为依赖预留。PostgreSQL、pgvector、Redis 和 Celery 计划在后续阶段接入。Agent 计划使用 LangGraph 和 LangChain，配合 Tool Gateway 和 MCP。可观测性计划采用 OpenTelemetry、Langfuse、Prometheus 和 Grafana。
+前端采用 Vue 3、TypeScript、Vite、Element Plus、Pinia、Vue Router 和 Axios，使用 ESLint 与 Prettier 检查代码。后端采用 Python、FastAPI、Uvicorn 和 Pydantic，使用 SQLAlchemy 2.x 与 asyncpg 连接 PostgreSQL，通过 Alembic 管理迁移。依赖由 uv 管理，测试使用 Pytest 与 HTTPX，代码检查使用 Ruff。阶段 2.4 已验证 PostgreSQL 16.15 和 pgvector 0.8.6。Redis 和 Celery 计划在后续阶段接入。Agent 计划使用 LangGraph 和 LangChain，配合 Tool Gateway 和 MCP。可观测性计划采用 OpenTelemetry、Langfuse、Prometheus 和 Grafana。
 
 | 路径 | 职责 |
 | --- | --- |
@@ -42,13 +42,25 @@ uv sync --extra dev --locked --no-python-downloads
 uv run --no-sync python -m app.main
 ```
 
-默认监听 `127.0.0.1:8000`。可访问 [Swagger UI](http://127.0.0.1:8000/docs)、[存活检查](http://127.0.0.1:8000/api/v1/health/live) 和 [就绪检查](http://127.0.0.1:8000/api/v1/health/ready)。当前就绪检查仅确认应用初始化。配置说明及 Windows 项目内 uv 的调用方式见 [后端验收报告](docs/reviews/PHASE2_3_BACKEND_REVIEW.md)。
+默认监听 `127.0.0.1:8000`。可访问 [Swagger UI](http://127.0.0.1:8000/docs)、[存活检查](http://127.0.0.1:8000/api/v1/health/live) 和 [就绪检查](http://127.0.0.1:8000/api/v1/health/ready)。应用启动后，存活检查返回 200。就绪检查只有在 PostgreSQL 查询成功时返回 200，数据库未配置或连接失败时返回 503。Windows 项目内 uv 的调用方式见 [后端验收报告](docs/reviews/PHASE2_3_BACKEND_REVIEW.md)。
 
 在 `backend/` 目录运行 `uv run --no-sync pytest`、`uv run --no-sync ruff check .` 和 `uv run --no-sync ruff format --check .` 可复核测试与代码质量。
+
+### 数据库配置与迁移
+
+参照 [环境变量示例](.env.example) 配置运行时的 `DATABASE_URL` 和独立的 `DATABASE_MIGRATION_URL`。两者均支持 `postgresql://` 和 `postgresql+asyncpg://`。应用使用普通数据库角色，执行扩展迁移需使用具备对应授权的角色。
+
+在 `backend/` 运行 `uv run --no-sync alembic upgrade head --sql` 可离线预览。确认目标数据库支持 pgvector 并审查 SQL 后，运行 `uv run --no-sync alembic upgrade head` 应用迁移。阶段 2.4 的迁移启用 pgvector，业务表将在后续阶段创建。 [数据库验收报告](docs/reviews/PHASE2_4_DATABASE_REVIEW.md)
 
 ## 阶段更新日志
 
 按阶段从新到旧记录已交付的内容。后续计划见[开发路线图](docs/DEVELOPMENT_ROADMAP.md)。
+
+### 阶段 2.4 · PostgreSQL 数据库基础设施
+
+- 接入 SQLAlchemy 异步连接池、请求级 Session、独立迁移连接和 PostgreSQL 就绪探针。
+- 增加 pgvector 版本检查、向量类型、可回滚的扩展迁移，以及事务级租户上下文和 RLS 模板。
+- 24 项测试和 Ruff 检查通过。用真实 PostgreSQL 验证迁移升级与回滚、跨租户读写隔离和连接复用时的上下文清理。 [数据库验收报告](docs/reviews/PHASE2_4_DATABASE_REVIEW.md)
 
 ### 阶段 2.3 · FastAPI 后端基础工程
 

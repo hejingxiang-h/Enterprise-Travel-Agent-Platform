@@ -4,6 +4,8 @@ from urllib.parse import urlsplit
 
 from pydantic import AliasChoices, Field, SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
+from sqlalchemy.engine import URL, make_url
+from sqlalchemy.exc import ArgumentError
 
 _ROOT = Path(__file__).resolve().parents[2]
 
@@ -35,8 +37,39 @@ class Settings(BaseSettings):
     cors_allowed_origins: list[str] = Field(default_factory=list)
     cors_allow_credentials: bool = False
     database_url: SecretStr | None = None
+    database_migration_url: SecretStr | None = None
+    database_pool_size: int = Field(default=5, ge=1)
+    database_max_overflow: int = Field(default=5, ge=0)
+    database_pool_timeout: float = Field(default=5, gt=0, allow_inf_nan=False)
+    database_connect_timeout: float = Field(default=3, gt=0, allow_inf_nan=False)
+    database_readiness_timeout: float = Field(default=2, gt=0, allow_inf_nan=False)
     redis_url: SecretStr | None = None
     secret_key: SecretStr | None = None
+
+    @field_validator("database_url", "database_migration_url")
+    @classmethod
+    def validate_database_url(cls, value: SecretStr | None) -> SecretStr | None:
+        """检查数据库 URL 并避免将原始连接串放入异常。"""
+        if value is not None:
+            cls._parse_postgres_url(value)
+        return value
+
+    @staticmethod
+    def _parse_postgres_url(value: SecretStr) -> URL:
+        try:
+            url = make_url(value.get_secret_value())
+        except (ArgumentError, ValueError):
+            raise ValueError("Expected a PostgreSQL connection URL") from None
+        if url.drivername not in {"postgresql", "postgresql+asyncpg"}:
+            raise ValueError("PostgreSQL URL must use postgresql or postgresql+asyncpg")
+        if not url.username or not url.database:
+            raise ValueError("PostgreSQL URL must specify the database and role")
+        return url.set(drivername="postgresql+asyncpg")
+
+    def postgres_url(self, *, migration: bool = False) -> URL | None:
+        """构造 SQLAlchemy 异步 URL，迁移连接始终使用独立配置。"""
+        value = self.database_migration_url if migration else self.database_url
+        return self._parse_postgres_url(value) if value is not None else None
 
     @field_validator("cors_allowed_origins")
     @classmethod

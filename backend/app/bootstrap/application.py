@@ -9,16 +9,23 @@ from app.config import Settings
 from app.core.errors import register_exception_handlers
 from app.core.logging import configure_logging
 from app.core.middleware import RequestContextMiddleware, UnhandledErrorMiddleware
+from app.infrastructure.database.session import create_database
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     """标记本阶段应用基础设施的可用窗口。"""
+    settings = app.state.settings
+    database = create_database(settings) if settings.database_url is not None else None
+    app.state.database = database
     app.state.ready = True
     try:
         yield
     finally:
         app.state.ready = False
+        app.state.database = None
+        if database is not None:
+            await database.close()
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
@@ -37,6 +44,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     )
     app.state.settings = settings
     app.state.ready = False
+    app.state.database = None
 
     register_exception_handlers(app)
     app.include_router(api_router, prefix=settings.api_v1_prefix)

@@ -16,7 +16,7 @@ class Liveness(BaseModel):
 
 
 class Readiness(BaseModel):
-    """就绪探针仅反映当前应用生命周期。"""
+    """就绪探针同时反映当前应用及 PostgreSQL 的状态。"""
 
     status: Literal["ready"] = "ready"
     checks: dict[str, str]
@@ -32,13 +32,19 @@ async def live(request: Request) -> ApiResponse[Liveness]:
 
 @router.get("/ready", responses={503: {"model": ApiResponse[None]}})
 async def ready(request: Request) -> ApiResponse[Readiness]:
-    """在应用 lifespan 完成启动时报告就绪。"""
+    """应用已启动且 PostgreSQL 实际响应查询时才报告就绪。"""
     if not request.app.state.ready:
         raise BusinessError(50301, "Application not ready", status_code=503)
+
+    database = request.app.state.database
+    if database is None:
+        raise BusinessError(50302, "PostgreSQL not configured", status_code=503)
+    if not await database.ping():
+        raise BusinessError(50303, "PostgreSQL unavailable", status_code=503)
 
     return ApiResponse(
         code=0,
         message="success",
-        data=Readiness(checks={"application": "initialized"}),
+        data=Readiness(checks={"application": "initialized", "postgresql": "available"}),
         request_id=request.state.request_id,
     )

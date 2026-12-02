@@ -24,6 +24,8 @@ def settings() -> Settings:
         log_format="json",
         cors_allowed_origins=[ALLOWED_ORIGIN],
         cors_allow_credentials=False,
+        database_url=None,
+        database_migration_url=None,
     )
 
 
