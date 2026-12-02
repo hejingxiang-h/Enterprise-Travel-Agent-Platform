@@ -4,7 +4,25 @@
 
 ## 当前状态
 
-**第一阶段 V1.2 设计已完成，待人工验收。** 当前仓库交付需求、架构、数据库设计和评审文档。第二阶段工程初始化尚未启动。
+**第一阶段 V1.2 设计已完成。第二阶段 2.1 已建立项目骨架与开发规范，待人工验收。** 当前仓库提供设计文档、目录骨架和配置变量示例。可运行工程将在后续小阶段初始化。
+
+## 技术栈与目录
+
+计划使用 Vue 3、TypeScript、Element Plus 和 Pinia 构建前端，使用 Python、FastAPI、SQLAlchemy、Alembic、PostgreSQL、pgvector、Redis 和 Celery 构建后端。Agent 使用 LangGraph 和 LangChain，配合 Tool Gateway 和 MCP。可观测性采用 OpenTelemetry、Langfuse、Prometheus 和 Grafana。
+
+| 路径 | 职责 |
+| --- | --- |
+| `frontend/` | 页面、路由、状态、HTTP 客户端和前端测试 |
+| `backend/` | 模块化单体应用、Worker、迁移和后端测试 |
+| `mcp-servers/` | 独立 Mock MCP 服务目录 |
+| `tests/` · `deploy/` | 端到端测试与夹具，以及本地部署和遥测配置 |
+| `docs/` · [AGENTS.md](AGENTS.md) | 设计、评审及全局开发规范 |
+
+## 开发阶段与本地运行计划
+
+第一阶段完成设计，第二阶段从目录和规范起步。后续按[开发路线图](docs/DEVELOPMENT_ROADMAP.md)交付可运行工程和 MVP。届时将提供依赖安装、使用 `.env.example` 配置开发环境、启动本地服务及运行测试的命令。当前的环境变量文件使用安全示例和空占位值。
+
+本次骨架详见[阶段 2.1 验收报告](docs/reviews/PHASE2_1_PROJECT_SKELETON_REVIEW.md)。
 
 ## MVP 计划
 
