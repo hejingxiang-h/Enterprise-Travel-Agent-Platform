@@ -44,7 +44,42 @@ class Settings(BaseSettings):
     database_connect_timeout: float = Field(default=3, gt=0, allow_inf_nan=False)
     database_readiness_timeout: float = Field(default=2, gt=0, allow_inf_nan=False)
     redis_url: SecretStr | None = None
+    redis_connect_timeout: float = Field(default=1, gt=0, le=5)
+    redis_socket_timeout: float = Field(default=1, gt=0, le=5)
+    redis_max_connections: int = Field(default=20, ge=1)
+    celery_broker_url: SecretStr | None = None
+    celery_result_backend: SecretStr | None = None
+    celery_result_expires: int = Field(default=3600, ge=60, le=86400)
+    celery_health_interval: int = Field(default=60, ge=1)
     secret_key: SecretStr | None = None
+
+    @field_validator("redis_url", "celery_broker_url", "celery_result_backend")
+    @classmethod
+    def validate_redis_url(cls, value: SecretStr | None) -> SecretStr | None:
+        """限定 Redis 连接格式，保留应用配置的连接超时和 TLS 策略。"""
+        if value is None:
+            return None
+        url = value.get_secret_value()
+        try:
+            parsed = urlsplit(url)
+            _ = parsed.port
+            if (
+                parsed.scheme in {"redis", "rediss"}
+                and parsed.hostname
+                and not any(char.isspace() for char in url)
+                and (
+                    not parsed.path
+                    or parsed.path == "/"
+                    or parsed.path[1:].isascii()
+                    and parsed.path[1:].isdigit()
+                )
+                and not parsed.query
+                and not parsed.fragment
+            ):
+                return value
+        except ValueError:
+            pass
+        raise ValueError("Redis URL must use redis:// or rediss:// with a host and optional DB")
 
     @field_validator("database_url", "database_migration_url")
     @classmethod

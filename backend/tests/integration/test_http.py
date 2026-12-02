@@ -60,8 +60,11 @@ async def test_readiness_queries_configured_database(
     settings: Settings, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     settings.database_url = SecretStr("postgresql://app_runtime@127.0.0.1/test")
+    settings.redis_url = SecretStr("redis://127.0.0.1:6379/0")
     database = AsyncMock()
-    database.ping.side_effect = [False, True, False]
+    database.ping.side_effect = [False, True, True]
+    redis = AsyncMock()
+    redis.ping.side_effect = [True, False]
     allocations = []
 
     def allocate(config: Settings) -> AsyncMock:
@@ -69,6 +72,7 @@ async def test_readiness_queries_configured_database(
         return database
 
     monkeypatch.setattr("app.bootstrap.application.create_database", allocate)
+    monkeypatch.setattr("app.bootstrap.application.create_async_redis", lambda _: redis)
     app = create_app(settings)
     async with (
         app.router.lifespan_context(app),
@@ -78,11 +82,19 @@ async def test_readiness_queries_configured_database(
         healthy = await client.get("/api/v1/health/ready")
         assert healthy.status_code == 200
         assert healthy.json()["data"]["checks"]["postgresql"] == "available"
-        assert (await client.get("/api/v1/health/ready")).status_code == 503
+        assert healthy.json()["data"]["checks"]["redis"] == "available"
+        assert (await client.get("/api/v1/health/ready")).json()["code"] == 50305
         assert (await client.get("/api/v1/health/live")).status_code == 200
     assert database.ping.await_count == 3
     database.close.assert_awaited_once()
+    redis.aclose.assert_awaited_once()
     assert allocations == [settings]
+
+
+async def test_redis_probe_distinguishes_missing_config(client: AsyncClient) -> None:
+    response = await client.get("/api/v1/health/redis")
+    assert response.status_code == 503
+    assert response.json()["code"] == 50304
 
 
 async def test_request_id_is_unique_and_ignores_client_value(client: AsyncClient) -> None:

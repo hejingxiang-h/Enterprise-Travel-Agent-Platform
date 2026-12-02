@@ -1,5 +1,6 @@
 import json
 import logging
+import re
 import traceback
 from contextvars import ContextVar
 from datetime import UTC, datetime
@@ -9,6 +10,7 @@ from typing import Literal
 from app.config import Settings
 
 request_id_context: ContextVar[str] = ContextVar("request_id", default="-")
+_REDIS_URL = re.compile(r"""rediss?://[^\s<>'"]+""", re.IGNORECASE)
 
 
 class AppLogFormatter(logging.Formatter):
@@ -27,10 +29,22 @@ class AppLogFormatter(logging.Formatter):
             "level": record.levelname,
             "module": record.name,
             "request_id": request_id_context.get(),
-            "message": record.getMessage(),
+            "message": _REDIS_URL.sub("[redis-url]", record.getMessage()),
         }
 
-        for key in ("method", "route", "status_code", "duration_ms"):
+        for key in (
+            "method",
+            "route",
+            "status_code",
+            "duration_ms",
+            "task_id",
+            "task_name",
+            "task_status",
+            "attempt",
+            "error_code",
+            "started_at",
+            "finished_at",
+        ):
             if hasattr(record, key):
                 entry[key] = getattr(record, key)
 

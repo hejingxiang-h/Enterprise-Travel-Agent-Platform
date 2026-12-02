@@ -4,11 +4,11 @@
 
 ## 当前状态
 
-**阶段 2.4 已完成 PostgreSQL 数据库基础设施，待人工验收。** 当前可运行前端演示，并通过后端就绪检查验证 PostgreSQL 连接。业务表、缓存、真实登录与差旅业务留待后续阶段。
+**阶段 2.5 已完成 Redis 与 Celery 基础设施，待人工验收。** 当前可运行前端演示、后端健康检查，以及独立的 Worker 和 Beat。业务表、真实登录与差旅业务留待后续阶段。
 
 ## 技术栈与目录
 
-前端采用 Vue 3、TypeScript、Vite、Element Plus、Pinia、Vue Router 和 Axios，使用 ESLint 与 Prettier 检查代码。后端采用 Python、FastAPI、Uvicorn 和 Pydantic，使用 SQLAlchemy 2.x 与 asyncpg 连接 PostgreSQL，通过 Alembic 管理迁移。依赖由 uv 管理，测试使用 Pytest 与 HTTPX，代码检查使用 Ruff。阶段 2.4 已验证 PostgreSQL 16.15 和 pgvector 0.8.6。Redis 和 Celery 计划在后续阶段接入。Agent 计划使用 LangGraph 和 LangChain，配合 Tool Gateway 和 MCP。可观测性计划采用 OpenTelemetry、Langfuse、Prometheus 和 Grafana。
+前端采用 Vue 3、TypeScript、Vite、Element Plus、Pinia、Vue Router 和 Axios，使用 ESLint 与 Prettier 检查代码。后端采用 Python、FastAPI、Uvicorn 和 Pydantic，使用 SQLAlchemy 2.x 与 asyncpg 连接 PostgreSQL，通过 Alembic 管理迁移。异步任务使用 Celery 与 Redis。依赖由 uv 管理，测试使用 Pytest 与 HTTPX，代码检查使用 Ruff。Agent 计划使用 LangGraph 和 LangChain，配合 Tool Gateway 和 MCP。可观测性计划采用 OpenTelemetry、Langfuse、Prometheus 和 Grafana。
 
 | 路径 | 职责 |
 | --- | --- |
@@ -42,7 +42,7 @@ uv sync --extra dev --locked --no-python-downloads
 uv run --no-sync python -m app.main
 ```
 
-默认监听 `127.0.0.1:8000`。可访问 [Swagger UI](http://127.0.0.1:8000/docs)、[存活检查](http://127.0.0.1:8000/api/v1/health/live) 和 [就绪检查](http://127.0.0.1:8000/api/v1/health/ready)。应用启动后，存活检查返回 200。就绪检查只有在 PostgreSQL 查询成功时返回 200，数据库未配置或连接失败时返回 503。Windows 项目内 uv 的调用方式见 [后端验收报告](docs/reviews/PHASE2_3_BACKEND_REVIEW.md)。
+默认监听 `127.0.0.1:8000`。可访问 [Swagger UI](http://127.0.0.1:8000/docs)、[存活检查](http://127.0.0.1:8000/api/v1/health/live)、[就绪检查](http://127.0.0.1:8000/api/v1/health/ready) 和 [Redis 检查](http://127.0.0.1:8000/api/v1/health/redis)。就绪检查要求 PostgreSQL 查询与 Redis PING 均成功，依赖未配置或不可用时返回 503。Windows 项目内 uv 的调用方式见 [后端验收报告](docs/reviews/PHASE2_3_BACKEND_REVIEW.md)。
 
 在 `backend/` 目录运行 `uv run --no-sync pytest`、`uv run --no-sync ruff check .` 和 `uv run --no-sync ruff format --check .` 可复核测试与代码质量。
 
@@ -52,9 +52,26 @@ uv run --no-sync python -m app.main
 
 在 `backend/` 运行 `uv run --no-sync alembic upgrade head --sql` 可离线预览。确认目标数据库支持 pgvector 并审查 SQL 后，运行 `uv run --no-sync alembic upgrade head` 应用迁移。阶段 2.4 的迁移启用 pgvector，业务表将在后续阶段创建。 [数据库验收报告](docs/reviews/PHASE2_4_DATABASE_REVIEW.md)
 
+### Redis、Worker 与 Beat
+
+参照 [环境变量示例](.env.example) 设置 `REDIS_URL`、`CELERY_BROKER_URL` 与 `CELERY_RESULT_BACKEND`。在 Windows 从 `backend/` 打开两个终端，分别执行下面的 Worker 和 Beat 命令。每套调度只运行一个 Beat。
+
+```powershell
+uv run --no-sync python -m app.workers worker --pool=solo --concurrency=1 --without-gossip --without-mingle --without-heartbeat
+uv run --no-sync python -m app.workers beat --pidfile=
+```
+
+Beat 默认每 60 秒投递一次只读 `system.health_check`，结果默认保留 3600 秒。Redis 结果记录用于短期执行查询，业务任务状态由 PostgreSQL 持久化。 [Redis 与 Celery 验收报告](docs/reviews/PHASE2_5_REDIS_CELERY_REVIEW.md)
+
 ## 阶段更新日志
 
 按阶段从新到旧记录已交付的内容。后续计划见[开发路线图](docs/DEVELOPMENT_ROADMAP.md)。
+
+### 阶段 2.5 · Redis 与 Celery
+
+- 接入 Redis 连接池、依赖健康检查，以及独立运行的 Celery Worker 和 Beat。
+- 注册只读系统探针，加入任务 ID、执行日志、有限重试和结果 TTL，明确失败隔离与业务幂等的职责。
+- 38 项测试通过。使用 Redis 8.12.0 和 Celery 5.6.3 实测断线恢复、投递、重试耗尽、结果 TTL 和独立调度。 [Redis 与 Celery 验收报告](docs/reviews/PHASE2_5_REDIS_CELERY_REVIEW.md)
 
 ### 阶段 2.4 · PostgreSQL 数据库基础设施
 

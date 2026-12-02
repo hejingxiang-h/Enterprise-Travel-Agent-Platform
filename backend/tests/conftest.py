@@ -26,6 +26,7 @@ def settings() -> Settings:
         cors_allow_credentials=False,
         database_url=None,
         database_migration_url=None,
+        redis_url=None,
     )
 
 

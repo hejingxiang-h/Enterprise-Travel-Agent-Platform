@@ -1,5 +1,5 @@
 from collections.abc import AsyncIterator
-from contextlib import asynccontextmanager
+from contextlib import AsyncExitStack, asynccontextmanager
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
@@ -10,22 +10,29 @@ from app.core.errors import register_exception_handlers
 from app.core.logging import configure_logging
 from app.core.middleware import RequestContextMiddleware, UnhandledErrorMiddleware
 from app.infrastructure.database.session import create_database
+from app.infrastructure.redis_client import create_async_redis
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     """标记本阶段应用基础设施的可用窗口。"""
     settings = app.state.settings
-    database = create_database(settings) if settings.database_url is not None else None
-    app.state.database = database
-    app.state.ready = True
-    try:
-        yield
-    finally:
-        app.state.ready = False
-        app.state.database = None
-        if database is not None:
-            await database.close()
+    async with AsyncExitStack() as stack:
+        try:
+            if settings.database_url is not None:
+                database = create_database(settings)
+                stack.push_async_callback(database.close)
+                app.state.database = database
+            if settings.redis_url is not None:
+                redis = create_async_redis(settings)
+                stack.push_async_callback(redis.aclose)
+                app.state.redis = redis
+            app.state.ready = True
+            yield
+        finally:
+            app.state.ready = False
+            app.state.redis = None
+            app.state.database = None
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
@@ -45,6 +52,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.settings = settings
     app.state.ready = False
     app.state.database = None
+    app.state.redis = None
 
     register_exception_handlers(app)
     app.include_router(api_router, prefix=settings.api_v1_prefix)
