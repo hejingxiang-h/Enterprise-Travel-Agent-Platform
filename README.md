@@ -32,11 +32,36 @@ npm run dev
 
 在 `frontend/` 目录可运行 `npm run build`、`npm run type-check`、`npm run lint` 和 `npm run format:check`。生产构建完成后，运行 `npm run preview`，默认在 [本地预览](http://localhost:4173/) 查看。
 
-## 开发阶段
+## 阶段更新日志
 
-- 第一阶段交付 V1.2 设计。 [最终评审](docs/reviews/PHASE1_FINAL_REVIEW.md)
-- 阶段 2.1 建立项目骨架与开发规范。 [骨架验收报告](docs/reviews/PHASE2_1_PROJECT_SKELETON_REVIEW.md)
-- 阶段 2.2 初始化前端工程、统一 HTTP 客户端和演示页面。 [前端验收报告](docs/reviews/PHASE2_2_FRONTEND_REVIEW.md)
+按阶段从新到旧记录已交付的内容。后续计划见[开发路线图](docs/DEVELOPMENT_ROADMAP.md)。
+
+### 阶段 2.2 · Vue 3 前端工程
+
+- 初始化 Vue 3、Vite 和 TypeScript strict，集成 Element Plus、Pinia 与 Vue Router，并加入 ESLint、Prettier 和 npm 锁文件。
+- 增加工作台、登录占位页、标注为演示数据的业务统计和最近任务。预留会话校验入口，统一 Axios 请求配置与错误处理。
+- 通过构建、类型、Lint 和格式检查，并核对本地 HTTP 预览及三层 AGENTS.md 加载。 [前端验收报告](docs/reviews/PHASE2_2_FRONTEND_REVIEW.md)
+
+### 阶段 2.1 · 项目骨架与开发规范
+
+- 建立前端、后端、Mock MCP、测试和部署目录，保留模块化单体的后端发布边界。
+- 新增 10 份全局及模块级 AGENTS.md、Git 忽略规则和安全环境变量示例。
+- 核对前端、Agent、Harness 和 RAG 四个开发场景的规范继承。 [骨架验收报告](docs/reviews/PHASE2_1_PROJECT_SKELETON_REVIEW.md)
+
+### 第一阶段 V1.2 · 最终设计修订
+
+- 细化预算流水与申请的同租户一致性约束、向量维度校验和按模型版本隔离的索引。
+- 明确 MVP 与企业级扩展边界，将 Mock 政策检索切换为真实 RAG 后的完整回归纳入路线图。 [V1.2 最终评审](docs/reviews/PHASE1_FINAL_REVIEW.md)
+
+### 第一阶段 V1.1 · 架构评审修订
+
+- 补齐预算流水、历史汇率、任务事件、工具路由、审批意图和文档处理任务。
+- 细化租户约束、审批步骤、Checkpoint 目录与 Saver 分工，补充 MCP 出站安全及模型网关的数据处理规则。 [V1.1 架构评审](docs/reviews/PHASE1_ARCHITECTURE_REVIEW.md)
+
+### 第一阶段 V1.0 · 初版需求与架构设计
+
+- 定义企业差旅 MVP、用户角色和核心流程，确定模块化单体、Agent Harness、Tool Gateway、RAG 及评测的职责。
+- 编写初版数据库设计、项目目录、15 阶段路线图和架构决策索引。 [产品需求](docs/requirements/PRD.md) · [总体架构](docs/architecture/SYSTEM_ARCHITECTURE.md)
 
 ## MVP 计划
 
