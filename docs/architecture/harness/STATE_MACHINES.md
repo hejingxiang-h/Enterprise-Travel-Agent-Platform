@@ -148,10 +148,12 @@ stateDiagram-v2
 | READY → EXECUTING / SUCCEEDED / RETRYING / RECONCILING / FAILED | 分别完成最终授权派发事务、授权命中成功回执、其他 Worker 正持有效授权、发现待定旧写入、同键参数冲突 | 登记执行代次和许可/回执/等待/对账或冲突原因 | 审批失效或授权撤销后阻断新发放，Redis/Celery 竞态不授予额外执行权 |
 | EXECUTING → SUCCEEDED / FAILED / RETRYING / TIMEOUT / RECONCILING | 分别收到验证成功回执、确认终止且无未知写、可重试且已知未写、耗尽的只读超时、可能已写或回包无效 | 记录尝试、固定证据、按策略排程或对账 | 回执写入失败按不确定处理，不直接重试写调用 |
 | RETRYING → VALIDATING / FAILED | 重试到期且有预算并可安全重试，或预算耗尽和依赖确定不可用 | 重新验证 Schema、授权、审批、版本与状态 | 副作用状态变化时阻断重试，申请对账 |
-| RECONCILING → SUCCEEDED / RETRYING / FAILED / CANCELLED | 分别确认成功、确认无写且可重新授权、确认终局失败、确认已撤销或未发生且任务取消 | 回写对账与回执引用，排程或关闭调用 | 无法确认保持 RECONCILING 并转人工 |
+| RECONCILING → SUCCEEDED / RETRYING / FAILED / CANCELLED | 分别确认成功、确认未执行且已排除旧发送者及在途请求并可重新授权、确认终局失败、确认已撤销或未发生且任务取消 | 回写有来源的对账证据与回执引用，排程或关闭调用 | 查单为空或旧发送者仍可能外发时保持 RECONCILING，不能进入 RETRYING，无法确认则转人工 |
 | CREATED / VALIDATING / AUTHORIZING / READY / RETRYING → CANCELLED | 已确认没有本调用在途副作用并收到授权取消 | 关闭等待与重试，固定原因 | 仍可能有共享待定操作时先对账 |
 
 执行中收到取消只登记取消信号，已发出请求的最终状态仍由回执和对账决定。只读轮询若有业务理由使用独立预算。TIMEOUT 表示已确定无未知写入的超时终态。
+
+Task 或 Run 接管、Worker 暂停后恢复时，已获授权派发的 Tool Call 不得原地退回 READY。Gateway 拒绝旧任务代次、旧执行代次及已消费许可。外发结果不确定时保持 RECONCILING，由任务停在 WAITING_TOOL 或 CANCELLING，保留并重新核验原批准证据。
 
 ## Approval
 
@@ -176,3 +178,13 @@ stateDiagram-v2
 | PENDING / APPROVED → INVALIDATED | 工具版本、参数、金额、航班、酒店、报价或审批策略变化，或批准人权限失效 | 锁定意图，标记替代或撤权，保留原决定审计，必要时创建新意图 | CAS 冲突时回查并重验。已发出的动作需对账，失效不得撤销既成事实 |
 
 审批决定、报价有效期和外部执行许可分别记录。APPROVED 表示审批步骤完成，报价可独立过期，Tool Call 进入 READY 仍不能外发。Gateway 按 [审批与执行许可协调契约](EXECUTION_LIFECYCLE.md#崩溃接管与对账) 验证租户、actor、审批状态及版本、参数摘要、对象版本、报价期限、工具版本、取消状态及当前幂等凭证。审批变更、撤权、取消与许可发放/派发共享事务协调边界。未派发许可失效时禁止发送，已标记授权派发的请求按可能已执行处理。审批状态及转换历史属于审计记录。
+
+## 四套状态组合测试
+
+| Task / Run / Tool Call / Approval 组合 | 验收断言 |
+| --- | --- |
+| WAITING_APPROVAL / WAITING_APPROVAL / AUTHORIZING / PENDING | 工具不得进入 READY 或取得外发许可。审批通过后仍需有效恢复命令、租约和 Gateway 重验 |
+| RUNNING / RUNNING / READY / APPROVED | 许可尚未消费。报价过期、撤权或取消先提交时拒绝派发，审批若已失效则重新申请 |
+| WAITING_TOOL / PAUSED / RECONCILING / APPROVED 或 INVALIDATED | A 延迟发送，B 接管后查单为空，仍不发放新许可。两套租约与派发代次须分别校验 |
+| CANCELLING / PAUSED 或 CANCELLED / RECONCILING / APPROVED 或 INVALIDATED | 派发先发生时保存不确定状态，完成对账或受控移交后才关闭任务。未确认时不得标记无副作用 |
+| VALIDATING / SUCCEEDED / SUCCEEDED / APPROVED | 回执及相应审批执行证据必须可追溯，重复读取回执不触发外发，任务须另过证据和规则验证才完成 |

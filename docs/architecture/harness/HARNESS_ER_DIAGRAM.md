@@ -15,6 +15,55 @@
 
 ~~~mermaid
 erDiagram
+    AGENTS {
+        uuid tenant_id PK
+        uuid id PK
+        text code
+        int version
+    }
+    AGENT_TASKS {
+        uuid tenant_id PK
+        uuid id PK
+        text thread_id
+        uuid actor_id FK
+    }
+    AGENT_TASK_EVENTS {
+        uuid tenant_id PK
+        uuid id PK
+        uuid task_id FK
+        uuid actor_id FK
+        uuid command_id
+        bigint event_sequence
+    }
+    MEMORIES {
+        uuid tenant_id PK
+        uuid id PK
+        text kind
+        text scope_key
+    }
+    TOOL_EXECUTIONS {
+        uuid tenant_id PK
+        uuid id PK
+        text operation_key
+        text provider_idempotency_key
+    }
+    APPROVAL_INTENTS {
+        uuid tenant_id PK
+        uuid id PK
+        text intent_key
+    }
+    APPROVALS {
+        uuid tenant_id PK
+        uuid id PK
+        uuid approval_intent_id FK
+        int approval_sequence
+    }
+    OUTBOX_EVENTS {
+        uuid tenant_id PK
+        uuid id PK
+        text event_key
+    }
+    USERS |o--o{ AGENT_TASK_EVENTS : actor_id
     AGENTS ||--o{ AGENT_TASKS : agent_id
     AGENT_SESSIONS ||--o{ AGENT_TASKS : session_id
     AGENT_TASKS ||--o{ AGENT_TASK_EVENTS : task_id
@@ -42,25 +91,27 @@ erDiagram
 
 `execution_id` 可引用同租户其他任务创建的稳定操作凭证，FK 仅确定同租户归属。复用前还必须比对 `tenant_id`、`operation_key`、`intent_hash` 和版本化业务对象标识，并验证当前调用者、当前任务及用途对凭证与结果的读取权限。条件缺失或冲突时拒绝并审计，待定结果转对账。审批步骤已有申请、费用等来源关系。Saver 内部节点 ID 与应用外键分别建模。
 
+图中省略的用户、角色、追踪、注册、订单和审批领域引用，同样使用 `(tenant_id, foreign_id)` 引用目标的 `(tenant_id,id)`。同一任务的 Run 前序、Run 事件、Tool Call、Checkpoint 和恢复关联另外匹配 `task_id`。Checkpoint 父链使用下表的命名空间复合键。跨任务执行凭证保留前述例外，只允许同租户授权复用。输入、结果和制品等外部引用由相应受控服务校验归属。每张租户表的租户列直接引用 `tenants.id`。
+
 ## 表、约束和维护
 
 所有行使用 `created_at timestamptz`，可变记录另使用 `updated_at timestamptz`。追加事件只用创建时间并禁止普通更新。下表的保留期限是建议值，正式期限由租户合同、法律保留和对账窗口共同确定。删除顺序以仍在执行、待对账、审批证据和审计引用优先，不从任务级联删除业务凭证。归档保留验证所需引用与合规最小字段。
 
 | 表及独立理由 | 字段及引用 | 唯一键和查询索引 | 保留与敏感数据 |
 | --- | --- | --- | --- |
-| `agents`，复用 Agent 发布目录 | code、version、graph_ref、制品摘要及 schema_version、状态 | 唯一 code+version，索引 status+code | 活动任务及允许恢复时保留制品，保存引用和摘要 |
+| `agents`，租户 Agent 发布目录 | code、version、graph_ref、制品摘要及 schema_version、状态 | `UNIQUE(tenant_id, code, version)`，索引 status+code | 活动任务及允许恢复时保留制品，保存引用和摘要 |
 | `agent_sessions`，区分会话与任务期限 | user_id→users、状态、expires_at | user_id+created_at、expires_at | 会话到期后清理可删除上下文，默认建议 30 天 |
-| `agent_tasks`，业务事实根与执行权 | session_id、agent_id、actor_id→users、status、version、fence、lease_owner、lease_until、deadline、thread_id、版本锁、输入结果引用、预算、取消标记；可用 previous_task_id 关联重提 | 唯一 thread_id、授权入口 dedup key（若适用），状态+期限、状态+租约、session_id+created_at | 活动保留，终态建议 180 天后归档，业务引用而非明文上下文 |
-| `agent_task_events`，任务追加历史与命令回执 | task_id、event_sequence、prev/current 状态、事件、operator_id→users、可空 trace 引用。命令事件含 command_id、请求摘要和回执引用 | 唯一 task_id+event_sequence。命令事件使用租户内部分唯一 operator_id+command_id，命令行操作者必填。索引 task_id+created_at | 与任务历史同策略，在允许重试期保留命令指纹及回执，事件仅保存脱敏引用 |
+| `agent_tasks`，业务事实根与执行权 | session_id、agent_id、actor_id→users、status、version、fence、lease_owner、lease_until、deadline、thread_id、版本锁、输入结果引用、预算、取消标记。previous_task_id 可选，同租户自引用 | `UNIQUE(tenant_id, thread_id)`，状态+期限、状态+租约、session_id+created_at。创建命令去重由 agent_task_events 负责 | 活动保留，终态建议 180 天后归档，业务引用而非明文上下文 |
+| `agent_task_events`，任务追加历史与命令回执 | task_id、event_sequence、prev/current 状态、事件、actor_id→users、可空 trace_id→traces。命令事件含 command_id、请求摘要和回执引用 | `UNIQUE(tenant_id, task_id, event_sequence)`、`UNIQUE(tenant_id, actor_id, command_id)`。命令事件 actor_id 必填，系统事件可无 actor_id 和 command_id。索引 task_id+created_at | 与任务历史同策略，在允许重试期保留命令指纹及回执，事件仅保存脱敏引用 |
 | `agent_runs`，保存多次执行及版本边界 | task_id、previous_run_id、run_sequence、state、version、开始/结束/期限、制品及上下文清单、trace ID、候选结果引用 | 唯一 task_id+run_sequence，活动态的 task_id 部分唯一，task_id+created_at | 建议同任务，密钥和原始 Prompt 禁入 |
 | `agent_run_events`，追加运行和节点证据 | task_id、run_id、event_sequence、状态、节点、关联 Span、模型/Prompt 版本、用量及安全原因 | 唯一 run_id+event_sequence，run_id+created_at | 脱敏明细建议 90 天，状态和必要证据依审计要求归档 |
 | `agent_checkpoints`，应用恢复目录 | task_id、run_id、namespace、实际 Saver checkpoint_id、可空 parent_checkpoint_id、graph_version、schema_version、serializer_version、writer_fence、directory_status、published_at 可空 | 唯一 (tenant_id, task_id, namespace, checkpoint_id)，(tenant_id, task_id, namespace, parent_checkpoint_id) 引用同线程目录父项，索引 task_id+namespace+created_at、run_id+created_at | 活动与可恢复任务必留，终态后建议 30 天且过对账窗口才清理。目录不保存图 State |
-| `memories`，按访问域管理生命周期 | user_id→users、可空 session_id、task_id、kind、scope_key、来源及加密内容引用、expires_at、删除标记 | 唯一 kind+scope_key，user_id+kind+expires_at、task_id+created_at | 按记忆分类保留，敏感数据加密并支持授权撤回、清理及审计 |
+| `memories`，按访问域管理生命周期 | user_id→users、可空 session_id、task_id、kind、scope_key、来源及加密内容引用、expires_at、删除标记 | `UNIQUE(tenant_id, kind, scope_key)`，user_id+kind+expires_at、task_id+created_at | 按记忆分类保留，敏感数据加密并支持授权撤回、清理及审计 |
 | `agent_tool_calls`，每次逻辑调用与凭证分离 | task_id、run_id、call_sequence、tool_id→tool_registry、可空 execution_id、状态/version、参数摘要、attempts、trace/span、next_attempt_at、结果引用 | 唯一 run_id+call_sequence，run_id+created_at、状态+next_attempt_at | 诊断建议 90 天，账本与审计按更长窗口独立保留 |
-| `tool_executions`，跨调用的副作用幂等账本 | 首发 task_id、tool_id、approval_id、order_id→travel_orders 可空、operation_key、intent_hash、业务主体引用、状态与版本、执行代次与期限、供应商引用、回执引用 | 唯一 operation_key，状态+执行期限、业务对象+created_at | 至少覆盖供应商幂等窗口、重投、补偿与审计。超期保留键墓碑及最小摘要 |
-| `approval_intents`，多步骤的不可变动作边界 | 可空 task_id、requester_id→users、intent_key/hash、风险、动作、参数快照密文引用、审批版本、业务对象及版本、报价标识与独立截止、工具版本、策略快照、supersedes_id | 唯一 intent_key，task_id+created_at、supersedes_id | 审计期限独立配置。审批决定与写入许可分别保存，参数仅经授权解密 |
-| `approvals`，独立权限与决定 | approval_intent_id、task_id 可空、审批序号、指定人→users 或角色→roles、actor_id→users、状态与版本、期限、决定时间和理由 | 唯一 approval_intent_id+approval_sequence，状态+expires_at、审批人+状态 | 与审批意图同策略，限制理由及个人数据访问 |
-| `outbox_events`，事务意图及可扫描发布记录 | task_id 可空、event_key、命令版本及引用、available_at、published_at、claim_until、claim_token、publish_attempts、可空消费证据 | 唯一 event_key，待发队列部分索引 available_at+claim_until，已发未处理索引 published_at | 处理完成并过重复投递窗口后归档，载荷只留引用 |
+| `tool_executions`，跨调用的副作用幂等账本 | 首发 task_id、tool_id、approval_id、order_id→travel_orders 可空、operation_key、intent_hash、业务主体引用、状态与版本、Gateway 执行租约和代次、provider_idempotency_key、供应商引用、回执引用 | `UNIQUE(tenant_id, operation_key)`，状态+执行期限、业务对象+created_at | 至少覆盖供应商幂等窗口、重投、补偿与审计。超期保留键墓碑及最小摘要 |
+| `approval_intents`，多步骤的不可变动作边界 | 可空 task_id、requester_id→users、intent_key/hash、风险、动作、参数快照密文引用、审批版本、业务对象及版本、报价标识与独立截止、工具版本、策略快照、supersedes_id→approval_intents | `UNIQUE(tenant_id, intent_key)`，task_id+created_at、supersedes_id | 审计期限独立配置。审批决定与写入许可分别保存，参数仅经授权解密 |
+| `approvals`，独立权限与决定 | approval_intent_id、task_id 可空、approval_sequence、指定人→users 或角色→roles、actor_id→users、状态与版本、期限、决定时间和理由 | `UNIQUE(tenant_id, approval_intent_id, approval_sequence)`，状态+expires_at、审批人+状态 | 与审批意图同策略，限制理由及个人数据访问 |
+| `outbox_events`，事务意图及可扫描发布记录 | task_id 可空、event_key、命令版本及引用、available_at、published_at、claim_until、claim_token、publish_attempts、可空消费证据 | `UNIQUE(tenant_id, event_key)`，待发队列部分索引 available_at+claim_until，已发未处理索引 published_at | 处理完成并过重复投递窗口后归档，载荷只留引用 |
 | `agent_recovery_records`，恢复与对账的可审计工作项 | task_id、可空 run_id/execution_id/checkpoint_id、action_key、trigger/reason、old/new fence、状态、version、证据、尝试和下次扫描时间 | 唯一 action_key，状态+next_attempt_at、task_id+created_at | 随业务操作审计窗口保留，供应商查询原文仅用受控引用 |
 
 ## 候选合并决策
@@ -80,7 +131,9 @@ erDiagram
 
 ### 关键约束与许可凭证
 
-- `tool_executions` 使用 `UNIQUE(tenant_id, operation_key)`，`outbox_events` 使用 `UNIQUE(tenant_id, event_key)`，`agent_tasks` 使用 `UNIQUE(tenant_id, thread_id)`。
+- `agents` 使用 `UNIQUE(tenant_id, code, version)`，`tool_executions` 使用 `UNIQUE(tenant_id, operation_key)`，`outbox_events` 使用 `UNIQUE(tenant_id, event_key)`，`agent_tasks` 使用 `UNIQUE(tenant_id, thread_id)`。
+- `agent_task_events` 使用 `UNIQUE(tenant_id, actor_id, command_id)`，`command_id` 非空时 `actor_id` 必填。系统事件保留 NULL 命令键，按 PostgreSQL 默认 NULL 不等语义保留多条。约束示例见 [数据字典](../../database/DATA_DICTIONARY.md)。
+- `approval_intents` 使用 `UNIQUE(tenant_id, intent_key)`。该键只用于本租户动作去重，无全局唯一要求。
 - `memories` 使用 `UNIQUE(tenant_id, kind, scope_key)`。scope_key 由服务端编码作用域主体、用途和记忆条目标识，分别绑定会话、用户或任务。不同所有者可持有各自同名条目。
 - `approvals` 使用 `UNIQUE(tenant_id, approval_intent_id, approval_sequence)`。外部执行许可写入 `tool_executions` 对应执行代次，记录许可标识、审批意图和版本、对象版本、摘要、报价截止、工具版本、actor、fence、发放/到期/授权派发时间。已发生的申请审批只是该许可的依据之一。
 

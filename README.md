@@ -4,7 +4,7 @@
 
 ## 当前状态
 
-**阶段 3.1 已完成 Agent Harness 设计修订 V1.1，待人工验收。** 本次细化租户与 Checkpoint 安全、任务命令、五层预算和外部执行许可。当前可运行的工程底座来自阶段 2.7，Harness 实现从阶段 3.2 开始。
+**阶段 3.1 已完成 Agent Harness 最终修订 V1.2，待人工验收。** 本次统一租户约束和命令字段，补齐 Gateway 外发接管、未知结果对账和故障验收。当前可运行的工程底座来自阶段 2.7，Harness 实现从阶段 3.2 开始。
 
 ## Docker Compose 本地启动
 
@@ -108,6 +108,12 @@ Beat 默认每 60 秒投递一次只读 `system.health_check`，结果默认保�
 - 明确 Harness 与 LangGraph 的职责，设计业务任务、Agent Run、Tool Call 和审批四套状态机。
 - 补充正常执行、审批恢复和 Worker 崩溃接管时序，定义 Outbox、租约、Fencing Token、业务幂等、未知结果对账及 PostgreSQL 检查点的边界。
 - 补齐租户隔离、核心数据模型与 3.2～3.8 验收计划。 [Harness 架构](docs/architecture/HARNESS_ARCHITECTURE.md) · [阶段 3.1 验收报告](docs/reviews/PHASE3_1_HARNESS_DESIGN_REVIEW.md)
+
+#### 阶段 3.1 V1.2 · Harness 设计最终修订
+
+- 对齐 ER 图、数据字典和 SQL 示例，统一租户唯一约束及任务命令的 `actor_id`。
+- 细化旧 Worker 延迟发送的处理。若无法排除旧 Gateway 外发或在途请求，即使查单为空，也须冻结意图并继续对账。
+- 增加预算与状态组合测试、3.6 和 3.8 故障验收，以及 3.2 人工技术验收材料要求。 [V1.2 最终评审报告](docs/reviews/PHASE3_1_FINAL_REVIEW_V1_2.md)
 
 #### 阶段 3.1 V1.1 · Harness 设计深度评审修订
 

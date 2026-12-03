@@ -248,7 +248,7 @@ RLS 默认拒绝，API、Worker 与 Checkpointer 从可信身份在事务内绑�
 
 ### agents
 
-Agent 发布版本。查询索引为 `!code,version`。
+租户 Agent 发布版本。使用 `UNIQUE(tenant_id, code, version)`。平台全局制品独立引用。
 
 | 字段 | 类型 | 含义 | 引用 |
 | --- | --- | --- | --- |
@@ -269,13 +269,14 @@ Agent 会话。查询索引为 `user_id,created_at`。
 
 ### agent_tasks
 
-Agent 任务。查询索引为 `status,lease_until`、`session_id,created_at`。
+Agent 任务。使用 `UNIQUE(tenant_id, thread_id)`。查询索引优先前置 tenant_id，例如 `tenant_id,status,lease_until`、`tenant_id,session_id,created_at`。
 
 | 字段 | 类型 | 含义 | 引用 |
 | --- | --- | --- | --- |
 | session_id | uuid | 会话 | agent_sessions.id |
 | agent_id | uuid | 固定 Agent 版本 | agents.id |
 | actor_id | uuid | 发起主体 | users.id |
+| thread_id | text | 租户内稳定的图线程标识 |  |
 | status | text | 任务状态 |  |
 | version | int | CAS 版本 |  |
 | fence | bigint | 租约代次 |  |
@@ -289,7 +290,7 @@ Agent 任务。查询索引为 `status,lease_until`、`session_id,created_at`。
 
 ### agent_task_events
 
-任务生命周期事件。唯一 (tenant_id, task_id, event_sequence)。创建、状态迁移和决定执行的事件与任务 CAS 更新及必要的 Outbox 在同一事务追加。无状态变更事件前后状态相同。按序号重建历史，audit_logs 继续保留治理事件。
+任务生命周期事件。使用 `UNIQUE(tenant_id, task_id, event_sequence)` 与 `UNIQUE(tenant_id, actor_id, command_id)`。命令事件须记录 actor_id 和 command_id，系统事件可以没有 command_id。创建、状态迁移和决定执行的事件与任务 CAS 更新及必要的 Outbox 在同一事务追加。无状态变更事件前后状态相同。按序号重建历史，audit_logs 继续保留治理事件。
 
 | 字段 | 类型 | 含义 | 引用 |
 | --- | --- | --- | --- |
@@ -298,25 +299,27 @@ Agent 任务。查询索引为 `status,lease_until`、`session_id,created_at`。
 | previous_status | text | 变更前状态，创建时可空 |  |
 | current_status | text | 提交后的状态 |  |
 | event_payload | jsonb | 脱敏原因及关联引用 |  |
-| operator_id | uuid | 操作者可空，系统原因写入载荷 | users.id |
+| actor_id | uuid | 可信命令主体或事件操作者。无主体的系统事件可空 | users.id |
+| command_id | uuid | 命令重放标识，非命令事件可空 |  |
 | trace_id | uuid | 可用时关联链路，可空 | traces.id |
 | event_sequence | bigint | 任务内递增序号 |  |
 
 ### agent_checkpoints
 
-应用侧检查点目录，只保存定位、图版本与协调进度。Saver 按 thread_id、namespace、checkpoint ID 保存图状态、通道版本和待处理写入。线程键由可信 tenant_id 和 task_id 稳定派生，任务生命周期以 agent_tasks 为准。业务状态在图中使用引用，恢复时回查。查询索引为 `!task_id,namespace,checkpoint_key`。
+应用侧检查点目录，只保存定位、版本与发布状态。图快照、通道版本和待处理写入由 Saver 保存。使用 `UNIQUE(tenant_id, task_id, namespace, checkpoint_id)`，同线程父记录以 `(tenant_id, task_id, namespace, parent_checkpoint_id)` 复合外键关联。
 
 | 字段 | 类型 | 含义 | 引用 |
 | --- | --- | --- | --- |
 | task_id | uuid | 任务与线程来源 | agent_tasks.id |
 | namespace | text | 图命名空间 |  |
-| checkpoint_key | text | Saver 检查点标识 |  |
+| checkpoint_id | text | 实际 Saver 检查点标识 |  |
+| parent_checkpoint_id | text | 同任务命名空间内父检查点，可空 | agent_checkpoints.checkpoint_id |
 | graph_version | int | 图版本 |  |
-| resume_state | text | 恢复协调状态 |  |
+| directory_status | text | PENDING、PUBLISHED 或 QUARANTINED |  |
 
 ### memories
 
-Agent 记忆。查询索引为 `user_id,kind,expires_at`。
+Agent 记忆。使用 `UNIQUE(tenant_id, kind, scope_key)`。查询索引为 `tenant_id,user_id,kind,expires_at`。
 
 | 字段 | 类型 | 含义 | 引用 |
 | --- | --- | --- | --- |
@@ -324,12 +327,13 @@ Agent 记忆。查询索引为 `user_id,kind,expires_at`。
 | session_id | uuid | 会话可空 | agent_sessions.id |
 | task_id | uuid | 任务可空 | agent_tasks.id |
 | kind | text | 短期长期或工作记忆 |  |
+| scope_key | text | 由可信服务根据作用域主体、用途和条目标识编码 |  |
 | payload | jsonb | 摘要或引用 |  |
 | expires_at | timestamptz | 到期时间可空 |  |
 
 ### tool_executions
 
-工具执行凭证。查询索引为 `!operation_key`、`status,created_at`。
+工具执行凭证。使用 `UNIQUE(tenant_id, operation_key)`，查询索引为 `tenant_id,status,created_at`。供应商支持幂等时固定供应商幂等键，同一业务意图的重试、恢复和后继 Run 沿用该键。
 
 | 字段 | 类型 | 含义 | 引用 |
 | --- | --- | --- | --- |
@@ -338,6 +342,7 @@ Agent 记忆。查询索引为 `user_id,kind,expires_at`。
 | order_id | uuid | 关联订单可空 | travel_orders.id |
 | approval_id | uuid | 审批步骤记录可空 | approvals.id |
 | operation_key | text | 稳定幂等键 |  |
+| provider_idempotency_key | text | 供应商支持时固定的幂等键，可空 |  |
 | intent_hash | text | 参数摘要 |  |
 | status | text | 执行结果 |  |
 | attempts | int | 累计尝试 |  |
@@ -373,7 +378,7 @@ Skill 执行。查询索引为 `task_id,created_at`。
 
 ### outbox_events
 
-持久派发记录。查询索引为 `!event_key`、`published_at,available_at`。
+持久派发记录。使用 `UNIQUE(tenant_id, event_key)`。租户内查询索引为 `tenant_id,published_at,available_at`，跨租户调度扫描另受窄权限入口约束。
 
 | 字段 | 类型 | 含义 | 引用 |
 | --- | --- | --- | --- |
@@ -645,6 +650,24 @@ ALTER TABLE document_chunks
     ADD CONSTRAINT document_chunks_document_fk
     FOREIGN KEY (tenant_id, document_id) REFERENCES knowledge_documents (tenant_id, id);
 
+ALTER TABLE agents ADD CONSTRAINT agents_tenant_code_version_uk
+    UNIQUE (tenant_id, code, version);
+ALTER TABLE agent_tasks ADD CONSTRAINT agent_tasks_thread_uk
+    UNIQUE (tenant_id, thread_id);
+ALTER TABLE agent_task_events
+    ADD CONSTRAINT agent_task_events_actor_fk
+    FOREIGN KEY (tenant_id, actor_id) REFERENCES users (tenant_id, id),
+    ADD CONSTRAINT agent_task_events_sequence_uk UNIQUE (tenant_id, task_id, event_sequence),
+    ADD CONSTRAINT agent_task_events_command_uk UNIQUE (tenant_id, actor_id, command_id),
+    ADD CONSTRAINT agent_task_events_command_actor_ck CHECK (command_id IS NULL OR actor_id IS NOT NULL);
+ALTER TABLE memories ADD CONSTRAINT memories_scope_uk
+    UNIQUE (tenant_id, kind, scope_key);
+ALTER TABLE agent_checkpoints
+    ADD CONSTRAINT agent_checkpoints_saver_uk UNIQUE (tenant_id, task_id, namespace, checkpoint_id),
+    ADD CONSTRAINT agent_checkpoints_parent_fk FOREIGN KEY (tenant_id, task_id, namespace, parent_checkpoint_id)
+        REFERENCES agent_checkpoints (tenant_id, task_id, namespace, checkpoint_id);
+ALTER TABLE outbox_events ADD CONSTRAINT outbox_events_key_uk
+    UNIQUE (tenant_id, event_key);
 ALTER TABLE tool_executions ADD CONSTRAINT tool_executions_operation_uk
     UNIQUE (tenant_id, operation_key);
 ALTER TABLE approval_intents ADD CONSTRAINT approval_intents_key_uk

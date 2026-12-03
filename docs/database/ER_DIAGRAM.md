@@ -267,7 +267,8 @@ erDiagram
         uuid id PK
         uuid tenant_id PK, FK
         uuid task_id FK
-        uuid operator_id FK
+        uuid actor_id FK
+        uuid command_id
         uuid trace_id FK
         text event_type
         text previous_status
@@ -414,7 +415,7 @@ erDiagram
     APPROVAL_INTENTS |o--o{ APPROVAL_INTENTS : supersedes_id
     TENANTS ||--o{ AGENT_TASK_EVENTS : tenant_id
     AGENT_TASKS ||--o{ AGENT_TASK_EVENTS : task_id
-    USERS |o--o{ AGENT_TASK_EVENTS : operator_id
+    USERS |o--o{ AGENT_TASK_EVENTS : actor_id
     TRACES |o--o{ AGENT_TASK_EVENTS : trace_id
     TENANTS ||--o{ TOOL_ROUTING_RECORDS : tenant_id
     AGENT_TASKS ||--o{ TOOL_ROUTING_RECORDS : task_id
