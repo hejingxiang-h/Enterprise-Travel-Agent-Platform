@@ -4,7 +4,7 @@
 
 ## 当前状态
 
-**阶段 3.3-C.1 Worker 消费入口与身份验证已交付。** 最终全量 Pytest 111 项通过。隔离 Worker 已验证消息契约、Broker 实例身份和可信租户定位。正式业务队列保持关闭，消费回执、业务幂等及任务推进留待后续阶段。 [验收报告](docs/reviews/PHASE3_3_C_1_WORKER_ENTRY_REVIEW.md)
+**阶段 3.3-C.2 消费回执已完成隔离环境验收。** 最终全量 Pytest 135 项通过，真实 PostgreSQL 回执专项 8 项通过。正式业务队列保持关闭，业务幂等、任务推进、消费恢复和指标采集接入留待后续阶段。 [验收报告](docs/reviews/PHASE3_3_C_2_RECEIPT_REVIEW.md)
 
 ## Docker Compose 本地启动
 
@@ -102,6 +102,12 @@ Beat 默认每 60 秒投递一次只读 `system.health_check`，结果默认保�
 ## 阶段更新日志
 
 按阶段从新到旧记录已交付的内容。后续计划见[开发路线图](docs/DEVELOPMENT_ROADMAP.md)。
+
+### 阶段 3.3-C.2 · 消费回执与完成证据
+
+- 新增回执持久化、重复消费识别和状态 CAS。通过真实 PostgreSQL 验证 2 个和 10 个 Worker 并发登记时，同一事件只创建一条回执。
+- 新增迁移 12 和 13，实施租户隔离、专用角色、完成证据复合外键及引用保护。验证不同 Worker 的状态推进边界和单实例指标隔离。
+- 全量 Pytest 135 项、回执专项 8 项通过。保留迁移往返、RLS、并发及早期失败证据。 [验收报告](docs/reviews/PHASE3_3_C_2_RECEIPT_REVIEW.md) · [技术评审包](PHASE3_3_C_2_REVIEW_PACKAGE.zip)
 
 ### 阶段 3.3-C.1 · Worker 消费入口与身份验证
 

@@ -25,6 +25,10 @@ BEGIN
         CREATE ROLE worker_dispatch_service LOGIN NOSUPERUSER NOBYPASSRLS NOCREATEROLE
             NOCREATEDB NOREPLICATION NOINHERIT;
     END IF;
+    IF NOT EXISTS (SELECT 1 FROM pg_catalog.pg_roles WHERE rolname = 'worker_receipt_writer') THEN
+        CREATE ROLE worker_receipt_writer NOLOGIN NOSUPERUSER NOBYPASSRLS NOCREATEROLE
+            NOCREATEDB NOREPLICATION;
+    END IF;
     IF NOT EXISTS (SELECT 1 FROM pg_catalog.pg_roles WHERE rolname = 'dispatch_operator') THEN
         CREATE ROLE dispatch_operator NOLOGIN NOSUPERUSER NOBYPASSRLS NOCREATEROLE
             NOCREATEDB NOREPLICATION;
@@ -33,7 +37,7 @@ BEGIN
         SELECT 1 FROM pg_catalog.pg_roles
         WHERE rolname IN (
             'relay_function_owner', 'relay_service', 'relay_resolver_owner',
-            'worker_dispatch_service', 'dispatch_operator')
+            'worker_dispatch_service', 'dispatch_operator', 'worker_receipt_writer')
           AND (rolsuper OR rolbypassrls OR rolcreaterole OR rolcreatedb OR rolreplication
               OR rolcanlogin <> (rolname IN ('relay_service', 'worker_dispatch_service')))
     ) THEN
@@ -64,4 +68,5 @@ CREATE SCHEMA IF NOT EXISTS dispatch_api AUTHORIZATION relay_resolver_owner;
 REVOKE ALL ON SCHEMA dispatch_api FROM PUBLIC;
 GRANT USAGE ON SCHEMA dispatch_api TO worker_dispatch_service;
 GRANT USAGE ON SCHEMA dispatch_api TO dispatch_operator;
+GRANT USAGE ON SCHEMA relay_api TO worker_receipt_writer;
 COMMIT;

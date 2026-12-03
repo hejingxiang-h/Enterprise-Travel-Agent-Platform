@@ -1,9 +1,9 @@
 # 使用 PowerShell 7，从任意目录启动独立的 PostgreSQL 和 Redis 验收。
 # 需要 Docker 和已安装后端开发依赖的 backend/.venv。
-param([switch]$WorkerEntry)
+param([switch]$WorkerEntry, [switch]$WorkerReceipt)
 
 $root = Split-Path -Parent $PSScriptRoot
-$stage = if ($WorkerEntry) { 'PHASE3_3_C_1' } else { 'PHASE3_3_B' }
+$stage = if ($WorkerReceipt) { 'PHASE3_3_C_2' } elseif ($WorkerEntry) { 'PHASE3_3_C_1' } else { 'PHASE3_3_B' }
 $evidence = Join-Path $root "docs/reviews/${stage}_EVIDENCE"
 $null = New-Item -ItemType Directory -Path $evidence -Force
 $pytestTemp = Join-Path ([IO.Path]::GetTempPath()) ('relay-pytest-'+[guid]::NewGuid().ToString('N'))
@@ -55,6 +55,16 @@ try {
  $env:TASK_KERNEL_TEST_DISPATCH_URL="postgresql+asyncpg://worker_dispatch_service:${pw}@127.0.0.1:${port}/relay_test_verify"
  $env:TASK_KERNEL_TEST_OPERATOR_URL="postgresql+asyncpg://relay_test_operator:${pw}@127.0.0.1:${port}/relay_test_verify"
  $env:TASK_KERNEL_TEST_ADMIN_URL="postgresql+asyncpg://postgres:${pw}@127.0.0.1:${port}/relay_test_verify"
+ if ($WorkerReceipt) {
+  @"
+  CREATE ROLE receipt_test_a LOGIN PASSWORD '$pw';
+  CREATE ROLE receipt_test_b LOGIN PASSWORD '$pw';
+  GRANT worker_receipt_writer TO receipt_test_a, receipt_test_b;
+"@ | docker exec -i $name psql -U postgres -d relay_test_verify -v ON_ERROR_STOP=1
+  if ($LASTEXITCODE) { throw 'Receipt role bootstrap failed' }
+  $env:TASK_KERNEL_TEST_RECEIPT_A_URL="postgresql+asyncpg://receipt_test_a:${pw}@127.0.0.1:${port}/relay_test_verify"
+  $env:TASK_KERNEL_TEST_RECEIPT_B_URL="postgresql+asyncpg://receipt_test_b:${pw}@127.0.0.1:${port}/relay_test_verify"
+ }
  Set-Location backend
  .venv/Scripts/ruff.exe check 2>&1 | Tee-Object -FilePath (Join-Path $evidence 'ruff.log') -Append
  if ($LASTEXITCODE) { throw 'Ruff checks failed' }
@@ -102,10 +112,32 @@ try {
  if ($LASTEXITCODE) { throw 'Migration command failed' }
  .venv/Scripts/python.exe -m alembic current 2>&1 | Tee-Object -FilePath (Join-Path $evidence 'migration.log') -Append
  if ($LASTEXITCODE) { throw 'Schema re-upgrade failed' }
+ if ($WorkerReceipt) {
+  foreach ($revision in @('20261203_12', '20261203_13')) {
+   $direction = if ($revision -eq '20261203_12') { 'downgrade' } else { 'upgrade' }
+   "Receipt migration: $direction $revision" |
+       Tee-Object -FilePath (Join-Path $evidence 'migration.log') -Append
+   .venv/Scripts/python.exe -m alembic $direction $revision 2>&1 |
+       ForEach-Object { ([string]$_).Replace($pw, '[redacted]') } |
+       Tee-Object -FilePath (Join-Path $evidence 'migration.log') -Append
+   if ($LASTEXITCODE) { throw 'Receipt exact revision migration failed' }
+   $actual = .venv/Scripts/python.exe -m alembic current
+   if ($LASTEXITCODE -or -not ($actual -match "^$revision")) {
+    throw 'Unexpected Receipt migration revision'
+   }
+   $actual | Tee-Object -FilePath (Join-Path $evidence 'migration.log') -Append
+  }
+ }
  .venv/Scripts/python.exe -m pytest -p no:cacheprovider --basetemp $pytestTemp -vv --capture=tee-sys 2>&1 | ForEach-Object { ([string]$_).Replace($pw, '[redacted]') } | Tee-Object -FilePath (Join-Path $evidence 'pytest.log') -Append
  if ($LASTEXITCODE) { throw 'PostgreSQL or Redis regression failed' }
  .venv/Scripts/python.exe -m pytest -p no:cacheprovider tests/integration/test_relay_publisher_redis.py -vv 2>&1 | ForEach-Object { ([string]$_).Replace($pw, '[redacted]') } | Tee-Object -FilePath (Join-Path $evidence 'redis.log') -Append
  if ($LASTEXITCODE) { throw 'Redis evidence run failed' }
+ if ($WorkerReceipt) {
+  .venv/Scripts/python.exe -m pytest -p no:cacheprovider -vv -s --basetemp "${pytestTemp}-receipt" tests/integration/test_worker_receipt_postgres.py 2>&1 |
+      ForEach-Object { ([string]$_).Replace($pw, '[redacted]') } |
+      Tee-Object -FilePath (Join-Path $evidence 'receipt-postgresql.log') -Append
+  if ($LASTEXITCODE) { throw 'Receipt PostgreSQL evidence run failed' }
+ }
  if ($WorkerEntry) {
   .venv/Scripts/python.exe -m pytest -p no:cacheprovider -vv -s --basetemp "${pytestTemp}-locator" tests/integration/test_worker_entry_postgres.py -k locator_roles 2>&1 |
       ForEach-Object { ([string]$_).Replace($pw, '[redacted]') } |

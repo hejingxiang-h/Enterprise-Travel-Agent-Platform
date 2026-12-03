@@ -10,6 +10,7 @@ from sqlalchemy.dialects import postgresql
 import app.harness.models  # noqa: F401
 import app.harness.outbox  # noqa: F401
 import app.harness.publish_attempt  # noqa: F401
+import app.workers.receipt_models  # noqa: F401
 from app.infrastructure.database.base import Base
 from app.infrastructure.database.vectors import VECTOR
 
@@ -26,6 +27,8 @@ def test_metadata_naming_and_vector_type() -> None:
         "agent_task_events",
         "outbox_events",
         "outbox_publish_attempts",
+        "worker_receipts",
+        "worker_receipt_evidence",
     }
     metadata = MetaData(naming_convention=Base.metadata.naming_convention)
     table = Table(
@@ -44,7 +47,7 @@ def test_metadata_naming_and_vector_type() -> None:
 def test_alembic_revision_and_offline_upgrade_downgrade() -> None:
     output = StringIO()
     config = Config(str(BACKEND / "alembic.ini"), output_buffer=output)
-    assert ScriptDirectory.from_config(config).get_heads() == ["20261203_11"]
+    assert ScriptDirectory.from_config(config).get_heads() == ["20261203_13"]
     command.upgrade(config, "head", sql=True)
     upgrade = output.getvalue()
     assert "pg_available_extensions" in upgrade
@@ -59,6 +62,10 @@ def test_alembic_revision_and_offline_upgrade_downgrade() -> None:
     assert "uq_outbox_publish_attempts_active" in upgrade
     assert "outbox_publish_attempts FORCE ROW LEVEL SECURITY" in upgrade
     assert "CREATE POLICY outbox_relay_update" in upgrade
+    assert "worker_receipts FORCE ROW LEVEL SECURITY" in upgrade
+    assert "uq_worker_receipts_event_id UNIQUE (event_id)" in upgrade
+    assert "fk_worker_receipts_completion_evidence" in upgrade
+    assert "MATCH SIMPLE ON DELETE RESTRICT" in upgrade
     assert "TO relay_function_owner" in upgrade
     assert "SKIP LOCKED" in upgrade
     assert "REVOKE ALL ON FUNCTION relay_api.claim_outbox(text, integer) FROM PUBLIC" in upgrade
