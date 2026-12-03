@@ -1,0 +1,168 @@
+BEGIN
+           relname            | relrowsecurity | relforcerowsecurity 
+------------------------------+----------------+---------------------
+ outbox_events                | t              | t
+ outbox_publish_attempts      | t              | t
+ relay_operator_bindings      | t              | t
+ relay_requeue_approvals      | t              | t
+ relay_requeue_audit          | t              | t
+ relay_requeue_receipt_checks | t              | t
+(6 rows)
+
+         rolname         | rolcanlogin | rolsuper | rolbypassrls 
+-------------------------+-------------+----------+--------------
+ app_runtime             | t           | f        | f
+ dispatch_operator       | f           | f        | f
+ relay_function_owner    | f           | f        | f
+ relay_resolver_owner    | f           | f        | f
+ relay_service           | t           | f        | f
+ relay_test_operator     | t           | f        | f
+ worker_dispatch_service | t           | f        | f
+(7 rows)
+
+ operator_exec | relay_exec | operator_update 
+---------------+------------+-----------------
+ t             | f          | f
+(1 row)
+
+ runtime_resolver | relay_resolver | worker_resolver 
+------------------+----------------+-----------------
+ f                | f              | t
+(1 row)
+
+SET
+DO
+RESET
+SET
+DO
+ROLLBACK
+
+2026-12-03 08:37:00.101 UTC [172] LOG:  relay_manual_requeued event_id=c6870b13-f605-4b4b-9c84-31e251ba5035 budget_cycle=1
+2026-12-03 08:37:00.185 UTC [172] LOG:  relay_manual_requeued event_id=c6870b13-f605-4b4b-9c84-31e251ba5035 budget_cycle=2
+
+BEGIN
+           relname            | relrowsecurity | relforcerowsecurity 
+------------------------------+----------------+---------------------
+ outbox_events                | t              | t
+ outbox_publish_attempts      | t              | t
+ relay_operator_bindings      | t              | t
+ relay_requeue_approvals      | t              | t
+ relay_requeue_audit          | t              | t
+ relay_requeue_receipt_checks | t              | t
+(6 rows)
+
+         rolname         | rolcanlogin | rolsuper | rolbypassrls 
+-------------------------+-------------+----------+--------------
+ app_runtime             | t           | f        | f
+ dispatch_operator       | f           | f        | f
+ relay_function_owner    | f           | f        | f
+ relay_resolver_owner    | f           | f        | f
+ relay_service           | t           | f        | f
+ relay_test_operator     | t           | f        | f
+ worker_dispatch_service | t           | f        | f
+(7 rows)
+
+ operator_exec | relay_exec | operator_update 
+---------------+------------+-----------------
+ t             | f          | f
+(1 row)
+
+ runtime_resolver | relay_resolver | worker_resolver 
+------------------+----------------+-----------------
+ f                | f              | t
+(1 row)
+
+SET
+DO
+RESET
+SET
+DO
+ROLLBACK
+
+2026-12-03 08:39:24.803 UTC [170] LOG:  relay_manual_requeued event_id=30c3a9fe-2360-436f-a592-23bf156f35ca budget_cycle=1
+2026-12-03 08:39:24.869 UTC [170] LOG:  relay_manual_requeued event_id=30c3a9fe-2360-436f-a592-23bf156f35ca budget_cycle=2
+
+BEGIN
+           relname            | relrowsecurity | relforcerowsecurity 
+------------------------------+----------------+---------------------
+ outbox_events                | t              | t
+ outbox_publish_attempts      | t              | t
+ relay_operator_bindings      | t              | t
+ relay_requeue_approvals      | t              | t
+ relay_requeue_audit          | t              | t
+ relay_requeue_receipt_checks | t              | t
+(6 rows)
+
+         rolname         | rolcanlogin | rolsuper | rolbypassrls 
+-------------------------+-------------+----------+--------------
+ app_runtime             | t           | f        | f
+ dispatch_operator       | f           | f        | f
+ relay_function_owner    | f           | f        | f
+ relay_resolver_owner    | f           | f        | f
+ relay_service           | t           | f        | f
+ relay_test_operator     | t           | f        | f
+ worker_dispatch_service | t           | f        | f
+(7 rows)
+
+ operator_exec | relay_exec | operator_update 
+---------------+------------+-----------------
+ t             | f          | f
+(1 row)
+
+ runtime_resolver | relay_resolver | worker_resolver 
+------------------+----------------+-----------------
+ f                | f              | t
+(1 row)
+
+SET
+DO
+RESET
+SET
+DO
+ROLLBACK
+
+2026-12-03 08:41:26.126 UTC [170] LOG:  relay_manual_requeued event_id=6ca711ae-71f4-4f82-b49e-22f0ca5cd393 budget_cycle=1
+2026-12-03 08:41:26.188 UTC [170] LOG:  relay_manual_requeued event_id=6ca711ae-71f4-4f82-b49e-22f0ca5cd393 budget_cycle=2
+
+BEGIN
+           relname            | relrowsecurity | relforcerowsecurity 
+------------------------------+----------------+---------------------
+ outbox_events                | t              | t
+ outbox_publish_attempts      | t              | t
+ relay_operator_bindings      | t              | t
+ relay_requeue_approvals      | t              | t
+ relay_requeue_audit          | t              | t
+ relay_requeue_receipt_checks | t              | t
+(6 rows)
+
+         rolname         | rolcanlogin | rolsuper | rolbypassrls 
+-------------------------+-------------+----------+--------------
+ app_runtime             | t           | f        | f
+ dispatch_operator       | f           | f        | f
+ relay_function_owner    | f           | f        | f
+ relay_resolver_owner    | f           | f        | f
+ relay_service           | t           | f        | f
+ relay_test_operator     | t           | f        | f
+ worker_dispatch_service | t           | f        | f
+(7 rows)
+
+ operator_exec | relay_exec | operator_update 
+---------------+------------+-----------------
+ t             | f          | f
+(1 row)
+
+ runtime_resolver | relay_resolver | worker_resolver 
+------------------+----------------+-----------------
+ f                | f              | t
+(1 row)
+
+SET
+DO
+RESET
+SET
+DO
+ROLLBACK
+
+2026-12-03 09:33:00.088 UTC [170] LOG:  relay_manual_requeued event_id=d4425ceb-57af-4b0b-83c4-ea67588274b6 budget_cycle=1
+2026-12-03 09:33:00.144 UTC [170] LOG:  relay_manual_requeued event_id=d4425ceb-57af-4b0b-83c4-ea67588274b6 budget_cycle=2
+

@@ -4,7 +4,7 @@
 
 ## 当前状态
 
-**阶段 3.3-B Outbox Relay 已通过独立技术评审与隔离故障验证。** 最终全量 Pytest 93 项通过，故障验收明细共 25 个条目。Relay 保持在 `relay-test` 隔离模式，正式业务队列等待 3.3-C 消费回执、幂等和恢复验收。 [最终验收报告](docs/reviews/PHASE3_3_B_RELAY_REVIEW.md)
+**阶段 3.3-C.1 Worker 消费入口与身份验证已交付。** 最终全量 Pytest 111 项通过。隔离 Worker 已验证消息契约、Broker 实例身份和可信租户定位。正式业务队列保持关闭，消费回执、业务幂等及任务推进留待后续阶段。 [验收报告](docs/reviews/PHASE3_3_C_1_WORKER_ENTRY_REVIEW.md)
 
 ## Docker Compose 本地启动
 
@@ -102,6 +102,12 @@ Beat 默认每 60 秒投递一次只读 `system.health_check`，结果默认保�
 ## 阶段更新日志
 
 按阶段从新到旧记录已交付的内容。后续计划见[开发路线图](docs/DEVELOPMENT_ROADMAP.md)。
+
+### 阶段 3.3-C.1 · Worker 消费入口与身份验证
+
+- 交付隔离 Celery 消费入口。复用 Relay 消息契约，校验 Celery 任务 ID 与原事件 ID，使用专用数据库角色和既有 Locator 验证事件及租户。
+- 增加独立 Redis 端点白名单和实例 ID 启动校验。明确入口返回后清理 TenantContext 的交接规则，新增 Worker 模块开发规范。
+- 在真实 PostgreSQL、Redis 和 Celery 测试合法消息、跨租户拒绝、Broker 身份不匹配及数据库中断。全量 Pytest 111 项通过，Ruff 通过，未新增 Migration。 [架构设计](docs/architecture/harness/WORKER_RUNTIME_DESIGN.md) · [验收报告](docs/reviews/PHASE3_3_C_1_WORKER_ENTRY_REVIEW.md) · [技术评审包](PHASE3_3_C_1_REVIEW_PACKAGE.zip)
 
 ### 阶段 3.3-B · Outbox Relay
 

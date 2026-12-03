@@ -1,0 +1,974 @@
+============================= test session starts =============================
+platform win32 -- Python 3.13.12, pytest-9.0.2, pluggy-1.7.0 -- E:\Enterprise-Travel-Agent-Platform\backend\.venv\Scripts\python.exe
+rootdir: E:\Enterprise-Travel-Agent-Platform\backend
+configfile: pyproject.toml
+testpaths: tests
+plugins: anyio-4.16.0
+collecting ... collected 104 items
+
+{"timestamp": "2026-12-03T08:36:40.995+00:00", "level": "INFO", "module": "app.core.middleware", "request_id": "ec4803a2ac0a4d44a222c32b3dc8d3c2", "message": "HTTP request completed", "method": "GET", "route": "/openapi.json", "status_code": 200, "duration_ms": 34.542}
+{"timestamp": "2026-12-03T08:36:40.998+00:00", "level": "INFO", "module": "app.core.middleware", "request_id": "5408eb4d832c44348d954eeb586b369b", "message": "HTTP request completed", "method": "GET", "route": "/docs", "status_code": 200, "duration_ms": 0.294}
+tests/integration/test_http.py::test_factory_and_openapi PASSED          [  0%]
+{"timestamp": "2026-12-03T08:36:41.015+00:00", "level": "INFO", "module": "app.core.middleware", "request_id": "8057dc1dce114e87aecd6dec712892d2", "message": "HTTP request completed", "method": "GET", "route": "/api/v1/health/live", "status_code": 200, "duration_ms": 0.758}
+tests/integration/test_http.py::test_liveness_and_envelope PASSED        [  1%]
+{"timestamp": "2026-12-03T08:36:41.037+00:00", "level": "INFO", "module": "app.core.middleware", "request_id": "6d5f126753b74cb88081d6ad8404139c", "message": "HTTP request completed", "method": "GET", "route": "/api/v1/health/ready", "status_code": 503, "duration_ms": 1.235}
+tests/integration/test_http.py::test_readiness_reports_unconfigured_database PASSED [  2%]
+{"timestamp": "2026-12-03T08:36:41.116+00:00", "level": "INFO", "module": "app.core.middleware", "request_id": "9f018b6d065b460d9f2edff9ef061465", "message": "HTTP request completed", "method": "GET", "route": "/api/v1/health/ready", "status_code": 503, "duration_ms": 1.175}
+{"timestamp": "2026-12-03T08:36:41.118+00:00", "level": "INFO", "module": "app.core.middleware", "request_id": "66addc5a6212451a83cfd430d0bef494", "message": "HTTP request completed", "method": "GET", "route": "/api/v1/health/ready", "status_code": 503, "duration_ms": 0.383}
+tests/integration/test_http.py::test_readiness_requires_lifespan PASSED  [  3%]
+{"timestamp": "2026-12-03T08:36:41.139+00:00", "level": "INFO", "module": "app.core.middleware", "request_id": "488f605a26b240109831ba023a7fcd27", "message": "HTTP request completed", "method": "GET", "route": "/api/v1/health/ready", "status_code": 503, "duration_ms": 1.282}
+{"timestamp": "2026-12-03T08:36:41.140+00:00", "level": "INFO", "module": "app.core.middleware", "request_id": "45317f5cb1e04df29b5ee70849981cd8", "message": "HTTP request completed", "method": "GET", "route": "/api/v1/health/ready", "status_code": 200, "duration_ms": 0.542}
+{"timestamp": "2026-12-03T08:36:41.142+00:00", "level": "INFO", "module": "app.core.middleware", "request_id": "0f6547e144664aefa0cd41ad59e220a9", "message": "HTTP request completed", "method": "GET", "route": "/api/v1/health/ready", "status_code": 503, "duration_ms": 0.478}
+{"timestamp": "2026-12-03T08:36:41.144+00:00", "level": "INFO", "module": "app.core.middleware", "request_id": "ab59c165deae48489db83cb055be271e", "message": "HTTP request completed", "method": "GET", "route": "/api/v1/health/live", "status_code": 200, "duration_ms": 0.337}
+tests/integration/test_http.py::test_readiness_queries_configured_database PASSED [  4%]
+{"timestamp": "2026-12-03T08:36:41.166+00:00", "level": "INFO", "module": "app.core.middleware", "request_id": "720377fbedf646cb85f5a30101dfd4ea", "message": "HTTP request completed", "method": "GET", "route": "/api/v1/health/redis", "status_code": 503, "duration_ms": 1.474}
+tests/integration/test_http.py::test_redis_probe_distinguishes_missing_config PASSED [  5%]
+{"timestamp": "2026-12-03T08:36:41.185+00:00", "level": "INFO", "module": "app.core.middleware", "request_id": "f74b23ad0ecd42b7ac63e483eee1147c", "message": "HTTP request completed", "method": "GET", "route": "/api/v1/health/live", "status_code": 200, "duration_ms": 0.2}
+{"timestamp": "2026-12-03T08:36:41.187+00:00", "level": "INFO", "module": "app.core.middleware", "request_id": "8f8bc16b785b43d4af3d73d52a138158", "message": "HTTP request completed", "method": "GET", "route": "/api/v1/health/live", "status_code": 200, "duration_ms": 0.247}
+tests/integration/test_http.py::test_request_id_is_unique_and_ignores_client_value PASSED [  6%]
+{"timestamp": "2026-12-03T08:36:41.208+00:00", "level": "INFO", "module": "app.core.middleware", "request_id": "65a96c0b21824e6f8302c47d98614d39", "message": "HTTP request completed", "method": "GET", "route": "/test/validate", "status_code": 422, "duration_ms": 2.368}
+tests/integration/test_http.py::test_validation_error_discards_input PASSED [  7%]
+{"timestamp": "2026-12-03T08:36:41.229+00:00", "level": "INFO", "module": "app.core.middleware", "request_id": "4d58c2d42f964dcb876a06070bbeea69", "message": "HTTP request completed", "method": "GET", "route": "/test/business", "status_code": 409, "duration_ms": 0.517}
+{"timestamp": "2026-12-03T08:36:41.230+00:00", "level": "INFO", "module": "app.core.middleware", "request_id": "04900f7eafe0460ead881444b61e0edf", "message": "HTTP request completed", "method": "GET", "route": "/test/http", "status_code": 401, "duration_ms": 0.319}
+{"timestamp": "2026-12-03T08:36:41.231+00:00", "level": "INFO", "module": "app.core.middleware", "request_id": "1a79391b1d05458bb0d2d126f05c3b28", "message": "HTTP request completed", "method": "GET", "route": null, "status_code": 404, "duration_ms": 0.24}
+tests/integration/test_http.py::test_business_error_and_http_error PASSED [  8%]
+tests/integration/test_http.py::test_unknown_exception_is_safe_and_correlated PASSED [  9%]
+{"timestamp": "2026-12-03T08:36:41.271+00:00", "level": "INFO", "module": "app.core.middleware", "request_id": "96edfef77dd6408e8cb0bcf7d9f8fccd", "message": "HTTP request completed", "method": "OPTIONS", "route": null, "status_code": 200, "duration_ms": 0.055}
+{"timestamp": "2026-12-03T08:36:41.272+00:00", "level": "INFO", "module": "app.core.middleware", "request_id": "e4d4f8aae2ea4047bfec2606ba9bad31", "message": "HTTP request completed", "method": "OPTIONS", "route": null, "status_code": 400, "duration_ms": 0.065}
+tests/integration/test_http.py::test_cors_only_accepts_configured_origins PASSED [ 10%]
+tests/integration/test_http.py::test_app_factory_does_not_duplicate_log_handler PASSED [ 11%]
+{"timestamp": "2026-12-03T08:36:43.394+00:00", "level": "INFO", "module": "app.harness.relay_runner", "request_id": "-", "message": "relay_outcome", "error_code": "PUBLISH_UNCONFIRMED", "event_id": "37a45c4b-2038-46b4-834f-beddb286f438", "publish_result": "PUBLISH_UNKNOWN", "recorded": true}
+{"timestamp": "2026-12-03T08:36:46.899+00:00", "level": "INFO", "module": "app.harness.relay_runner", "request_id": "-", "message": "relay_outcome", "error_code": null, "event_id": "fc094334-98f5-4126-921e-5a1c2d30ca63", "publish_result": "PUBLISHED", "recorded": true}
+{"timestamp": "2026-12-03T08:36:47.106+00:00", "level": "INFO", "module": "app.harness.relay_runner", "request_id": "-", "message": "relay_outcome", "error_code": null, "event_id": "ea70436d-b3a5-424c-9272-c941238fb3ba", "publish_result": "PUBLISHED", "recorded": true}
+{"timestamp": "2026-12-03T08:36:47.287+00:00", "level": "INFO", "module": "app.harness.relay_runner", "request_id": "-", "message": "relay_outcome", "error_code": null, "event_id": "37a45c4b-2038-46b4-834f-beddb286f438", "publish_result": "PUBLISHED", "recorded": true}
+tests/integration/test_relay_broker_stop.py::test_live_redis_stop_breaks_dispatch_and_recovers Redis stop/restart fixture: 1 3 ['37a45c4b-2038-46b4-834f-beddb286f438', 'ea70436d-b3a5-424c-9272-c941238fb3ba', 'fc094334-98f5-4126-921e-5a1c2d30ca63']
+PASSED [ 12%]
+{"timestamp": "2026-12-03T08:36:53.019+00:00", "level": "INFO", "module": "app.harness.relay_runner", "request_id": "-", "message": "relay_outcome", "error_code": "PUBLISH_TIMEOUT", "event_id": "01a5a534-aecf-47f8-aad0-cba9eafe3be5", "publish_result": "PUBLISH_UNKNOWN", "recorded": true}
+tests/integration/test_relay_broker_stop.py::test_graceful_relay_stop_drains_inflight_without_claiming_next PASSED [ 13%]
+tests/integration/test_relay_database_interrupt.py::test_relay_reconnect_before_claim_and_after_claim PASSED [ 14%]
+tests/integration/test_relay_database_interrupt.py::test_single_batch_pool_faults_at_three_boundaries Relay pool fixture max=1 active_while_held=1 waiting_per_probe=1 timeout_count=2 active_after=0 recovery_seconds=0.053
+PASSED [ 15%]
+tests/integration/test_relay_lease_failure_race.py::test_expired_relay_cannot_overwrite_new_failure[old-first] Lease failure race order=old-first event_id=069a3bc8-1188-4e0e-81b5-a403913e7f72: A=false B=true
+PASSED [ 16%]
+tests/integration/test_relay_lease_failure_race.py::test_expired_relay_cannot_overwrite_new_failure[new-first] Lease failure race order=new-first event_id=68eaec86-6f47-4d24-8c4c-eb53ac0fc4b4: A=false B=true
+PASSED [ 17%]
+tests/integration/test_relay_lease_failure_race.py::test_expired_relay_cannot_overwrite_new_failure[contended] Lease failure race order=contended event_id=17c990ff-4104-4fe7-ad73-7fc35f38ab75: A=false B=true
+PASSED [ 18%]
+tests/integration/test_relay_manual_requeue.py::test_manual_requeue_auth_audit_and_budget PASSED [ 19%]
+tests/integration/test_relay_mixed_batch.py::test_mixed_batch_keeps_each_confirmation_independent PASSED [ 20%]
+tests/integration/test_relay_publisher_redis.py::test_relay_publisher_same_id_success_and_auth_error PASSED [ 21%]
+tests/integration/test_relay_publisher_redis.py::test_redis_pre_dispatch_timeout_proves_no_publish PASSED [ 22%]
+tests/integration/test_relay_publisher_redis.py::test_relay_publish_timeout_remains_unknown_after_broker_accepts PASSED [ 23%]
+{"timestamp": "2026-12-03T08:37:15.888+00:00", "level": "INFO", "module": "app.harness.relay_runner", "request_id": "-", "message": "relay_outcome", "error_code": "BROKER_AUTH_FAILED", "event_id": "9588a767-7316-4d11-89d2-08ecec0bc756", "publish_result": "FAILED_CONFIRMED", "recorded": true}
+{"timestamp": "2026-12-03T08:37:17.160+00:00", "level": "INFO", "module": "app.harness.relay_runner", "request_id": "-", "message": "relay_outcome", "error_code": null, "event_id": "9588a767-7316-4d11-89d2-08ecec0bc756", "publish_result": "PUBLISHED", "recorded": true}
+tests/integration/test_task_kernel_postgres.py::test_relay_runner_auth_breaker_and_end_to_end_dispatch PASSED [ 24%]
+{"timestamp": "2026-12-03T08:37:17.588+00:00", "level": "WARNING", "module": "app.harness.relay_runner", "request_id": "-", "message": "relay_claim_failed", "error_code": "DATABASE_UNAVAILABLE"}
+tests/integration/test_task_kernel_postgres.py::test_relay_exhausted_pool_does_not_claim_or_send PASSED [ 25%]
+{"timestamp": "2026-12-03T08:37:20.397+00:00", "level": "INFO", "module": "app.harness.relay_runner", "request_id": "-", "message": "relay_outcome", "error_code": null, "event_id": "cb4c32bf-89c4-4118-bb1a-999a586d92b0", "publish_result": "PUBLISHED", "recorded": true}
+tests/integration/test_task_kernel_postgres.py::test_sent_event_retries_database_confirmation_without_republishing PASSED [ 25%]
+{"timestamp": "2026-12-03T08:37:21.563+00:00", "level": "WARNING", "module": "app.harness.relay_observability", "request_id": "-", "message": "relay_backlog_opened"}
+{"timestamp": "2026-12-03T08:37:21.775+00:00", "level": "INFO", "module": "app.harness.relay_observability", "request_id": "-", "message": "relay_backlog_cleared"}
+tests/integration/test_task_kernel_postgres.py::test_bulk_relay_claims_and_backlog_metrics PASSED [ 26%]
+tests/integration/test_task_kernel_postgres.py::test_outbox_global_event_id_rejects_duplicate_across_tenants PASSED [ 27%]
+tests/integration/test_task_kernel_postgres.py::test_relay_claim_concurrency_and_login_privileges PASSED [ 28%]
+tests/integration/test_task_kernel_postgres.py::test_relay_reservation_is_one_shot_and_fenced_after_takeover PASSED [ 29%]
+tests/integration/test_task_kernel_postgres.py::test_relay_budget_and_send_cutoff_use_database_time PASSED [ 30%]
+tests/integration/test_task_kernel_postgres.py::test_dispatch_resolver_returns_only_trusted_fields PASSED [ 31%]
+tests/integration/test_task_kernel_postgres.py::test_receipt_compensation_lock_order_contract[True] PASSED [ 32%]
+tests/integration/test_task_kernel_postgres.py::test_receipt_compensation_lock_order_contract[False] PASSED [ 33%]
+tests/integration/test_task_kernel_postgres.py::test_relay_process_crash_leaves_recoverable_attempt[False] PASSED [ 34%]
+tests/integration/test_task_kernel_postgres.py::test_relay_process_crash_leaves_recoverable_attempt[True] PASSED [ 35%]
+tests/integration/test_task_kernel_postgres.py::test_outbox_create_idempotency_constraints_and_rls Outbox: simultaneous and replayed create -> (1,1,1), RLS 42501, duplicate 23505
+PASSED [ 36%]
+tests/integration/test_task_kernel_postgres.py::test_outbox_atomic_rollback[outbox_events-BEFORE] Outbox rollback: outbox_events/BEFORE -> (0,0,0); same command retry -> (1,1,1)
+PASSED [ 37%]
+tests/integration/test_task_kernel_postgres.py::test_outbox_atomic_rollback[agent_tasks-BEFORE] Outbox rollback: agent_tasks/BEFORE -> (0,0,0); same command retry -> (1,1,1)
+PASSED [ 38%]
+tests/integration/test_task_kernel_postgres.py::test_outbox_atomic_rollback[outbox_events-DEFERRED] Outbox rollback: outbox_events/DEFERRED -> (0,0,0); same command retry -> (1,1,1)
+PASSED [ 39%]
+timestamp=2026-12-03T08:37:32.939+00:00 level=INFO module=app.core.middleware request_id=d4fe436a084c42819736465ff387ca17 message=HTTP request completed method=POST route=/api/v1/tasks status_code=401 duration_ms=3.884
+timestamp=2026-12-03T08:37:32.943+00:00 level=INFO module=app.core.middleware request_id=cb696c1ae6b94dfcae3a151da0c74c8f message=HTTP request completed method=POST route=/api/v1/tasks status_code=422 duration_ms=3.229
+timestamp=2026-12-03T08:37:33.092+00:00 level=INFO module=app.core.middleware request_id=537f8c7c1ff044b6bdb097a299aeaa3b message=HTTP request completed method=POST route=/api/v1/tasks status_code=201 duration_ms=146.54
+timestamp=2026-12-03T08:37:33.118+00:00 level=INFO module=app.core.middleware request_id=ebfe3c0fdf70427595416fcb533a7283 message=HTTP request completed method=GET route=/api/v1/tasks/{task_id} status_code=200 duration_ms=24.157
+timestamp=2026-12-03T08:37:33.140+00:00 level=INFO module=app.core.middleware request_id=ee773aa4e23d4376b451397d0758c24f message=HTTP request completed method=GET route=/api/v1/tasks status_code=200 duration_ms=21.987
+timestamp=2026-12-03T08:37:33.171+00:00 level=INFO module=app.core.middleware request_id=8f86e508b9ff4898a8ac42813620d2b6 message=HTTP request completed method=POST route=/api/v1/tasks status_code=201 duration_ms=29.258
+timestamp=2026-12-03T08:37:33.190+00:00 level=INFO module=app.core.middleware request_id=4bac8324626245429158144429e3aa94 message=HTTP request completed method=GET route=/api/v1/tasks status_code=200 duration_ms=17.768
+timestamp=2026-12-03T08:37:33.212+00:00 level=INFO module=app.core.middleware request_id=805e790765b14a0d8db8b58375d86933 message=HTTP request completed method=GET route=/api/v1/tasks status_code=200 duration_ms=20.942
+timestamp=2026-12-03T08:37:33.234+00:00 level=INFO module=app.core.middleware request_id=3c256d6f1ac145b6b18f38cf35f1b3ef message=HTTP request completed method=POST route=/api/v1/tasks/{task_id}/pause status_code=409 duration_ms=20.959
+timestamp=2026-12-03T08:37:33.266+00:00 level=INFO module=app.core.middleware request_id=7737903941fe4c8fa23132e3b844501c message=HTTP request completed method=POST route=/api/v1/tasks/{task_id}/cancel status_code=200 duration_ms=31.26
+timestamp=2026-12-03T08:37:33.285+00:00 level=INFO module=app.core.middleware request_id=3a68bb9d294b4bd7a3f27a9c04d38438 message=HTTP request completed method=POST route=/api/v1/tasks status_code=201 duration_ms=17.383
+timestamp=2026-12-03T08:37:33.305+00:00 level=INFO module=app.core.middleware request_id=bcdc064cd1a14f94995253c6c8c875ac message=HTTP request completed method=POST route=/api/v1/tasks status_code=409 duration_ms=19.027
+timestamp=2026-12-03T08:37:33.321+00:00 level=INFO module=app.core.middleware request_id=3807001df61646b3a2a3047db27d0350 message=HTTP request completed method=GET route=/api/v1/tasks/{task_id} status_code=404 duration_ms=14.97
+timestamp=2026-12-03T08:37:33.342+00:00 level=INFO module=app.core.middleware request_id=756800ad2a7f4d0597be12ea7c223e4a message=HTTP request completed method=POST route=/api/v1/tasks/{task_id}/cancel status_code=404 duration_ms=20.115
+timestamp=2026-12-03T08:37:33.357+00:00 level=INFO module=app.core.middleware request_id=87f892de22c54f73ad8c7f6755d1556a message=HTTP request completed method=GET route=/api/v1/tasks status_code=200 duration_ms=14.49
+tests/integration/test_task_kernel_postgres.py::test_api_and_replay API request example: POST /api/v1/tasks {'command_id': 'a52d449a-a4a4-4650-a7a8-ed269514e77e', 'expected_version': 0, 'reason': 'acceptance', 'session_id': '13a0b811-a9f2-4c1a-b9f9-66d1f3d18e53', 'agent_id': '8d29a382-b9fc-47d4-abd1-78c20b37db95', 'input_ref': 'fixture:1', 'deadline': '2026-12-03T09:37:32.933875Z'}
+API response example: 201 {'code': 0, 'message': 'success', 'data': {'command_id': 'a52d449a-a4a4-4650-a7a8-ed269514e77e', 'event_sequence': 1, 'event_type': 'CREATED', 'task': {'id': '3d91eabb-225c-4c90-a524-1656b08117a1', 'session_id': '13a0b811-a9f2-4c1a-b9f9-66d1f3d18e53', 'agent_id': '8d29a382-b9fc-47d4-abd1-78c20b37db95', 'status': 'PENDING', 'version': 1, 'deadline': '2026-12-03T09:37:32.933875Z', 'cancel_requested': False, 'created_at': '2026-12-03T08:37:33.027964Z', 'updated_at': '2026-12-03T08:37:33.027964Z'}}, 'request_id': '537f8c7c1ff044b6bdb097a299aeaa3b'} {'code': 0, 'message': 'success', 'data': {'command_id': '64d673dd-dffd-44f6-a440-586a898a3f24', 'event_sequence': 2, 'event_type': 'CANCELLED', 'task': {'id': '3d91eabb-225c-4c90-a524-1656b08117a1', 'session_id': '13a0b811-a9f2-4c1a-b9f9-66d1f3d18e53', 'agent_id': '8d29a382-b9fc-47d4-abd1-78c20b37db95', 'status': 'CANCELLED', 'version': 2, 'deadline': '2026-12-03T09:37:32.933875Z', 'cancel_requested': True, 'created_at': '2026-12-03T08:37:33.027964Z', 'updated_at': '2026-12-03T08:37:33.241470Z'}}, 'request_id': '7737903941fe4c8fa23132e3b844501c'}
+PASSED [ 40%]
+timestamp=2026-12-03T08:37:33.589+00:00 level=INFO module=app.core.middleware request_id=9ab9bff23f7a4feab798bb862080cdb9 message=HTTP request completed method=POST route=/api/v1/tasks status_code=201 duration_ms=114.471
+timestamp=2026-12-03T08:37:33.697+00:00 level=INFO module=app.core.middleware request_id=1169e223122242e7a0186a51c5b178f2 message=HTTP request completed method=POST route=/api/v1/tasks/{task_id}/pause status_code=200 duration_ms=33.48
+timestamp=2026-12-03T08:37:33.727+00:00 level=INFO module=app.core.middleware request_id=617d4eb3fbe34212810f7da3a6385f52 message=HTTP request completed method=GET route=/api/v1/tasks/{task_id} status_code=200 duration_ms=16.241
+timestamp=2026-12-03T08:37:33.756+00:00 level=INFO module=app.core.middleware request_id=5ead21ad65984d88a9289ff6290c2333 message=HTTP request completed method=POST route=/api/v1/tasks/{task_id}/resume status_code=200 duration_ms=27.705
+timestamp=2026-12-03T08:37:33.774+00:00 level=INFO module=app.core.middleware request_id=63998e17e185422fac0c88301110e67e message=HTTP request completed method=GET route=/api/v1/tasks/{task_id} status_code=200 duration_ms=16.414
+timestamp=2026-12-03T08:37:33.806+00:00 level=INFO module=app.core.middleware request_id=b92c18bdcec144dc8f7990a7750c997e message=HTTP request completed method=POST route=/api/v1/tasks status_code=201 duration_ms=31.681
+timestamp=2026-12-03T08:37:33.848+00:00 level=INFO module=app.core.middleware request_id=131aac11c00f49e88abf2c827fbbd094 message=HTTP request completed method=POST route=/api/v1/tasks/{task_id}/cancel status_code=200 duration_ms=29.229
+timestamp=2026-12-03T08:37:33.865+00:00 level=INFO module=app.core.middleware request_id=4123884e016546869f1b949314a48c91 message=HTTP request completed method=GET route=/api/v1/tasks/{task_id} status_code=200 duration_ms=15.67
+tests/integration/test_task_kernel_postgres.py::test_http_pause_resume_and_cancel_running_task HTTP task command evidence: {'code': 0, 'message': 'success', 'data': {'command_id': '6b8ced67-f056-4da1-aaf3-a46d93e05394', 'event_sequence': 2, 'event_type': 'PAUSE_REQUESTED', 'task': {'id': '5edfc198-de0b-4ae4-b3a1-b5af8eebdbc4', 'session_id': '6e51c80b-0b3f-41f4-b609-22ec0a918df6', 'agent_id': '6c81f534-878b-4305-9dc7-cf641c5207b5', 'status': 'RUNNING', 'version': 2, 'deadline': '2026-12-03T09:37:33.474863Z', 'cancel_requested': False, 'created_at': '2026-12-03T08:37:33.541050Z', 'updated_at': '2026-12-03T08:37:33.670916Z'}}, 'request_id': '1169e223122242e7a0186a51c5b178f2'} {'code': 0, 'message': 'success', 'data': {'command_id': 'f78b0272-abb4-4abe-b79b-e42e37741a60', 'event_sequence': 3, 'event_type': 'RESUME_REQUESTED', 'task': {'id': '5edfc198-de0b-4ae4-b3a1-b5af8eebdbc4', 'session_id': '6e51c80b-0b3f-41f4-b609-22ec0a918df6', 'agent_id': '6c81f534-878b-4305-9dc7-cf641c5207b5', 'status': 'PAUSED', 'version': 3, 'deadline': '2026-12-03T09:37:33.474863Z', 'cancel_requested': False, 'created_at': '2026-12-03T08:37:33.541050Z', 'updated_at': '2026-12-03T08:37:33.735632Z'}}, 'request_id': '5ead21ad65984d88a9289ff6290c2333'} {'code': 0, 'message': 'success', 'data': {'command_id': '08358781-c862-4cf0-a1ba-443ab2cddf98', 'event_sequence': 2, 'event_type': 'CANCEL_REQUESTED', 'task': {'id': 'b9f013e0-6067-415d-8b55-3795ccacafac', 'session_id': '6e51c80b-0b3f-41f4-b609-22ec0a918df6', 'agent_id': '6c81f534-878b-4305-9dc7-cf641c5207b5', 'status': 'CANCELLING', 'version': 2, 'deadline': '2026-12-03T09:37:33.774540Z', 'cancel_requested': True, 'created_at': '2026-12-03T08:37:33.781912Z', 'updated_at': '2026-12-03T08:37:33.825452Z'}}, 'request_id': '131aac11c00f49e88abf2c827fbbd094'}
+PASSED [ 41%]
+tests/integration/test_task_kernel_postgres.py::test_runtime_rls_select_hides_other_tenant_task Direct RLS SELECT: app_runtime sees own task, tenant B matches 0 rows
+PASSED [ 42%]
+tests/integration/test_task_kernel_postgres.py::test_concurrent_commands_and_cas CAS: [246, 247] [1, 1] {'version': 2, 'status': 'CANCELLED'}
+PASSED [ 43%]
+tests/integration/test_task_kernel_postgres.py::test_pause_resume_rollback_and_permissions PASSED [ 44%]
+timestamp=2026-12-03T08:37:35.219+00:00 level=WARNING module=app.infrastructure.database.session request_id=- message=PostgreSQL session connection failed: InterfaceError
+tests/integration/test_task_kernel_postgres.py::test_real_rls_constraints_and_connection_loss PostgreSQL identity and policies: ('app_runtime', False, False) [('agent_tasks', True, True), ('agent_task_events', True, True)] duplicate SQLSTATE 23505
+PASSED [ 45%]
+tests/integration/test_task_kernel_postgres.py::test_equal_task_id_across_tenants_and_foreign_key Same task UUID isolated; cross-tenant actor FK rejected with SQLSTATE 23503
+PASSED [ 46%]
+timestamp=2026-12-03T08:37:36.226+00:00 level=INFO module=app.workers.consumer request_id=- message={"timestamp": "2026-12-03T08:37:36.206659+00:00", "trace_id": "7fa4006cf17a44dba1296ae3e6534768", "worker_id": "integration", "worker_instance": "integration", "validation_result": "validated", "identity_result": "verified", "event_id": "8a30b9cc-367b-4652-a5fc-fa7a76625cd7", "event_type": "task.created", "outcome": "validated_only", "locator_latency_ms": 19.211}
+tests/integration/test_worker_entry_postgres.py::test_worker_locator_roles_and_trusted_tenant PostgreSQL Locator: dedicated login allowed, three other roles denied, row scope OK
+PASSED [ 47%]
+tests/integration/test_worker_entry_postgres.py::test_isolated_celery_worker_receives_real_relay_messages Celery Redis: two original IDs validated only, four rejected, DB outage rejected
+# TYPE worker_message_received_total counter
+worker_message_received_total 6
+# TYPE worker_message_validation_failed_total counter
+worker_message_validation_failed_total 2
+# TYPE worker_identity_rejected_total counter
+worker_identity_rejected_total 1
+# TYPE worker_locator_failure_total counter
+worker_locator_failure_total 2
+# TYPE worker_locator_duration_seconds summary
+worker_locator_duration_seconds_count 4
+worker_locator_duration_seconds_sum 0.343686400
+
+PASSED [ 48%]
+tests/unit/test_config.py::test_settings_environment_and_dotenv PASSED   [ 49%]
+tests/unit/test_config.py::test_production_requires_safe_secret PASSED   [ 50%]
+tests/unit/test_config.py::test_cors_rejects_credentials_with_wildcard PASSED [ 50%]
+{"timestamp": "2026-12-03T08:37:46.801+00:00", "level": "INFO", "module": "app.core.middleware", "request_id": "396b9dcfc5de47888ec0d4e2a2b19cf0", "message": "HTTP request completed", "method": "GET", "route": null, "status_code": 404, "duration_ms": 3.235}
+{"timestamp": "2026-12-03T08:37:46.804+00:00", "level": "INFO", "module": "app.core.middleware", "request_id": "bcbd3837e12a4dcf953bd73ad6b8603b", "message": "HTTP request completed", "method": "GET", "route": null, "status_code": 404, "duration_ms": 1.187}
+{"timestamp": "2026-12-03T08:37:46.952+00:00", "level": "INFO", "module": "app.core.middleware", "request_id": "995fa4eb5be541e79b7f9b36436f3371", "message": "HTTP request completed", "method": "GET", "route": "/openapi.json", "status_code": 200, "duration_ms": 145.139}
+tests/unit/test_config.py::test_production_defaults_hide_docs PASSED     [ 51%]
+tests/unit/test_database.py::test_settings_validate_and_separate_postgres_urls PASSED [ 52%]
+tests/unit/test_database.py::test_engine_pool_and_request_session_lifetime PASSED [ 53%]
+{"timestamp": "2026-12-03T08:37:46.990+00:00", "level": "WARNING", "module": "app.infrastructure.database.session", "request_id": "-", "message": "PostgreSQL session connection failed: OSError"}
+{"timestamp": "2026-12-03T08:37:46.991+00:00", "level": "WARNING", "module": "app.infrastructure.database.session", "request_id": "-", "message": "PostgreSQL readiness probe failed: OSError"}
+tests/unit/test_database.py::test_connection_failure_is_safe[OSError] PASSED [ 54%]
+{"timestamp": "2026-12-03T08:37:47.005+00:00", "level": "WARNING", "module": "app.infrastructure.database.session", "request_id": "-", "message": "PostgreSQL session connection failed: InvalidPasswordError"}
+{"timestamp": "2026-12-03T08:37:47.007+00:00", "level": "WARNING", "module": "app.infrastructure.database.session", "request_id": "-", "message": "PostgreSQL readiness probe failed: InvalidPasswordError"}
+tests/unit/test_database.py::test_connection_failure_is_safe[InvalidPasswordError] PASSED [ 55%]
+tests/unit/test_database.py::test_tenant_transaction_uses_bound_transaction_local_value PASSED [ 56%]
+{"timestamp": "2026-12-03T08:37:47.024+00:00", "level": "WARNING", "module": "app.infrastructure.database.session", "request_id": "-", "message": "PostgreSQL runtime role has administrative privileges or is unknown"}
+tests/unit/test_database.py::test_pool_resets_tenant_and_rejects_privileged_roles PASSED [ 57%]
+tests/unit/test_database.py::test_extension_inspection_distinguishes_installed_and_unavailable PASSED [ 58%]
+tests/unit/test_migrations.py::test_metadata_naming_and_vector_type PASSED [ 59%]
+tests/unit/test_migrations.py::test_alembic_revision_and_offline_upgrade_downgrade PASSED [ 60%]
+tests/unit/test_relay_breaker.py::test_breaker_admits_only_one_half_open_probe PASSED [ 61%]
+tests/unit/test_task_state_machine.py::test_database_and_domain_state_sets_agree PASSED [ 62%]
+tests/unit/test_task_state_machine.py::test_supported_commands[pause-RUNNING-RUNNING-PAUSE_REQUESTED] PASSED [ 63%]
+tests/unit/test_task_state_machine.py::test_supported_commands[resume-PAUSED-PAUSED-RESUME_REQUESTED] PASSED [ 64%]
+tests/unit/test_task_state_machine.py::test_supported_commands[cancel-PENDING-CANCELLED-CANCELLED] PASSED [ 65%]
+tests/unit/test_task_state_machine.py::test_supported_commands[cancel-WAITING_APPROVAL-CANCELLING-CANCEL_REQUESTED] PASSED [ 66%]
+tests/unit/test_task_state_machine.py::test_no_public_resume_from_approval_or_expired_state PASSED [ 67%]
+tests/unit/test_task_state_machine.py::test_no_outgoing_terminal_commands[COMPLETED-pause] PASSED [ 68%]
+tests/unit/test_task_state_machine.py::test_no_outgoing_terminal_commands[COMPLETED-resume] PASSED [ 69%]
+tests/unit/test_task_state_machine.py::test_no_outgoing_terminal_commands[COMPLETED-cancel] PASSED [ 70%]
+tests/unit/test_task_state_machine.py::test_no_outgoing_terminal_commands[CANCELLED-pause] PASSED [ 71%]
+tests/unit/test_task_state_machine.py::test_no_outgoing_terminal_commands[CANCELLED-resume] PASSED [ 72%]
+tests/unit/test_task_state_machine.py::test_no_outgoing_terminal_commands[CANCELLED-cancel] PASSED [ 73%]
+tests/unit/test_task_state_machine.py::test_no_outgoing_terminal_commands[REJECTED-pause] PASSED [ 74%]
+tests/unit/test_task_state_machine.py::test_no_outgoing_terminal_commands[REJECTED-resume] PASSED [ 75%]
+tests/unit/test_task_state_machine.py::test_no_outgoing_terminal_commands[REJECTED-cancel] PASSED [ 75%]
+tests/unit/test_task_state_machine.py::test_no_outgoing_terminal_commands[FAILED-pause] PASSED [ 76%]
+tests/unit/test_task_state_machine.py::test_no_outgoing_terminal_commands[FAILED-resume] PASSED [ 77%]
+tests/unit/test_task_state_machine.py::test_no_outgoing_terminal_commands[FAILED-cancel] PASSED [ 78%]
+tests/unit/test_worker_entry.py::test_envelope_rejections[event_id-invalid-InvalidEventEnvelope] PASSED [ 79%]
+tests/unit/test_worker_entry.py::test_envelope_rejections[aggregate_id-42-InvalidEventEnvelope] PASSED [ 80%]
+tests/unit/test_worker_entry.py::test_envelope_rejections[event_type-task.updated-UnsupportedEventType] PASSED [ 81%]
+tests/unit/test_worker_entry.py::test_envelope_rejections[schema_version-True-UnsupportedSchemaVersion] PASSED [ 82%]
+tests/unit/test_worker_entry.py::test_envelope_rejections[schema_version-2-UnsupportedSchemaVersion] PASSED [ 83%]
+tests/unit/test_worker_entry.py::test_envelope_rejections[tenant_id-untrusted-InvalidEventEnvelope] PASSED [ 84%]
+tests/unit/test_worker_entry.py::test_envelope_rejections[permissions-value6-InvalidEventEnvelope] PASSED [ 85%]
+tests/unit/test_worker_entry.py::test_contract_and_task_id_binding PASSED [ 86%]
+tests/unit/test_worker_entry.py::test_context_isolated_and_reset_on_exception PASSED [ 87%]
+tests/unit/test_workers.py::test_celery_registry_backend_and_schedule PASSED [ 88%]
+{"timestamp": "2026-12-03T08:37:47.500+00:00", "level": "INFO", "module": "app.workers.task_base", "request_id": "-", "message": "Task started", "task_id": "d5482af7-a8bf-4703-a19b-73d6eea1cdda", "task_name": "system.health_check", "task_status": "STARTED", "attempt": 1, "started_at": "2026-12-03T08:37:47.500900+00:00"}
+{"timestamp": "2026-12-03T08:37:47.501+00:00", "level": "INFO", "module": "app.workers.task_base", "request_id": "-", "message": "Task attempt finished", "task_id": "d5482af7-a8bf-4703-a19b-73d6eea1cdda", "task_name": "system.health_check", "task_status": "SUCCESS", "attempt": 1, "started_at": "2026-12-03T08:37:47.500900+00:00", "finished_at": "2026-12-03T08:37:47.501846+00:00"}
+{"timestamp": "2026-12-03T08:37:47.503+00:00", "level": "INFO", "module": "app.workers.task_base", "request_id": "-", "message": "Task started", "task_id": "d5482af7-a8bf-4703-a19b-73d6eea1cdda", "task_name": "system.health_check", "task_status": "STARTED", "attempt": 1, "started_at": "2026-12-03T08:37:47.502983+00:00"}
+{"timestamp": "2026-12-03T08:37:47.503+00:00", "level": "INFO", "module": "app.workers.task_base", "request_id": "-", "message": "Task attempt finished", "task_id": "d5482af7-a8bf-4703-a19b-73d6eea1cdda", "task_name": "system.health_check", "task_status": "SUCCESS", "attempt": 1, "started_at": "2026-12-03T08:37:47.502983+00:00", "finished_at": "2026-12-03T08:37:47.503565+00:00"}
+tests/unit/test_workers.py::test_health_success_tracking_and_read_only_replay PASSED [ 89%]
+{"timestamp": "2026-12-03T08:37:47.544+00:00", "level": "INFO", "module": "app.workers.task_base", "request_id": "-", "message": "Task started", "task_id": "f4ff4588-d706-4bc4-afcf-31cb5140d7e0", "task_name": "system.health_check", "task_status": "STARTED", "attempt": 1, "started_at": "2026-12-03T08:37:47.544698+00:00"}
+{"timestamp": "2026-12-03T08:37:47.545+00:00", "level": "WARNING", "module": "app.workers.task_base", "request_id": "-", "message": "Task attempt finished", "task_id": "f4ff4588-d706-4bc4-afcf-31cb5140d7e0", "task_name": "system.health_check", "task_status": "RETRY", "attempt": 1, "error_code": "NETWORK_TEMPORARY", "started_at": "2026-12-03T08:37:47.544698+00:00", "finished_at": "2026-12-03T08:37:47.545400+00:00"}
+{"timestamp": "2026-12-03T08:37:47.559+00:00", "level": "INFO", "module": "app.workers.task_base", "request_id": "-", "message": "Task started", "task_id": "f4ff4588-d706-4bc4-afcf-31cb5140d7e0", "task_name": "system.health_check", "task_status": "STARTED", "attempt": 2, "started_at": "2026-12-03T08:37:47.559436+00:00"}
+{"timestamp": "2026-12-03T08:37:47.559+00:00", "level": "INFO", "module": "app.workers.task_base", "request_id": "-", "message": "Task attempt finished", "task_id": "f4ff4588-d706-4bc4-afcf-31cb5140d7e0", "task_name": "system.health_check", "task_status": "SUCCESS", "attempt": 2, "started_at": "2026-12-03T08:37:47.559436+00:00", "finished_at": "2026-12-03T08:37:47.559817+00:00"}
+tests/unit/test_workers.py::test_transient_failure_retries_with_same_id[ConnectionError] PASSED [ 90%]
+{"timestamp": "2026-12-03T08:37:47.607+00:00", "level": "INFO", "module": "app.workers.task_base", "request_id": "-", "message": "Task started", "task_id": "9c0117ea-1619-4779-aade-02714c8869b8", "task_name": "system.health_check", "task_status": "STARTED", "attempt": 1, "started_at": "2026-12-03T08:37:47.607283+00:00"}
+{"timestamp": "2026-12-03T08:37:47.647+00:00", "level": "WARNING", "module": "app.workers.task_base", "request_id": "-", "message": "Task attempt finished", "task_id": "9c0117ea-1619-4779-aade-02714c8869b8", "task_name": "system.health_check", "task_status": "RETRY", "attempt": 1, "error_code": "NETWORK_TEMPORARY", "started_at": "2026-12-03T08:37:47.607283+00:00", "finished_at": "2026-12-03T08:37:47.647545+00:00"}
+{"timestamp": "2026-12-03T08:37:47.655+00:00", "level": "INFO", "module": "app.workers.task_base", "request_id": "-", "message": "Task started", "task_id": "9c0117ea-1619-4779-aade-02714c8869b8", "task_name": "system.health_check", "task_status": "STARTED", "attempt": 2, "started_at": "2026-12-03T08:37:47.655699+00:00"}
+{"timestamp": "2026-12-03T08:37:47.656+00:00", "level": "INFO", "module": "app.workers.task_base", "request_id": "-", "message": "Task attempt finished", "task_id": "9c0117ea-1619-4779-aade-02714c8869b8", "task_name": "system.health_check", "task_status": "SUCCESS", "attempt": 2, "started_at": "2026-12-03T08:37:47.655699+00:00", "finished_at": "2026-12-03T08:37:47.656314+00:00"}
+tests/unit/test_workers.py::test_transient_failure_retries_with_same_id[TimeoutError] PASSED [ 91%]
+{"timestamp": "2026-12-03T08:37:47.709+00:00", "level": "INFO", "module": "app.workers.task_base", "request_id": "-", "message": "Task started", "task_id": "ef22e0fb-cc72-4cfc-a60b-ffb0723b3fe7", "task_name": "system.health_check", "task_status": "STARTED", "attempt": 1, "started_at": "2026-12-03T08:37:47.709270+00:00"}
+{"timestamp": "2026-12-03T08:37:47.710+00:00", "level": "WARNING", "module": "app.workers.task_base", "request_id": "-", "message": "Task attempt finished", "task_id": "ef22e0fb-cc72-4cfc-a60b-ffb0723b3fe7", "task_name": "system.health_check", "task_status": "RETRY", "attempt": 1, "error_code": "SERVICE_UNAVAILABLE", "started_at": "2026-12-03T08:37:47.709270+00:00", "finished_at": "2026-12-03T08:37:47.710129+00:00"}
+{"timestamp": "2026-12-03T08:37:47.718+00:00", "level": "INFO", "module": "app.workers.task_base", "request_id": "-", "message": "Task started", "task_id": "ef22e0fb-cc72-4cfc-a60b-ffb0723b3fe7", "task_name": "system.health_check", "task_status": "STARTED", "attempt": 2, "started_at": "2026-12-03T08:37:47.718296+00:00"}
+{"timestamp": "2026-12-03T08:37:47.718+00:00", "level": "INFO", "module": "app.workers.task_base", "request_id": "-", "message": "Task attempt finished", "task_id": "ef22e0fb-cc72-4cfc-a60b-ffb0723b3fe7", "task_name": "system.health_check", "task_status": "SUCCESS", "attempt": 2, "started_at": "2026-12-03T08:37:47.718296+00:00", "finished_at": "2026-12-03T08:37:47.718825+00:00"}
+tests/unit/test_workers.py::test_transient_failure_retries_with_same_id[BusyLoadingError] PASSED [ 92%]
+{"timestamp": "2026-12-03T08:37:47.773+00:00", "level": "INFO", "module": "app.workers.task_base", "request_id": "-", "message": "Task started", "task_id": "08d06ab2-6a2f-48dd-bee8-b1241e99ad34", "task_name": "system.health_check", "task_status": "STARTED", "attempt": 1, "started_at": "2026-12-03T08:37:47.773475+00:00"}
+{"timestamp": "2026-12-03T08:37:47.775+00:00", "level": "WARNING", "module": "app.workers.task_base", "request_id": "-", "message": "Task attempt finished", "task_id": "08d06ab2-6a2f-48dd-bee8-b1241e99ad34", "task_name": "system.health_check", "task_status": "FAILURE", "attempt": 1, "error_code": "PERMISSION_DENIED", "started_at": "2026-12-03T08:37:47.773475+00:00", "finished_at": "2026-12-03T08:37:47.774851+00:00"}
+tests/unit/test_workers.py::test_terminal_failure_does_not_retry[AuthenticationError-PERMISSION_DENIED] PASSED [ 93%]
+{"timestamp": "2026-12-03T08:37:47.831+00:00", "level": "INFO", "module": "app.workers.task_base", "request_id": "-", "message": "Task started", "task_id": "8279c59f-91c4-41be-bc82-38c8032215b8", "task_name": "system.health_check", "task_status": "STARTED", "attempt": 1, "started_at": "2026-12-03T08:37:47.831005+00:00"}
+{"timestamp": "2026-12-03T08:37:47.831+00:00", "level": "WARNING", "module": "app.workers.task_base", "request_id": "-", "message": "Task attempt finished", "task_id": "8279c59f-91c4-41be-bc82-38c8032215b8", "task_name": "system.health_check", "task_status": "FAILURE", "attempt": 1, "error_code": "PERMISSION_DENIED", "started_at": "2026-12-03T08:37:47.831005+00:00", "finished_at": "2026-12-03T08:37:47.831802+00:00"}
+tests/unit/test_workers.py::test_terminal_failure_does_not_retry[NoPermissionError-PERMISSION_DENIED] PASSED [ 94%]
+{"timestamp": "2026-12-03T08:37:47.896+00:00", "level": "INFO", "module": "app.workers.task_base", "request_id": "-", "message": "Task started", "task_id": "edca7bc4-9de5-45d1-ac27-c4c094c805cc", "task_name": "system.health_check", "task_status": "STARTED", "attempt": 1, "started_at": "2026-12-03T08:37:47.895982+00:00"}
+{"timestamp": "2026-12-03T08:37:47.897+00:00", "level": "WARNING", "module": "app.workers.task_base", "request_id": "-", "message": "Task attempt finished", "task_id": "edca7bc4-9de5-45d1-ac27-c4c094c805cc", "task_name": "system.health_check", "task_status": "FAILURE", "attempt": 1, "error_code": "EXECUTION_TIMEOUT", "started_at": "2026-12-03T08:37:47.895982+00:00", "finished_at": "2026-12-03T08:37:47.897209+00:00"}
+tests/unit/test_workers.py::test_terminal_failure_does_not_retry[SoftTimeLimitExceeded-EXECUTION_TIMEOUT] PASSED [ 95%]
+{"timestamp": "2026-12-03T08:37:47.960+00:00", "level": "INFO", "module": "app.workers.task_base", "request_id": "-", "message": "Task started", "task_id": "729e6272-c14f-41ce-a8bc-99c5f169998e", "task_name": "system.health_check", "task_status": "STARTED", "attempt": 1, "started_at": "2026-12-03T08:37:47.960423+00:00"}
+{"timestamp": "2026-12-03T08:37:47.961+00:00", "level": "WARNING", "module": "app.workers.task_base", "request_id": "-", "message": "Task attempt finished", "task_id": "729e6272-c14f-41ce-a8bc-99c5f169998e", "task_name": "system.health_check", "task_status": "FAILURE", "attempt": 1, "error_code": "UNKNOWN_OUTCOME", "started_at": "2026-12-03T08:37:47.960423+00:00", "finished_at": "2026-12-03T08:37:47.961270+00:00"}
+tests/unit/test_workers.py::test_terminal_failure_does_not_retry[UnknownOutcome-UNKNOWN_OUTCOME] PASSED [ 96%]
+{"timestamp": "2026-12-03T08:37:48.023+00:00", "level": "INFO", "module": "app.workers.task_base", "request_id": "-", "message": "Task started", "task_id": "e36a220c-d085-484b-9e4a-5021f37aac4f", "task_name": "system.health_check", "task_status": "STARTED", "attempt": 1, "started_at": "2026-12-03T08:37:48.023434+00:00"}
+{"timestamp": "2026-12-03T08:37:48.024+00:00", "level": "WARNING", "module": "app.workers.task_base", "request_id": "-", "message": "Task attempt finished", "task_id": "e36a220c-d085-484b-9e4a-5021f37aac4f", "task_name": "system.health_check", "task_status": "FAILURE", "attempt": 1, "error_code": "INVALID_ARGUMENT", "started_at": "2026-12-03T08:37:48.023434+00:00", "finished_at": "2026-12-03T08:37:48.024041+00:00"}
+tests/unit/test_workers.py::test_invalid_arguments_do_not_connect PASSED [ 97%]
+{"timestamp": "2026-12-03T08:37:48.090+00:00", "level": "INFO", "module": "app.workers.task_base", "request_id": "-", "message": "Task started", "task_id": "e0172684-de79-4749-b0a9-7ac5f2c9dd35", "task_name": "system.health_check", "task_status": "STARTED", "attempt": 1, "started_at": "2026-12-03T08:37:48.090235+00:00"}
+{"timestamp": "2026-12-03T08:37:48.091+00:00", "level": "WARNING", "module": "app.workers.task_base", "request_id": "-", "message": "Task attempt finished", "task_id": "e0172684-de79-4749-b0a9-7ac5f2c9dd35", "task_name": "system.health_check", "task_status": "RETRY", "attempt": 1, "error_code": "NETWORK_TEMPORARY", "started_at": "2026-12-03T08:37:48.090235+00:00", "finished_at": "2026-12-03T08:37:48.091625+00:00"}
+{"timestamp": "2026-12-03T08:37:48.103+00:00", "level": "INFO", "module": "app.workers.task_base", "request_id": "-", "message": "Task started", "task_id": "e0172684-de79-4749-b0a9-7ac5f2c9dd35", "task_name": "system.health_check", "task_status": "STARTED", "attempt": 2, "started_at": "2026-12-03T08:37:48.103873+00:00"}
+{"timestamp": "2026-12-03T08:37:48.104+00:00", "level": "WARNING", "module": "app.workers.task_base", "request_id": "-", "message": "Task attempt finished", "task_id": "e0172684-de79-4749-b0a9-7ac5f2c9dd35", "task_name": "system.health_check", "task_status": "RETRY", "attempt": 2, "error_code": "NETWORK_TEMPORARY", "started_at": "2026-12-03T08:37:48.103873+00:00", "finished_at": "2026-12-03T08:37:48.104420+00:00"}
+{"timestamp": "2026-12-03T08:37:48.120+00:00", "level": "INFO", "module": "app.workers.task_base", "request_id": "-", "message": "Task started", "task_id": "e0172684-de79-4749-b0a9-7ac5f2c9dd35", "task_name": "system.health_check", "task_status": "STARTED", "attempt": 3, "started_at": "2026-12-03T08:37:48.120668+00:00"}
+{"timestamp": "2026-12-03T08:37:48.121+00:00", "level": "WARNING", "module": "app.workers.task_base", "request_id": "-", "message": "Task attempt finished", "task_id": "e0172684-de79-4749-b0a9-7ac5f2c9dd35", "task_name": "system.health_check", "task_status": "FAILURE", "attempt": 3, "error_code": "NETWORK_TEMPORARY", "started_at": "2026-12-03T08:37:48.120668+00:00", "finished_at": "2026-12-03T08:37:48.121397+00:00"}
+tests/unit/test_workers.py::test_retry_stops_after_two_retries PASSED    [ 98%]
+{"timestamp": "2026-12-03T08:37:48.144+00:00", "level": "WARNING", "module": "app.infrastructure.redis_client", "request_id": "-", "message": "Redis probe failed: AUTHENTICATION_FAILED"}
+{"timestamp": "2026-12-03T08:37:48.145+00:00", "level": "WARNING", "module": "app.infrastructure.redis_client", "request_id": "-", "message": "Redis probe failed: CONNECTION_UNAVAILABLE"}
+tests/unit/test_workers.py::test_redis_pool_validation_and_probe PASSED  [ 99%]
+tests/unit/test_workers.py::test_formatter_redacts_broker_url PASSED     [100%]
+
+======================= 104 passed in 68.09s (0:01:08) ========================
+============================= test session starts =============================
+platform win32 -- Python 3.13.12, pytest-9.0.2, pluggy-1.7.0 -- E:\Enterprise-Travel-Agent-Platform\backend\.venv\Scripts\python.exe
+rootdir: E:\Enterprise-Travel-Agent-Platform\backend
+configfile: pyproject.toml
+testpaths: tests
+plugins: anyio-4.16.0
+collecting ... collected 104 items
+
+{"timestamp": "2026-12-03T08:39:06.229+00:00", "level": "INFO", "module": "app.core.middleware", "request_id": "4f8bf86e33db40abaf3b1993633d84ef", "message": "HTTP request completed", "method": "GET", "route": "/openapi.json", "status_code": 200, "duration_ms": 40.013}
+{"timestamp": "2026-12-03T08:39:06.231+00:00", "level": "INFO", "module": "app.core.middleware", "request_id": "08a1126d8afd4627a62aac80d785f4f6", "message": "HTTP request completed", "method": "GET", "route": "/docs", "status_code": 200, "duration_ms": 0.156}
+tests/integration/test_http.py::test_factory_and_openapi PASSED          [  0%]
+{"timestamp": "2026-12-03T08:39:06.248+00:00", "level": "INFO", "module": "app.core.middleware", "request_id": "70f0f532657e478dbb5f1cbc3a7ac97c", "message": "HTTP request completed", "method": "GET", "route": "/api/v1/health/live", "status_code": 200, "duration_ms": 0.74}
+tests/integration/test_http.py::test_liveness_and_envelope PASSED        [  1%]
+{"timestamp": "2026-12-03T08:39:06.330+00:00", "level": "INFO", "module": "app.core.middleware", "request_id": "c6e827fb486e4cda9bf84c47dc07c80a", "message": "HTTP request completed", "method": "GET", "route": "/api/v1/health/ready", "status_code": 503, "duration_ms": 1.176}
+tests/integration/test_http.py::test_readiness_reports_unconfigured_database PASSED [  2%]
+{"timestamp": "2026-12-03T08:39:06.346+00:00", "level": "INFO", "module": "app.core.middleware", "request_id": "b8306789b68f42a19b083fd8fec8b23a", "message": "HTTP request completed", "method": "GET", "route": "/api/v1/health/ready", "status_code": 503, "duration_ms": 1.154}
+{"timestamp": "2026-12-03T08:39:06.348+00:00", "level": "INFO", "module": "app.core.middleware", "request_id": "85889785ad5c4d5290e5d615f1979d93", "message": "HTTP request completed", "method": "GET", "route": "/api/v1/health/ready", "status_code": 503, "duration_ms": 0.297}
+tests/integration/test_http.py::test_readiness_requires_lifespan PASSED  [  3%]
+{"timestamp": "2026-12-03T08:39:06.365+00:00", "level": "INFO", "module": "app.core.middleware", "request_id": "3c43748185b34bc082f38d8ac2d14a57", "message": "HTTP request completed", "method": "GET", "route": "/api/v1/health/ready", "status_code": 503, "duration_ms": 0.891}
+{"timestamp": "2026-12-03T08:39:06.366+00:00", "level": "INFO", "module": "app.core.middleware", "request_id": "a59c09a0f98644f6ae16568a0ef9dea1", "message": "HTTP request completed", "method": "GET", "route": "/api/v1/health/ready", "status_code": 200, "duration_ms": 0.332}
+{"timestamp": "2026-12-03T08:39:06.368+00:00", "level": "INFO", "module": "app.core.middleware", "request_id": "7af6719889694b4fb794c4436b8e9ec2", "message": "HTTP request completed", "method": "GET", "route": "/api/v1/health/ready", "status_code": 503, "duration_ms": 0.489}
+{"timestamp": "2026-12-03T08:39:06.369+00:00", "level": "INFO", "module": "app.core.middleware", "request_id": "31be932dec1041fba6686ae78b39803f", "message": "HTTP request completed", "method": "GET", "route": "/api/v1/health/live", "status_code": 200, "duration_ms": 0.255}
+tests/integration/test_http.py::test_readiness_queries_configured_database PASSED [  4%]
+{"timestamp": "2026-12-03T08:39:06.386+00:00", "level": "INFO", "module": "app.core.middleware", "request_id": "71f407162c80497b9674a743b77af9b3", "message": "HTTP request completed", "method": "GET", "route": "/api/v1/health/redis", "status_code": 503, "duration_ms": 1.006}
+tests/integration/test_http.py::test_redis_probe_distinguishes_missing_config PASSED [  5%]
+{"timestamp": "2026-12-03T08:39:06.403+00:00", "level": "INFO", "module": "app.core.middleware", "request_id": "f7cf97d65fb24b87ba35cb92ca64fc66", "message": "HTTP request completed", "method": "GET", "route": "/api/v1/health/live", "status_code": 200, "duration_ms": 0.259}
+{"timestamp": "2026-12-03T08:39:06.404+00:00", "level": "INFO", "module": "app.core.middleware", "request_id": "22ae58485b7245799107feeecff23052", "message": "HTTP request completed", "method": "GET", "route": "/api/v1/health/live", "status_code": 200, "duration_ms": 0.267}
+tests/integration/test_http.py::test_request_id_is_unique_and_ignores_client_value PASSED [  6%]
+{"timestamp": "2026-12-03T08:39:06.422+00:00", "level": "INFO", "module": "app.core.middleware", "request_id": "57059dfbadfa4ac6a36d61068aa1b533", "message": "HTTP request completed", "method": "GET", "route": "/test/validate", "status_code": 422, "duration_ms": 1.407}
+tests/integration/test_http.py::test_validation_error_discards_input PASSED [  7%]
+{"timestamp": "2026-12-03T08:39:06.441+00:00", "level": "INFO", "module": "app.core.middleware", "request_id": "c4ef1fb235ad44e5bb7c0f081bdde153", "message": "HTTP request completed", "method": "GET", "route": "/test/business", "status_code": 409, "duration_ms": 1.226}
+{"timestamp": "2026-12-03T08:39:06.443+00:00", "level": "INFO", "module": "app.core.middleware", "request_id": "2a83be075b2f4c8abda48250e1825a07", "message": "HTTP request completed", "method": "GET", "route": "/test/http", "status_code": 401, "duration_ms": 0.341}
+{"timestamp": "2026-12-03T08:39:06.444+00:00", "level": "INFO", "module": "app.core.middleware", "request_id": "fe7cae03f0a045b588c3b2f3ab3bf407", "message": "HTTP request completed", "method": "GET", "route": null, "status_code": 404, "duration_ms": 0.333}
+tests/integration/test_http.py::test_business_error_and_http_error PASSED [  8%]
+tests/integration/test_http.py::test_unknown_exception_is_safe_and_correlated PASSED [  9%]
+{"timestamp": "2026-12-03T08:39:06.479+00:00", "level": "INFO", "module": "app.core.middleware", "request_id": "9f6103e8aec64a5da0016c0189b7a739", "message": "HTTP request completed", "method": "OPTIONS", "route": null, "status_code": 200, "duration_ms": 0.056}
+{"timestamp": "2026-12-03T08:39:06.481+00:00", "level": "INFO", "module": "app.core.middleware", "request_id": "a74b101c386b478aa66237ec09e3d56c", "message": "HTTP request completed", "method": "OPTIONS", "route": null, "status_code": 400, "duration_ms": 0.065}
+tests/integration/test_http.py::test_cors_only_accepts_configured_origins PASSED [ 10%]
+tests/integration/test_http.py::test_app_factory_does_not_duplicate_log_handler PASSED [ 11%]
+{"timestamp": "2026-12-03T08:39:08.342+00:00", "level": "INFO", "module": "app.harness.relay_runner", "request_id": "-", "message": "relay_outcome", "error_code": "PUBLISH_UNCONFIRMED", "event_id": "efecee10-dca3-413e-ad30-9dc9b12634b3", "publish_result": "PUBLISH_UNKNOWN", "recorded": true}
+{"timestamp": "2026-12-03T08:39:11.530+00:00", "level": "INFO", "module": "app.harness.relay_runner", "request_id": "-", "message": "relay_outcome", "error_code": null, "event_id": "60e5ec3e-6e48-4f9f-aa9d-673f8e541c00", "publish_result": "PUBLISHED", "recorded": true}
+{"timestamp": "2026-12-03T08:39:11.713+00:00", "level": "INFO", "module": "app.harness.relay_runner", "request_id": "-", "message": "relay_outcome", "error_code": null, "event_id": "efecee10-dca3-413e-ad30-9dc9b12634b3", "publish_result": "PUBLISHED", "recorded": true}
+{"timestamp": "2026-12-03T08:39:11.801+00:00", "level": "INFO", "module": "app.harness.relay_runner", "request_id": "-", "message": "relay_outcome", "error_code": null, "event_id": "77d2bb2b-4e52-47aa-91c3-78ba8d6dca09", "publish_result": "PUBLISHED", "recorded": true}
+tests/integration/test_relay_broker_stop.py::test_live_redis_stop_breaks_dispatch_and_recovers Redis stop/restart fixture: 1 4 ['77d2bb2b-4e52-47aa-91c3-78ba8d6dca09', 'efecee10-dca3-413e-ad30-9dc9b12634b3', '60e5ec3e-6e48-4f9f-aa9d-673f8e541c00', 'efecee10-dca3-413e-ad30-9dc9b12634b3']
+PASSED [ 12%]
+{"timestamp": "2026-12-03T08:39:18.189+00:00", "level": "INFO", "module": "app.harness.relay_runner", "request_id": "-", "message": "relay_outcome", "error_code": "PUBLISH_TIMEOUT", "event_id": "6fe5265b-214f-46e6-a517-50849d3dc8cb", "publish_result": "PUBLISH_UNKNOWN", "recorded": true}
+tests/integration/test_relay_broker_stop.py::test_graceful_relay_stop_drains_inflight_without_claiming_next PASSED [ 13%]
+tests/integration/test_relay_database_interrupt.py::test_relay_reconnect_before_claim_and_after_claim PASSED [ 14%]
+tests/integration/test_relay_database_interrupt.py::test_single_batch_pool_faults_at_three_boundaries Relay pool fixture max=1 active_while_held=1 waiting_per_probe=1 timeout_count=2 active_after=0 recovery_seconds=0.059
+PASSED [ 15%]
+tests/integration/test_relay_lease_failure_race.py::test_expired_relay_cannot_overwrite_new_failure[old-first] Lease failure race order=old-first event_id=4e35b18a-afa2-47c2-a55d-f77b8b134925: A=false B=true
+PASSED [ 16%]
+tests/integration/test_relay_lease_failure_race.py::test_expired_relay_cannot_overwrite_new_failure[new-first] Lease failure race order=new-first event_id=d0ddf511-5c90-4680-886a-610b97b5057e: A=false B=true
+PASSED [ 17%]
+tests/integration/test_relay_lease_failure_race.py::test_expired_relay_cannot_overwrite_new_failure[contended] Lease failure race order=contended event_id=f861702e-b7d7-4949-b255-35446b847b3e: A=false B=true
+PASSED [ 18%]
+tests/integration/test_relay_manual_requeue.py::test_manual_requeue_auth_audit_and_budget PASSED [ 19%]
+tests/integration/test_relay_mixed_batch.py::test_mixed_batch_keeps_each_confirmation_independent PASSED [ 20%]
+tests/integration/test_relay_publisher_redis.py::test_relay_publisher_same_id_success_and_auth_error PASSED [ 21%]
+tests/integration/test_relay_publisher_redis.py::test_redis_pre_dispatch_timeout_proves_no_publish PASSED [ 22%]
+tests/integration/test_relay_publisher_redis.py::test_relay_publish_timeout_remains_unknown_after_broker_accepts PASSED [ 23%]
+{"timestamp": "2026-12-03T08:39:40.331+00:00", "level": "INFO", "module": "app.harness.relay_runner", "request_id": "-", "message": "relay_outcome", "error_code": "BROKER_AUTH_FAILED", "event_id": "66bd3589-e2e4-463d-bca7-692313151419", "publish_result": "FAILED_CONFIRMED", "recorded": true}
+{"timestamp": "2026-12-03T08:39:41.606+00:00", "level": "INFO", "module": "app.harness.relay_runner", "request_id": "-", "message": "relay_outcome", "error_code": null, "event_id": "66bd3589-e2e4-463d-bca7-692313151419", "publish_result": "PUBLISHED", "recorded": true}
+tests/integration/test_task_kernel_postgres.py::test_relay_runner_auth_breaker_and_end_to_end_dispatch PASSED [ 24%]
+{"timestamp": "2026-12-03T08:39:42.005+00:00", "level": "WARNING", "module": "app.harness.relay_runner", "request_id": "-", "message": "relay_claim_failed", "error_code": "DATABASE_UNAVAILABLE"}
+tests/integration/test_task_kernel_postgres.py::test_relay_exhausted_pool_does_not_claim_or_send PASSED [ 25%]
+{"timestamp": "2026-12-03T08:39:44.885+00:00", "level": "INFO", "module": "app.harness.relay_runner", "request_id": "-", "message": "relay_outcome", "error_code": null, "event_id": "999a2b27-4429-4f4e-a1fb-faa9e5a34310", "publish_result": "PUBLISHED", "recorded": true}
+tests/integration/test_task_kernel_postgres.py::test_sent_event_retries_database_confirmation_without_republishing PASSED [ 25%]
+{"timestamp": "2026-12-03T08:39:46.456+00:00", "level": "WARNING", "module": "app.harness.relay_observability", "request_id": "-", "message": "relay_backlog_opened"}
+{"timestamp": "2026-12-03T08:39:46.690+00:00", "level": "INFO", "module": "app.harness.relay_observability", "request_id": "-", "message": "relay_backlog_cleared"}
+tests/integration/test_task_kernel_postgres.py::test_bulk_relay_claims_and_backlog_metrics PASSED [ 26%]
+tests/integration/test_task_kernel_postgres.py::test_outbox_global_event_id_rejects_duplicate_across_tenants PASSED [ 27%]
+tests/integration/test_task_kernel_postgres.py::test_relay_claim_concurrency_and_login_privileges PASSED [ 28%]
+tests/integration/test_task_kernel_postgres.py::test_relay_reservation_is_one_shot_and_fenced_after_takeover PASSED [ 29%]
+tests/integration/test_task_kernel_postgres.py::test_relay_budget_and_send_cutoff_use_database_time PASSED [ 30%]
+tests/integration/test_task_kernel_postgres.py::test_dispatch_resolver_returns_only_trusted_fields PASSED [ 31%]
+tests/integration/test_task_kernel_postgres.py::test_receipt_compensation_lock_order_contract[True] PASSED [ 32%]
+tests/integration/test_task_kernel_postgres.py::test_receipt_compensation_lock_order_contract[False] PASSED [ 33%]
+tests/integration/test_task_kernel_postgres.py::test_relay_process_crash_leaves_recoverable_attempt[False] PASSED [ 34%]
+tests/integration/test_task_kernel_postgres.py::test_relay_process_crash_leaves_recoverable_attempt[True] PASSED [ 35%]
+tests/integration/test_task_kernel_postgres.py::test_outbox_create_idempotency_constraints_and_rls Outbox: simultaneous and replayed create -> (1,1,1), RLS 42501, duplicate 23505
+PASSED [ 36%]
+tests/integration/test_task_kernel_postgres.py::test_outbox_atomic_rollback[outbox_events-BEFORE] Outbox rollback: outbox_events/BEFORE -> (0,0,0); same command retry -> (1,1,1)
+PASSED [ 37%]
+tests/integration/test_task_kernel_postgres.py::test_outbox_atomic_rollback[agent_tasks-BEFORE] Outbox rollback: agent_tasks/BEFORE -> (0,0,0); same command retry -> (1,1,1)
+PASSED [ 38%]
+tests/integration/test_task_kernel_postgres.py::test_outbox_atomic_rollback[outbox_events-DEFERRED] Outbox rollback: outbox_events/DEFERRED -> (0,0,0); same command retry -> (1,1,1)
+PASSED [ 39%]
+timestamp=2026-12-03T08:39:57.581+00:00 level=INFO module=app.core.middleware request_id=d3f701e64e6e49ecb08ebe432d4ae5ec message=HTTP request completed method=POST route=/api/v1/tasks status_code=401 duration_ms=2.412
+timestamp=2026-12-03T08:39:57.584+00:00 level=INFO module=app.core.middleware request_id=f5c28fe276c1498e8f23994432d6b746 message=HTTP request completed method=POST route=/api/v1/tasks status_code=422 duration_ms=2.122
+timestamp=2026-12-03T08:39:57.691+00:00 level=INFO module=app.core.middleware request_id=365bc26ad12b40d5b47fdf9bcb0b9304 message=HTTP request completed method=POST route=/api/v1/tasks status_code=201 duration_ms=106.067
+timestamp=2026-12-03T08:39:57.713+00:00 level=INFO module=app.core.middleware request_id=a9387f736dd34630b36fc9382a87f7b3 message=HTTP request completed method=GET route=/api/v1/tasks/{task_id} status_code=200 duration_ms=20.462
+timestamp=2026-12-03T08:39:57.733+00:00 level=INFO module=app.core.middleware request_id=52fd26bc64b54425a64cec8511ea6d7b message=HTTP request completed method=GET route=/api/v1/tasks status_code=200 duration_ms=19.317
+timestamp=2026-12-03T08:39:57.765+00:00 level=INFO module=app.core.middleware request_id=22e5b53f549647ba95bc68a20c8576ba message=HTTP request completed method=POST route=/api/v1/tasks status_code=201 duration_ms=30.631
+timestamp=2026-12-03T08:39:57.782+00:00 level=INFO module=app.core.middleware request_id=a4626638456c43a2b343c35ed2cadb60 message=HTTP request completed method=GET route=/api/v1/tasks status_code=200 duration_ms=16.198
+timestamp=2026-12-03T08:39:57.802+00:00 level=INFO module=app.core.middleware request_id=7302befd0cf44d05bb593aa244374b2f message=HTTP request completed method=GET route=/api/v1/tasks status_code=200 duration_ms=19.133
+timestamp=2026-12-03T08:39:57.823+00:00 level=INFO module=app.core.middleware request_id=ab5e89921bba46aeb49573159b7da03b message=HTTP request completed method=POST route=/api/v1/tasks/{task_id}/pause status_code=409 duration_ms=20.21
+timestamp=2026-12-03T08:39:57.855+00:00 level=INFO module=app.core.middleware request_id=ee982d05e8ff44d8a1c2905512eb7629 message=HTTP request completed method=POST route=/api/v1/tasks/{task_id}/cancel status_code=200 duration_ms=30.776
+timestamp=2026-12-03T08:39:57.876+00:00 level=INFO module=app.core.middleware request_id=c14046f67c6c49848677beb5975cd496 message=HTTP request completed method=POST route=/api/v1/tasks status_code=201 duration_ms=19.808
+timestamp=2026-12-03T08:39:57.896+00:00 level=INFO module=app.core.middleware request_id=77f2c60bd8fe46d9aee7db64e96a38c5 message=HTTP request completed method=POST route=/api/v1/tasks status_code=409 duration_ms=18.594
+timestamp=2026-12-03T08:39:57.913+00:00 level=INFO module=app.core.middleware request_id=26ca054a9a124b5c8b5673475732e78b message=HTTP request completed method=GET route=/api/v1/tasks/{task_id} status_code=404 duration_ms=15.841
+timestamp=2026-12-03T08:39:57.933+00:00 level=INFO module=app.core.middleware request_id=bdc9098279a34cc7a8864c8d53af9e96 message=HTTP request completed method=POST route=/api/v1/tasks/{task_id}/cancel status_code=404 duration_ms=19.126
+timestamp=2026-12-03T08:39:57.949+00:00 level=INFO module=app.core.middleware request_id=a62f246dec134714ac061631df8d76ac message=HTTP request completed method=GET route=/api/v1/tasks status_code=200 duration_ms=15.726
+tests/integration/test_task_kernel_postgres.py::test_api_and_replay API request example: POST /api/v1/tasks {'command_id': '4d7311ef-d60d-4d3c-a750-bd9e7c5cc0ba', 'expected_version': 0, 'reason': 'acceptance', 'session_id': '2794906a-a7cf-4f62-b3c3-84a10c68f453', 'agent_id': 'cf3de2aa-4417-40d9-ac03-cd5d624bdbaf', 'input_ref': 'fixture:1', 'deadline': '2026-12-03T09:39:57.578366Z'}
+API response example: 201 {'code': 0, 'message': 'success', 'data': {'command_id': '4d7311ef-d60d-4d3c-a750-bd9e7c5cc0ba', 'event_sequence': 1, 'event_type': 'CREATED', 'task': {'id': '90121e3c-bc0c-4bff-ae6c-9d2debd00b44', 'session_id': '2794906a-a7cf-4f62-b3c3-84a10c68f453', 'agent_id': 'cf3de2aa-4417-40d9-ac03-cd5d624bdbaf', 'status': 'PENDING', 'version': 1, 'deadline': '2026-12-03T09:39:57.578366Z', 'cancel_requested': False, 'created_at': '2026-12-03T08:39:57.646559Z', 'updated_at': '2026-12-03T08:39:57.646559Z'}}, 'request_id': '365bc26ad12b40d5b47fdf9bcb0b9304'} {'code': 0, 'message': 'success', 'data': {'command_id': '4d0d8a3b-fc63-4cdc-9873-5abdc5f347f4', 'event_sequence': 2, 'event_type': 'CANCELLED', 'task': {'id': '90121e3c-bc0c-4bff-ae6c-9d2debd00b44', 'session_id': '2794906a-a7cf-4f62-b3c3-84a10c68f453', 'agent_id': 'cf3de2aa-4417-40d9-ac03-cd5d624bdbaf', 'status': 'CANCELLED', 'version': 2, 'deadline': '2026-12-03T09:39:57.578366Z', 'cancel_requested': True, 'created_at': '2026-12-03T08:39:57.646559Z', 'updated_at': '2026-12-03T08:39:57.831177Z'}}, 'request_id': 'ee982d05e8ff44d8a1c2905512eb7629'}
+PASSED [ 40%]
+timestamp=2026-12-03T08:39:58.185+00:00 level=INFO module=app.core.middleware request_id=4311a0c077954faea343c0c460ee9d16 message=HTTP request completed method=POST route=/api/v1/tasks status_code=201 duration_ms=111.063
+timestamp=2026-12-03T08:39:58.296+00:00 level=INFO module=app.core.middleware request_id=aaaeaa0bcf8b45f98293d7ff4d2a3d2d message=HTTP request completed method=POST route=/api/v1/tasks/{task_id}/pause status_code=200 duration_ms=33.445
+timestamp=2026-12-03T08:39:58.325+00:00 level=INFO module=app.core.middleware request_id=c4c55ad913c44afe86d8779d122d023e message=HTTP request completed method=GET route=/api/v1/tasks/{task_id} status_code=200 duration_ms=15.486
+timestamp=2026-12-03T08:39:58.351+00:00 level=INFO module=app.core.middleware request_id=df7db7c00bc74cb3bdc4cd197f619e65 message=HTTP request completed method=POST route=/api/v1/tasks/{task_id}/resume status_code=200 duration_ms=24.202
+timestamp=2026-12-03T08:39:58.370+00:00 level=INFO module=app.core.middleware request_id=2abf20a2c0984416a261a61a2601d0ef message=HTTP request completed method=GET route=/api/v1/tasks/{task_id} status_code=200 duration_ms=17.846
+timestamp=2026-12-03T08:39:58.408+00:00 level=INFO module=app.core.middleware request_id=89780470e83e417f8a5fba9c007515bd message=HTTP request completed method=POST route=/api/v1/tasks status_code=201 duration_ms=35.99
+timestamp=2026-12-03T08:39:58.458+00:00 level=INFO module=app.core.middleware request_id=8f7cd3a87d0e493083d6b6cf1058aca0 message=HTTP request completed method=POST route=/api/v1/tasks/{task_id}/cancel status_code=200 duration_ms=33.49
+timestamp=2026-12-03T08:39:58.483+00:00 level=INFO module=app.core.middleware request_id=3d1f1636715c401b84a92385e9129a84 message=HTTP request completed method=GET route=/api/v1/tasks/{task_id} status_code=200 duration_ms=23.564
+tests/integration/test_task_kernel_postgres.py::test_http_pause_resume_and_cancel_running_task HTTP task command evidence: {'code': 0, 'message': 'success', 'data': {'command_id': 'c46d0fb2-89c5-4f5b-adf1-4d67f3225ee0', 'event_sequence': 2, 'event_type': 'PAUSE_REQUESTED', 'task': {'id': 'd2552863-e0d6-4b50-8ebc-24f83878ea10', 'session_id': '4aef6576-dfde-4284-9d18-6a1b77443147', 'agent_id': '64dcefcb-52c0-41b9-9fa9-5022044d2499', 'status': 'RUNNING', 'version': 2, 'deadline': '2026-12-03T09:39:58.073627Z', 'cancel_requested': False, 'created_at': '2026-12-03T08:39:58.139368Z', 'updated_at': '2026-12-03T08:39:58.270515Z'}}, 'request_id': 'aaaeaa0bcf8b45f98293d7ff4d2a3d2d'} {'code': 0, 'message': 'success', 'data': {'command_id': 'e32ecee7-e884-4a8e-8da6-06f5b5717ccd', 'event_sequence': 3, 'event_type': 'RESUME_REQUESTED', 'task': {'id': 'd2552863-e0d6-4b50-8ebc-24f83878ea10', 'session_id': '4aef6576-dfde-4284-9d18-6a1b77443147', 'agent_id': '64dcefcb-52c0-41b9-9fa9-5022044d2499', 'status': 'PAUSED', 'version': 3, 'deadline': '2026-12-03T09:39:58.073627Z', 'cancel_requested': False, 'created_at': '2026-12-03T08:39:58.139368Z', 'updated_at': '2026-12-03T08:39:58.333052Z'}}, 'request_id': 'df7db7c00bc74cb3bdc4cd197f619e65'} {'code': 0, 'message': 'success', 'data': {'command_id': 'a57a5a53-82e6-4793-a0c9-af5b9a6655ab', 'event_sequence': 2, 'event_type': 'CANCEL_REQUESTED', 'task': {'id': '4ca871de-b81a-4977-acca-cedb2c72556a', 'session_id': '4aef6576-dfde-4284-9d18-6a1b77443147', 'agent_id': '64dcefcb-52c0-41b9-9fa9-5022044d2499', 'status': 'CANCELLING', 'version': 2, 'deadline': '2026-12-03T09:39:58.371008Z', 'cancel_requested': True, 'created_at': '2026-12-03T08:39:58.380474Z', 'updated_at': '2026-12-03T08:39:58.431376Z'}}, 'request_id': '8f7cd3a87d0e493083d6b6cf1058aca0'}
+PASSED [ 41%]
+tests/integration/test_task_kernel_postgres.py::test_runtime_rls_select_hides_other_tenant_task Direct RLS SELECT: app_runtime sees own task, tenant B matches 0 rows
+PASSED [ 42%]
+tests/integration/test_task_kernel_postgres.py::test_concurrent_commands_and_cas CAS: [244, 245] [1, 1] {'version': 2, 'status': 'CANCELLED'}
+PASSED [ 43%]
+tests/integration/test_task_kernel_postgres.py::test_pause_resume_rollback_and_permissions PASSED [ 44%]
+timestamp=2026-12-03T08:39:59.780+00:00 level=WARNING module=app.infrastructure.database.session request_id=- message=PostgreSQL session connection failed: InterfaceError
+tests/integration/test_task_kernel_postgres.py::test_real_rls_constraints_and_connection_loss PostgreSQL identity and policies: ('app_runtime', False, False) [('agent_tasks', True, True), ('agent_task_events', True, True)] duplicate SQLSTATE 23505
+PASSED [ 45%]
+tests/integration/test_task_kernel_postgres.py::test_equal_task_id_across_tenants_and_foreign_key Same task UUID isolated; cross-tenant actor FK rejected with SQLSTATE 23503
+PASSED [ 46%]
+timestamp=2026-12-03T08:40:00.757+00:00 level=INFO module=app.workers.consumer request_id=- message={"timestamp": "2026-12-03T08:40:00.745409+00:00", "trace_id": "86d497afc8474b6b8149a4181e5f5cc0", "worker_id": "integration", "worker_instance": "integration", "validation_result": "validated", "identity_result": "verified", "event_id": "1b71a24e-9764-478a-8ff6-7679c7fd93e9", "event_type": "task.created", "outcome": "validated_only", "locator_latency_ms": 11.719}
+tests/integration/test_worker_entry_postgres.py::test_worker_locator_roles_and_trusted_tenant PostgreSQL Locator: dedicated login allowed, three other roles denied, row scope OK
+PASSED [ 47%]
+tests/integration/test_worker_entry_postgres.py::test_isolated_celery_worker_receives_real_relay_messages Celery Redis: two original IDs validated only, four rejected, DB outage rejected
+# TYPE worker_message_received_total counter
+worker_message_received_total 7
+# TYPE worker_message_validation_failed_total counter
+worker_message_validation_failed_total 3
+# TYPE worker_identity_rejected_total counter
+worker_identity_rejected_total 1
+# TYPE worker_locator_failure_total counter
+worker_locator_failure_total 2
+# TYPE worker_locator_duration_seconds summary
+worker_locator_duration_seconds_count 4
+worker_locator_duration_seconds_sum 0.310037000
+
+PASSED [ 48%]
+tests/unit/test_config.py::test_settings_environment_and_dotenv PASSED   [ 49%]
+tests/unit/test_config.py::test_production_requires_safe_secret PASSED   [ 50%]
+tests/unit/test_config.py::test_cors_rejects_credentials_with_wildcard PASSED [ 50%]
+{"timestamp": "2026-12-03T08:40:10.899+00:00", "level": "INFO", "module": "app.core.middleware", "request_id": "d5657972f4ea44e697f4903cf7e935e3", "message": "HTTP request completed", "method": "GET", "route": null, "status_code": 404, "duration_ms": 1.175}
+{"timestamp": "2026-12-03T08:40:10.901+00:00", "level": "INFO", "module": "app.core.middleware", "request_id": "6467343949424dafb3a18029282b20b3", "message": "HTTP request completed", "method": "GET", "route": null, "status_code": 404, "duration_ms": 0.32}
+{"timestamp": "2026-12-03T08:40:10.940+00:00", "level": "INFO", "module": "app.core.middleware", "request_id": "2aa0e4e7423448c3a550a95145c30559", "message": "HTTP request completed", "method": "GET", "route": "/openapi.json", "status_code": 200, "duration_ms": 37.75}
+tests/unit/test_config.py::test_production_defaults_hide_docs PASSED     [ 51%]
+tests/unit/test_database.py::test_settings_validate_and_separate_postgres_urls PASSED [ 52%]
+tests/unit/test_database.py::test_engine_pool_and_request_session_lifetime PASSED [ 53%]
+{"timestamp": "2026-12-03T08:40:10.955+00:00", "level": "WARNING", "module": "app.infrastructure.database.session", "request_id": "-", "message": "PostgreSQL session connection failed: OSError"}
+{"timestamp": "2026-12-03T08:40:10.956+00:00", "level": "WARNING", "module": "app.infrastructure.database.session", "request_id": "-", "message": "PostgreSQL readiness probe failed: OSError"}
+tests/unit/test_database.py::test_connection_failure_is_safe[OSError] PASSED [ 54%]
+{"timestamp": "2026-12-03T08:40:10.962+00:00", "level": "WARNING", "module": "app.infrastructure.database.session", "request_id": "-", "message": "PostgreSQL session connection failed: InvalidPasswordError"}
+{"timestamp": "2026-12-03T08:40:10.962+00:00", "level": "WARNING", "module": "app.infrastructure.database.session", "request_id": "-", "message": "PostgreSQL readiness probe failed: InvalidPasswordError"}
+tests/unit/test_database.py::test_connection_failure_is_safe[InvalidPasswordError] PASSED [ 55%]
+tests/unit/test_database.py::test_tenant_transaction_uses_bound_transaction_local_value PASSED [ 56%]
+{"timestamp": "2026-12-03T08:40:10.969+00:00", "level": "WARNING", "module": "app.infrastructure.database.session", "request_id": "-", "message": "PostgreSQL runtime role has administrative privileges or is unknown"}
+tests/unit/test_database.py::test_pool_resets_tenant_and_rejects_privileged_roles PASSED [ 57%]
+tests/unit/test_database.py::test_extension_inspection_distinguishes_installed_and_unavailable PASSED [ 58%]
+tests/unit/test_migrations.py::test_metadata_naming_and_vector_type PASSED [ 59%]
+tests/unit/test_migrations.py::test_alembic_revision_and_offline_upgrade_downgrade PASSED [ 60%]
+tests/unit/test_relay_breaker.py::test_breaker_admits_only_one_half_open_probe PASSED [ 61%]
+tests/unit/test_task_state_machine.py::test_database_and_domain_state_sets_agree PASSED [ 62%]
+tests/unit/test_task_state_machine.py::test_supported_commands[pause-RUNNING-RUNNING-PAUSE_REQUESTED] PASSED [ 63%]
+tests/unit/test_task_state_machine.py::test_supported_commands[resume-PAUSED-PAUSED-RESUME_REQUESTED] PASSED [ 64%]
+tests/unit/test_task_state_machine.py::test_supported_commands[cancel-PENDING-CANCELLED-CANCELLED] PASSED [ 65%]
+tests/unit/test_task_state_machine.py::test_supported_commands[cancel-WAITING_APPROVAL-CANCELLING-CANCEL_REQUESTED] PASSED [ 66%]
+tests/unit/test_task_state_machine.py::test_no_public_resume_from_approval_or_expired_state PASSED [ 67%]
+tests/unit/test_task_state_machine.py::test_no_outgoing_terminal_commands[COMPLETED-pause] PASSED [ 68%]
+tests/unit/test_task_state_machine.py::test_no_outgoing_terminal_commands[COMPLETED-resume] PASSED [ 69%]
+tests/unit/test_task_state_machine.py::test_no_outgoing_terminal_commands[COMPLETED-cancel] PASSED [ 70%]
+tests/unit/test_task_state_machine.py::test_no_outgoing_terminal_commands[CANCELLED-pause] PASSED [ 71%]
+tests/unit/test_task_state_machine.py::test_no_outgoing_terminal_commands[CANCELLED-resume] PASSED [ 72%]
+tests/unit/test_task_state_machine.py::test_no_outgoing_terminal_commands[CANCELLED-cancel] PASSED [ 73%]
+tests/unit/test_task_state_machine.py::test_no_outgoing_terminal_commands[REJECTED-pause] PASSED [ 74%]
+tests/unit/test_task_state_machine.py::test_no_outgoing_terminal_commands[REJECTED-resume] PASSED [ 75%]
+tests/unit/test_task_state_machine.py::test_no_outgoing_terminal_commands[REJECTED-cancel] PASSED [ 75%]
+tests/unit/test_task_state_machine.py::test_no_outgoing_terminal_commands[FAILED-pause] PASSED [ 76%]
+tests/unit/test_task_state_machine.py::test_no_outgoing_terminal_commands[FAILED-resume] PASSED [ 77%]
+tests/unit/test_task_state_machine.py::test_no_outgoing_terminal_commands[FAILED-cancel] PASSED [ 78%]
+tests/unit/test_worker_entry.py::test_envelope_rejections[event_id-invalid-InvalidEventEnvelope] PASSED [ 79%]
+tests/unit/test_worker_entry.py::test_envelope_rejections[aggregate_id-42-InvalidEventEnvelope] PASSED [ 80%]
+tests/unit/test_worker_entry.py::test_envelope_rejections[event_type-task.updated-UnsupportedEventType] PASSED [ 81%]
+tests/unit/test_worker_entry.py::test_envelope_rejections[schema_version-True-UnsupportedSchemaVersion] PASSED [ 82%]
+tests/unit/test_worker_entry.py::test_envelope_rejections[schema_version-2-UnsupportedSchemaVersion] PASSED [ 83%]
+tests/unit/test_worker_entry.py::test_envelope_rejections[tenant_id-untrusted-InvalidEventEnvelope] PASSED [ 84%]
+tests/unit/test_worker_entry.py::test_envelope_rejections[permissions-value6-InvalidEventEnvelope] PASSED [ 85%]
+tests/unit/test_worker_entry.py::test_contract_and_task_id_binding PASSED [ 86%]
+tests/unit/test_worker_entry.py::test_context_isolated_and_reset_on_exception PASSED [ 87%]
+tests/unit/test_workers.py::test_celery_registry_backend_and_schedule PASSED [ 88%]
+{"timestamp": "2026-12-03T08:40:11.141+00:00", "level": "INFO", "module": "app.workers.task_base", "request_id": "-", "message": "Task started", "task_id": "8d3d7a33-914c-48f6-9c99-e7f8c76a5e04", "task_name": "system.health_check", "task_status": "STARTED", "attempt": 1, "started_at": "2026-12-03T08:40:11.141456+00:00"}
+{"timestamp": "2026-12-03T08:40:11.141+00:00", "level": "INFO", "module": "app.workers.task_base", "request_id": "-", "message": "Task attempt finished", "task_id": "8d3d7a33-914c-48f6-9c99-e7f8c76a5e04", "task_name": "system.health_check", "task_status": "SUCCESS", "attempt": 1, "started_at": "2026-12-03T08:40:11.141456+00:00", "finished_at": "2026-12-03T08:40:11.141792+00:00"}
+{"timestamp": "2026-12-03T08:40:11.142+00:00", "level": "INFO", "module": "app.workers.task_base", "request_id": "-", "message": "Task started", "task_id": "8d3d7a33-914c-48f6-9c99-e7f8c76a5e04", "task_name": "system.health_check", "task_status": "STARTED", "attempt": 1, "started_at": "2026-12-03T08:40:11.142180+00:00"}
+{"timestamp": "2026-12-03T08:40:11.142+00:00", "level": "INFO", "module": "app.workers.task_base", "request_id": "-", "message": "Task attempt finished", "task_id": "8d3d7a33-914c-48f6-9c99-e7f8c76a5e04", "task_name": "system.health_check", "task_status": "SUCCESS", "attempt": 1, "started_at": "2026-12-03T08:40:11.142180+00:00", "finished_at": "2026-12-03T08:40:11.142443+00:00"}
+tests/unit/test_workers.py::test_health_success_tracking_and_read_only_replay PASSED [ 89%]
+{"timestamp": "2026-12-03T08:40:11.160+00:00", "level": "INFO", "module": "app.workers.task_base", "request_id": "-", "message": "Task started", "task_id": "3e855084-c515-41e7-8c23-e30364c32017", "task_name": "system.health_check", "task_status": "STARTED", "attempt": 1, "started_at": "2026-12-03T08:40:11.159995+00:00"}
+{"timestamp": "2026-12-03T08:40:11.160+00:00", "level": "WARNING", "module": "app.workers.task_base", "request_id": "-", "message": "Task attempt finished", "task_id": "3e855084-c515-41e7-8c23-e30364c32017", "task_name": "system.health_check", "task_status": "RETRY", "attempt": 1, "error_code": "NETWORK_TEMPORARY", "started_at": "2026-12-03T08:40:11.159995+00:00", "finished_at": "2026-12-03T08:40:11.160829+00:00"}
+{"timestamp": "2026-12-03T08:40:11.178+00:00", "level": "INFO", "module": "app.workers.task_base", "request_id": "-", "message": "Task started", "task_id": "3e855084-c515-41e7-8c23-e30364c32017", "task_name": "system.health_check", "task_status": "STARTED", "attempt": 2, "started_at": "2026-12-03T08:40:11.178607+00:00"}
+{"timestamp": "2026-12-03T08:40:11.178+00:00", "level": "INFO", "module": "app.workers.task_base", "request_id": "-", "message": "Task attempt finished", "task_id": "3e855084-c515-41e7-8c23-e30364c32017", "task_name": "system.health_check", "task_status": "SUCCESS", "attempt": 2, "started_at": "2026-12-03T08:40:11.178607+00:00", "finished_at": "2026-12-03T08:40:11.178835+00:00"}
+tests/unit/test_workers.py::test_transient_failure_retries_with_same_id[ConnectionError] PASSED [ 90%]
+{"timestamp": "2026-12-03T08:40:11.197+00:00", "level": "INFO", "module": "app.workers.task_base", "request_id": "-", "message": "Task started", "task_id": "fae08c4a-348f-4f47-9f14-e05f8d3fdf62", "task_name": "system.health_check", "task_status": "STARTED", "attempt": 1, "started_at": "2026-12-03T08:40:11.197260+00:00"}
+{"timestamp": "2026-12-03T08:40:11.197+00:00", "level": "WARNING", "module": "app.workers.task_base", "request_id": "-", "message": "Task attempt finished", "task_id": "fae08c4a-348f-4f47-9f14-e05f8d3fdf62", "task_name": "system.health_check", "task_status": "RETRY", "attempt": 1, "error_code": "NETWORK_TEMPORARY", "started_at": "2026-12-03T08:40:11.197260+00:00", "finished_at": "2026-12-03T08:40:11.197622+00:00"}
+{"timestamp": "2026-12-03T08:40:11.200+00:00", "level": "INFO", "module": "app.workers.task_base", "request_id": "-", "message": "Task started", "task_id": "fae08c4a-348f-4f47-9f14-e05f8d3fdf62", "task_name": "system.health_check", "task_status": "STARTED", "attempt": 2, "started_at": "2026-12-03T08:40:11.200952+00:00"}
+{"timestamp": "2026-12-03T08:40:11.201+00:00", "level": "INFO", "module": "app.workers.task_base", "request_id": "-", "message": "Task attempt finished", "task_id": "fae08c4a-348f-4f47-9f14-e05f8d3fdf62", "task_name": "system.health_check", "task_status": "SUCCESS", "attempt": 2, "started_at": "2026-12-03T08:40:11.200952+00:00", "finished_at": "2026-12-03T08:40:11.201270+00:00"}
+tests/unit/test_workers.py::test_transient_failure_retries_with_same_id[TimeoutError] PASSED [ 91%]
+{"timestamp": "2026-12-03T08:40:11.220+00:00", "level": "INFO", "module": "app.workers.task_base", "request_id": "-", "message": "Task started", "task_id": "75433fb0-4cd0-400a-96b3-c80458fb8234", "task_name": "system.health_check", "task_status": "STARTED", "attempt": 1, "started_at": "2026-12-03T08:40:11.220697+00:00"}
+{"timestamp": "2026-12-03T08:40:11.221+00:00", "level": "WARNING", "module": "app.workers.task_base", "request_id": "-", "message": "Task attempt finished", "task_id": "75433fb0-4cd0-400a-96b3-c80458fb8234", "task_name": "system.health_check", "task_status": "RETRY", "attempt": 1, "error_code": "SERVICE_UNAVAILABLE", "started_at": "2026-12-03T08:40:11.220697+00:00", "finished_at": "2026-12-03T08:40:11.221036+00:00"}
+{"timestamp": "2026-12-03T08:40:11.224+00:00", "level": "INFO", "module": "app.workers.task_base", "request_id": "-", "message": "Task started", "task_id": "75433fb0-4cd0-400a-96b3-c80458fb8234", "task_name": "system.health_check", "task_status": "STARTED", "attempt": 2, "started_at": "2026-12-03T08:40:11.224639+00:00"}
+{"timestamp": "2026-12-03T08:40:11.224+00:00", "level": "INFO", "module": "app.workers.task_base", "request_id": "-", "message": "Task attempt finished", "task_id": "75433fb0-4cd0-400a-96b3-c80458fb8234", "task_name": "system.health_check", "task_status": "SUCCESS", "attempt": 2, "started_at": "2026-12-03T08:40:11.224639+00:00", "finished_at": "2026-12-03T08:40:11.224850+00:00"}
+tests/unit/test_workers.py::test_transient_failure_retries_with_same_id[BusyLoadingError] PASSED [ 92%]
+{"timestamp": "2026-12-03T08:40:11.242+00:00", "level": "INFO", "module": "app.workers.task_base", "request_id": "-", "message": "Task started", "task_id": "e3ef8c7a-3dd1-4ea2-83cc-52e09d5efa4e", "task_name": "system.health_check", "task_status": "STARTED", "attempt": 1, "started_at": "2026-12-03T08:40:11.242849+00:00"}
+{"timestamp": "2026-12-03T08:40:11.243+00:00", "level": "WARNING", "module": "app.workers.task_base", "request_id": "-", "message": "Task attempt finished", "task_id": "e3ef8c7a-3dd1-4ea2-83cc-52e09d5efa4e", "task_name": "system.health_check", "task_status": "FAILURE", "attempt": 1, "error_code": "PERMISSION_DENIED", "started_at": "2026-12-03T08:40:11.242849+00:00", "finished_at": "2026-12-03T08:40:11.243381+00:00"}
+tests/unit/test_workers.py::test_terminal_failure_does_not_retry[AuthenticationError-PERMISSION_DENIED] PASSED [ 93%]
+{"timestamp": "2026-12-03T08:40:11.264+00:00", "level": "INFO", "module": "app.workers.task_base", "request_id": "-", "message": "Task started", "task_id": "b2558c27-4df4-4b77-ac47-fe96c28022ce", "task_name": "system.health_check", "task_status": "STARTED", "attempt": 1, "started_at": "2026-12-03T08:40:11.264834+00:00"}
+{"timestamp": "2026-12-03T08:40:11.265+00:00", "level": "WARNING", "module": "app.workers.task_base", "request_id": "-", "message": "Task attempt finished", "task_id": "b2558c27-4df4-4b77-ac47-fe96c28022ce", "task_name": "system.health_check", "task_status": "FAILURE", "attempt": 1, "error_code": "PERMISSION_DENIED", "started_at": "2026-12-03T08:40:11.264834+00:00", "finished_at": "2026-12-03T08:40:11.265319+00:00"}
+tests/unit/test_workers.py::test_terminal_failure_does_not_retry[NoPermissionError-PERMISSION_DENIED] PASSED [ 94%]
+{"timestamp": "2026-12-03T08:40:11.284+00:00", "level": "INFO", "module": "app.workers.task_base", "request_id": "-", "message": "Task started", "task_id": "351a2fbe-dade-486c-a7a1-fd0e68fc1cd2", "task_name": "system.health_check", "task_status": "STARTED", "attempt": 1, "started_at": "2026-12-03T08:40:11.284307+00:00"}
+{"timestamp": "2026-12-03T08:40:11.284+00:00", "level": "WARNING", "module": "app.workers.task_base", "request_id": "-", "message": "Task attempt finished", "task_id": "351a2fbe-dade-486c-a7a1-fd0e68fc1cd2", "task_name": "system.health_check", "task_status": "FAILURE", "attempt": 1, "error_code": "EXECUTION_TIMEOUT", "started_at": "2026-12-03T08:40:11.284307+00:00", "finished_at": "2026-12-03T08:40:11.284806+00:00"}
+tests/unit/test_workers.py::test_terminal_failure_does_not_retry[SoftTimeLimitExceeded-EXECUTION_TIMEOUT] PASSED [ 95%]
+{"timestamp": "2026-12-03T08:40:11.304+00:00", "level": "INFO", "module": "app.workers.task_base", "request_id": "-", "message": "Task started", "task_id": "db77a3fb-70f5-4803-a0c9-d7f7d9304e1e", "task_name": "system.health_check", "task_status": "STARTED", "attempt": 1, "started_at": "2026-12-03T08:40:11.304602+00:00"}
+{"timestamp": "2026-12-03T08:40:11.305+00:00", "level": "WARNING", "module": "app.workers.task_base", "request_id": "-", "message": "Task attempt finished", "task_id": "db77a3fb-70f5-4803-a0c9-d7f7d9304e1e", "task_name": "system.health_check", "task_status": "FAILURE", "attempt": 1, "error_code": "UNKNOWN_OUTCOME", "started_at": "2026-12-03T08:40:11.304602+00:00", "finished_at": "2026-12-03T08:40:11.304994+00:00"}
+tests/unit/test_workers.py::test_terminal_failure_does_not_retry[UnknownOutcome-UNKNOWN_OUTCOME] PASSED [ 96%]
+{"timestamp": "2026-12-03T08:40:11.324+00:00", "level": "INFO", "module": "app.workers.task_base", "request_id": "-", "message": "Task started", "task_id": "e994fff8-4ba1-409a-a5ec-f4d1ce79354c", "task_name": "system.health_check", "task_status": "STARTED", "attempt": 1, "started_at": "2026-12-03T08:40:11.324858+00:00"}
+{"timestamp": "2026-12-03T08:40:11.325+00:00", "level": "WARNING", "module": "app.workers.task_base", "request_id": "-", "message": "Task attempt finished", "task_id": "e994fff8-4ba1-409a-a5ec-f4d1ce79354c", "task_name": "system.health_check", "task_status": "FAILURE", "attempt": 1, "error_code": "INVALID_ARGUMENT", "started_at": "2026-12-03T08:40:11.324858+00:00", "finished_at": "2026-12-03T08:40:11.325033+00:00"}
+tests/unit/test_workers.py::test_invalid_arguments_do_not_connect PASSED [ 97%]
+{"timestamp": "2026-12-03T08:40:11.344+00:00", "level": "INFO", "module": "app.workers.task_base", "request_id": "-", "message": "Task started", "task_id": "d72ed0dc-5c28-4421-b494-c58631d829f5", "task_name": "system.health_check", "task_status": "STARTED", "attempt": 1, "started_at": "2026-12-03T08:40:11.344770+00:00"}
+{"timestamp": "2026-12-03T08:40:11.345+00:00", "level": "WARNING", "module": "app.workers.task_base", "request_id": "-", "message": "Task attempt finished", "task_id": "d72ed0dc-5c28-4421-b494-c58631d829f5", "task_name": "system.health_check", "task_status": "RETRY", "attempt": 1, "error_code": "NETWORK_TEMPORARY", "started_at": "2026-12-03T08:40:11.344770+00:00", "finished_at": "2026-12-03T08:40:11.345125+00:00"}
+{"timestamp": "2026-12-03T08:40:11.349+00:00", "level": "INFO", "module": "app.workers.task_base", "request_id": "-", "message": "Task started", "task_id": "d72ed0dc-5c28-4421-b494-c58631d829f5", "task_name": "system.health_check", "task_status": "STARTED", "attempt": 2, "started_at": "2026-12-03T08:40:11.349165+00:00"}
+{"timestamp": "2026-12-03T08:40:11.349+00:00", "level": "WARNING", "module": "app.workers.task_base", "request_id": "-", "message": "Task attempt finished", "task_id": "d72ed0dc-5c28-4421-b494-c58631d829f5", "task_name": "system.health_check", "task_status": "RETRY", "attempt": 2, "error_code": "NETWORK_TEMPORARY", "started_at": "2026-12-03T08:40:11.349165+00:00", "finished_at": "2026-12-03T08:40:11.349424+00:00"}
+{"timestamp": "2026-12-03T08:40:11.352+00:00", "level": "INFO", "module": "app.workers.task_base", "request_id": "-", "message": "Task started", "task_id": "d72ed0dc-5c28-4421-b494-c58631d829f5", "task_name": "system.health_check", "task_status": "STARTED", "attempt": 3, "started_at": "2026-12-03T08:40:11.352816+00:00"}
+{"timestamp": "2026-12-03T08:40:11.353+00:00", "level": "WARNING", "module": "app.workers.task_base", "request_id": "-", "message": "Task attempt finished", "task_id": "d72ed0dc-5c28-4421-b494-c58631d829f5", "task_name": "system.health_check", "task_status": "FAILURE", "attempt": 3, "error_code": "NETWORK_TEMPORARY", "started_at": "2026-12-03T08:40:11.352816+00:00", "finished_at": "2026-12-03T08:40:11.353033+00:00"}
+tests/unit/test_workers.py::test_retry_stops_after_two_retries PASSED    [ 98%]
+{"timestamp": "2026-12-03T08:40:11.361+00:00", "level": "WARNING", "module": "app.infrastructure.redis_client", "request_id": "-", "message": "Redis probe failed: AUTHENTICATION_FAILED"}
+{"timestamp": "2026-12-03T08:40:11.361+00:00", "level": "WARNING", "module": "app.infrastructure.redis_client", "request_id": "-", "message": "Redis probe failed: CONNECTION_UNAVAILABLE"}
+tests/unit/test_workers.py::test_redis_pool_validation_and_probe PASSED  [ 99%]
+tests/unit/test_workers.py::test_formatter_redacts_broker_url PASSED     [100%]
+
+======================= 104 passed in 66.09s (0:01:06) ========================
+============================= test session starts =============================
+platform win32 -- Python 3.13.12, pytest-9.0.2, pluggy-1.7.0 -- E:\Enterprise-Travel-Agent-Platform\backend\.venv\Scripts\python.exe
+rootdir: E:\Enterprise-Travel-Agent-Platform\backend
+configfile: pyproject.toml
+testpaths: tests
+plugins: anyio-4.16.0
+collecting ... collected 104 items
+
+{"timestamp": "2026-12-03T08:41:11.306+00:00", "level": "INFO", "module": "app.core.middleware", "request_id": "21b270e9fd6a4eb582909b453d83796b", "message": "HTTP request completed", "method": "GET", "route": "/openapi.json", "status_code": 200, "duration_ms": 34.685}
+{"timestamp": "2026-12-03T08:41:11.308+00:00", "level": "INFO", "module": "app.core.middleware", "request_id": "b5f6bda6a57e4c20ae6c27391db012c1", "message": "HTTP request completed", "method": "GET", "route": "/docs", "status_code": 200, "duration_ms": 0.21}
+tests/integration/test_http.py::test_factory_and_openapi PASSED          [  0%]
+{"timestamp": "2026-12-03T08:41:11.327+00:00", "level": "INFO", "module": "app.core.middleware", "request_id": "8d24dbf5b5a44297ade8acb82ec8ea77", "message": "HTTP request completed", "method": "GET", "route": "/api/v1/health/live", "status_code": 200, "duration_ms": 1.245}
+tests/integration/test_http.py::test_liveness_and_envelope PASSED        [  1%]
+{"timestamp": "2026-12-03T08:41:11.349+00:00", "level": "INFO", "module": "app.core.middleware", "request_id": "4ffb8e764bf84c4498d66df3619c46f0", "message": "HTTP request completed", "method": "GET", "route": "/api/v1/health/ready", "status_code": 503, "duration_ms": 1.677}
+tests/integration/test_http.py::test_readiness_reports_unconfigured_database PASSED [  2%]
+{"timestamp": "2026-12-03T08:41:11.431+00:00", "level": "INFO", "module": "app.core.middleware", "request_id": "a051a59b108e4db69d3f626d646a2f26", "message": "HTTP request completed", "method": "GET", "route": "/api/v1/health/ready", "status_code": 503, "duration_ms": 1.182}
+{"timestamp": "2026-12-03T08:41:11.432+00:00", "level": "INFO", "module": "app.core.middleware", "request_id": "3133b85be0e848aa891f72e901c0db68", "message": "HTTP request completed", "method": "GET", "route": "/api/v1/health/ready", "status_code": 503, "duration_ms": 0.343}
+tests/integration/test_http.py::test_readiness_requires_lifespan PASSED  [  3%]
+{"timestamp": "2026-12-03T08:41:11.450+00:00", "level": "INFO", "module": "app.core.middleware", "request_id": "f1d219cf3a384c42bf17bde95b6d8c70", "message": "HTTP request completed", "method": "GET", "route": "/api/v1/health/ready", "status_code": 503, "duration_ms": 0.999}
+{"timestamp": "2026-12-03T08:41:11.452+00:00", "level": "INFO", "module": "app.core.middleware", "request_id": "530f971da6ba456b8de9eb8b1dcd9fa9", "message": "HTTP request completed", "method": "GET", "route": "/api/v1/health/ready", "status_code": 200, "duration_ms": 0.481}
+{"timestamp": "2026-12-03T08:41:11.453+00:00", "level": "INFO", "module": "app.core.middleware", "request_id": "4e3ccb07276a4a88a7c0fb88613ce495", "message": "HTTP request completed", "method": "GET", "route": "/api/v1/health/ready", "status_code": 503, "duration_ms": 0.32}
+{"timestamp": "2026-12-03T08:41:11.454+00:00", "level": "INFO", "module": "app.core.middleware", "request_id": "46a5e97ef1ca4b3590c8125065ef07fd", "message": "HTTP request completed", "method": "GET", "route": "/api/v1/health/live", "status_code": 200, "duration_ms": 0.232}
+tests/integration/test_http.py::test_readiness_queries_configured_database PASSED [  4%]
+{"timestamp": "2026-12-03T08:41:11.474+00:00", "level": "INFO", "module": "app.core.middleware", "request_id": "a8b3598230904cbf8a10093ddd07a9b8", "message": "HTTP request completed", "method": "GET", "route": "/api/v1/health/redis", "status_code": 503, "duration_ms": 1.961}
+tests/integration/test_http.py::test_redis_probe_distinguishes_missing_config PASSED [  5%]
+{"timestamp": "2026-12-03T08:41:11.491+00:00", "level": "INFO", "module": "app.core.middleware", "request_id": "c2d09ecfe26743188d2672d26324249c", "message": "HTTP request completed", "method": "GET", "route": "/api/v1/health/live", "status_code": 200, "duration_ms": 0.277}
+{"timestamp": "2026-12-03T08:41:11.492+00:00", "level": "INFO", "module": "app.core.middleware", "request_id": "975019668a1548a0acdc37618e5de1cb", "message": "HTTP request completed", "method": "GET", "route": "/api/v1/health/live", "status_code": 200, "duration_ms": 0.256}
+tests/integration/test_http.py::test_request_id_is_unique_and_ignores_client_value PASSED [  6%]
+{"timestamp": "2026-12-03T08:41:11.517+00:00", "level": "INFO", "module": "app.core.middleware", "request_id": "fdffb0e9ed0a411b81234066498a8af9", "message": "HTTP request completed", "method": "GET", "route": "/test/validate", "status_code": 422, "duration_ms": 2.213}
+tests/integration/test_http.py::test_validation_error_discards_input PASSED [  7%]
+{"timestamp": "2026-12-03T08:41:11.538+00:00", "level": "INFO", "module": "app.core.middleware", "request_id": "04339bd1dd4a4d128afb8760df79d3a5", "message": "HTTP request completed", "method": "GET", "route": "/test/business", "status_code": 409, "duration_ms": 0.415}
+{"timestamp": "2026-12-03T08:41:11.540+00:00", "level": "INFO", "module": "app.core.middleware", "request_id": "d61013bc81a143dbadd4329f2538c4fc", "message": "HTTP request completed", "method": "GET", "route": "/test/http", "status_code": 401, "duration_ms": 0.365}
+{"timestamp": "2026-12-03T08:41:11.541+00:00", "level": "INFO", "module": "app.core.middleware", "request_id": "ae775929bf7f481fa530a29b82955887", "message": "HTTP request completed", "method": "GET", "route": null, "status_code": 404, "duration_ms": 0.289}
+tests/integration/test_http.py::test_business_error_and_http_error PASSED [  8%]
+tests/integration/test_http.py::test_unknown_exception_is_safe_and_correlated PASSED [  9%]
+{"timestamp": "2026-12-03T08:41:11.578+00:00", "level": "INFO", "module": "app.core.middleware", "request_id": "16e34f88152641389cebcb1a5e611779", "message": "HTTP request completed", "method": "OPTIONS", "route": null, "status_code": 200, "duration_ms": 0.052}
+{"timestamp": "2026-12-03T08:41:11.579+00:00", "level": "INFO", "module": "app.core.middleware", "request_id": "ca718e41b13642edbf8d04b49f55199a", "message": "HTTP request completed", "method": "OPTIONS", "route": null, "status_code": 400, "duration_ms": 0.078}
+tests/integration/test_http.py::test_cors_only_accepts_configured_origins PASSED [ 10%]
+tests/integration/test_http.py::test_app_factory_does_not_duplicate_log_handler PASSED [ 11%]
+{"timestamp": "2026-12-03T08:41:13.436+00:00", "level": "INFO", "module": "app.harness.relay_runner", "request_id": "-", "message": "relay_outcome", "error_code": "PUBLISH_UNCONFIRMED", "event_id": "db0792ef-037b-42f9-82e9-a80c57d5f88c", "publish_result": "PUBLISH_UNKNOWN", "recorded": true}
+{"timestamp": "2026-12-03T08:41:15.760+00:00", "level": "INFO", "module": "app.harness.relay_runner", "request_id": "-", "message": "relay_outcome", "error_code": null, "event_id": "027772e4-8b9c-45e8-a851-2bbb5fdf316a", "publish_result": "PUBLISHED", "recorded": true}
+{"timestamp": "2026-12-03T08:41:15.790+00:00", "level": "INFO", "module": "app.harness.relay_runner", "request_id": "-", "message": "relay_outcome", "error_code": null, "event_id": "5332261c-a614-4b2d-bb0d-95f841a830fd", "publish_result": "PUBLISHED", "recorded": true}
+{"timestamp": "2026-12-03T08:41:15.795+00:00", "level": "INFO", "module": "app.harness.relay_runner", "request_id": "-", "message": "relay_outcome", "error_code": null, "event_id": "db0792ef-037b-42f9-82e9-a80c57d5f88c", "publish_result": "PUBLISHED", "recorded": true}
+tests/integration/test_relay_broker_stop.py::test_live_redis_stop_breaks_dispatch_and_recovers Redis stop/restart fixture: 1 4 ['db0792ef-037b-42f9-82e9-a80c57d5f88c', '5332261c-a614-4b2d-bb0d-95f841a830fd', '027772e4-8b9c-45e8-a851-2bbb5fdf316a', 'db0792ef-037b-42f9-82e9-a80c57d5f88c']
+PASSED [ 12%]
+{"timestamp": "2026-12-03T08:41:19.480+00:00", "level": "INFO", "module": "app.harness.relay_runner", "request_id": "-", "message": "relay_outcome", "error_code": "PUBLISH_TIMEOUT", "event_id": "3814f57d-d9aa-42d1-ada1-f54d875dd4b5", "publish_result": "PUBLISH_UNKNOWN", "recorded": true}
+tests/integration/test_relay_broker_stop.py::test_graceful_relay_stop_drains_inflight_without_claiming_next PASSED [ 13%]
+tests/integration/test_relay_database_interrupt.py::test_relay_reconnect_before_claim_and_after_claim PASSED [ 14%]
+tests/integration/test_relay_database_interrupt.py::test_single_batch_pool_faults_at_three_boundaries Relay pool fixture max=1 active_while_held=1 waiting_per_probe=1 timeout_count=2 active_after=0 recovery_seconds=0.055
+PASSED [ 15%]
+tests/integration/test_relay_lease_failure_race.py::test_expired_relay_cannot_overwrite_new_failure[old-first] Lease failure race order=old-first event_id=d5334c41-a5fb-41f2-934c-b61856b51379: A=false B=true
+PASSED [ 16%]
+tests/integration/test_relay_lease_failure_race.py::test_expired_relay_cannot_overwrite_new_failure[new-first] Lease failure race order=new-first event_id=5ae2553e-68b0-402f-af05-f13a6ce14d02: A=false B=true
+PASSED [ 17%]
+tests/integration/test_relay_lease_failure_race.py::test_expired_relay_cannot_overwrite_new_failure[contended] Lease failure race order=contended event_id=c5c534c6-c8f8-469a-ad15-92de920e6c42: A=false B=true
+PASSED [ 18%]
+tests/integration/test_relay_manual_requeue.py::test_manual_requeue_auth_audit_and_budget PASSED [ 19%]
+tests/integration/test_relay_mixed_batch.py::test_mixed_batch_keeps_each_confirmation_independent PASSED [ 20%]
+tests/integration/test_relay_publisher_redis.py::test_relay_publisher_same_id_success_and_auth_error PASSED [ 21%]
+tests/integration/test_relay_publisher_redis.py::test_redis_pre_dispatch_timeout_proves_no_publish PASSED [ 22%]
+tests/integration/test_relay_publisher_redis.py::test_relay_publish_timeout_remains_unknown_after_broker_accepts PASSED [ 23%]
+{"timestamp": "2026-12-03T08:41:41.402+00:00", "level": "INFO", "module": "app.harness.relay_runner", "request_id": "-", "message": "relay_outcome", "error_code": "BROKER_AUTH_FAILED", "event_id": "79f2ebee-0e45-4016-a3d4-92dbd1b943fa", "publish_result": "FAILED_CONFIRMED", "recorded": true}
+{"timestamp": "2026-12-03T08:41:42.752+00:00", "level": "INFO", "module": "app.harness.relay_runner", "request_id": "-", "message": "relay_outcome", "error_code": null, "event_id": "79f2ebee-0e45-4016-a3d4-92dbd1b943fa", "publish_result": "PUBLISHED", "recorded": true}
+tests/integration/test_task_kernel_postgres.py::test_relay_runner_auth_breaker_and_end_to_end_dispatch PASSED [ 24%]
+{"timestamp": "2026-12-03T08:41:43.173+00:00", "level": "WARNING", "module": "app.harness.relay_runner", "request_id": "-", "message": "relay_claim_failed", "error_code": "DATABASE_UNAVAILABLE"}
+tests/integration/test_task_kernel_postgres.py::test_relay_exhausted_pool_does_not_claim_or_send PASSED [ 25%]
+{"timestamp": "2026-12-03T08:41:45.890+00:00", "level": "INFO", "module": "app.harness.relay_runner", "request_id": "-", "message": "relay_outcome", "error_code": null, "event_id": "289d6b3b-bfb9-467c-afc4-9fbbc262baae", "publish_result": "PUBLISHED", "recorded": true}
+tests/integration/test_task_kernel_postgres.py::test_sent_event_retries_database_confirmation_without_republishing PASSED [ 25%]
+{"timestamp": "2026-12-03T08:41:47.518+00:00", "level": "WARNING", "module": "app.harness.relay_observability", "request_id": "-", "message": "relay_backlog_opened"}
+{"timestamp": "2026-12-03T08:41:47.751+00:00", "level": "INFO", "module": "app.harness.relay_observability", "request_id": "-", "message": "relay_backlog_cleared"}
+tests/integration/test_task_kernel_postgres.py::test_bulk_relay_claims_and_backlog_metrics PASSED [ 26%]
+tests/integration/test_task_kernel_postgres.py::test_outbox_global_event_id_rejects_duplicate_across_tenants PASSED [ 27%]
+tests/integration/test_task_kernel_postgres.py::test_relay_claim_concurrency_and_login_privileges PASSED [ 28%]
+tests/integration/test_task_kernel_postgres.py::test_relay_reservation_is_one_shot_and_fenced_after_takeover PASSED [ 29%]
+tests/integration/test_task_kernel_postgres.py::test_relay_budget_and_send_cutoff_use_database_time PASSED [ 30%]
+tests/integration/test_task_kernel_postgres.py::test_dispatch_resolver_returns_only_trusted_fields PASSED [ 31%]
+tests/integration/test_task_kernel_postgres.py::test_receipt_compensation_lock_order_contract[True] PASSED [ 32%]
+tests/integration/test_task_kernel_postgres.py::test_receipt_compensation_lock_order_contract[False] PASSED [ 33%]
+tests/integration/test_task_kernel_postgres.py::test_relay_process_crash_leaves_recoverable_attempt[False] PASSED [ 34%]
+tests/integration/test_task_kernel_postgres.py::test_relay_process_crash_leaves_recoverable_attempt[True] PASSED [ 35%]
+tests/integration/test_task_kernel_postgres.py::test_outbox_create_idempotency_constraints_and_rls Outbox: simultaneous and replayed create -> (1,1,1), RLS 42501, duplicate 23505
+PASSED [ 36%]
+tests/integration/test_task_kernel_postgres.py::test_outbox_atomic_rollback[outbox_events-BEFORE] Outbox rollback: outbox_events/BEFORE -> (0,0,0); same command retry -> (1,1,1)
+PASSED [ 37%]
+tests/integration/test_task_kernel_postgres.py::test_outbox_atomic_rollback[agent_tasks-BEFORE] Outbox rollback: agent_tasks/BEFORE -> (0,0,0); same command retry -> (1,1,1)
+PASSED [ 38%]
+tests/integration/test_task_kernel_postgres.py::test_outbox_atomic_rollback[outbox_events-DEFERRED] Outbox rollback: outbox_events/DEFERRED -> (0,0,0); same command retry -> (1,1,1)
+PASSED [ 39%]
+timestamp=2026-12-03T08:41:58.957+00:00 level=INFO module=app.core.middleware request_id=77fec581e8cf4063a46e5c71186e10c5 message=HTTP request completed method=POST route=/api/v1/tasks status_code=401 duration_ms=2.997
+timestamp=2026-12-03T08:41:58.960+00:00 level=INFO module=app.core.middleware request_id=20cfe3609341450aa39a058c6476474b message=HTTP request completed method=POST route=/api/v1/tasks status_code=422 duration_ms=2.284
+timestamp=2026-12-03T08:41:59.081+00:00 level=INFO module=app.core.middleware request_id=f6adc9ba6d7d46f583a24b4d52d200a3 message=HTTP request completed method=POST route=/api/v1/tasks status_code=201 duration_ms=119.581
+timestamp=2026-12-03T08:41:59.106+00:00 level=INFO module=app.core.middleware request_id=af6ae40530504120af0c8cf7f1e6ddb0 message=HTTP request completed method=GET route=/api/v1/tasks/{task_id} status_code=200 duration_ms=24.374
+timestamp=2026-12-03T08:41:59.131+00:00 level=INFO module=app.core.middleware request_id=0af0b7d42bfb4670842772e3fc278b15 message=HTTP request completed method=GET route=/api/v1/tasks status_code=200 duration_ms=22.806
+timestamp=2026-12-03T08:41:59.166+00:00 level=INFO module=app.core.middleware request_id=90bd4152dc8748f38ad0cb7b5630eccf message=HTTP request completed method=POST route=/api/v1/tasks status_code=201 duration_ms=34.352
+timestamp=2026-12-03T08:41:59.186+00:00 level=INFO module=app.core.middleware request_id=07a8e32315ce4afc83f8d60f365ba0bd message=HTTP request completed method=GET route=/api/v1/tasks status_code=200 duration_ms=17.931
+timestamp=2026-12-03T08:41:59.206+00:00 level=INFO module=app.core.middleware request_id=a3141a09183e46fbb6126a954a5da322 message=HTTP request completed method=GET route=/api/v1/tasks status_code=200 duration_ms=18.654
+timestamp=2026-12-03T08:41:59.229+00:00 level=INFO module=app.core.middleware request_id=b495346b95d24e5d8c4a7759b6131a11 message=HTTP request completed method=POST route=/api/v1/tasks/{task_id}/pause status_code=409 duration_ms=22.142
+timestamp=2026-12-03T08:41:59.263+00:00 level=INFO module=app.core.middleware request_id=54068f227f514247a59b7b85cb825231 message=HTTP request completed method=POST route=/api/v1/tasks/{task_id}/cancel status_code=200 duration_ms=32.503
+timestamp=2026-12-03T08:41:59.284+00:00 level=INFO module=app.core.middleware request_id=a6ae0ecd6aa14615847fc714e4c14de8 message=HTTP request completed method=POST route=/api/v1/tasks status_code=201 duration_ms=18.786
+timestamp=2026-12-03T08:41:59.304+00:00 level=INFO module=app.core.middleware request_id=0f1901a9fd0c4049b9c9b1c9242134c3 message=HTTP request completed method=POST route=/api/v1/tasks status_code=409 duration_ms=19.296
+timestamp=2026-12-03T08:41:59.322+00:00 level=INFO module=app.core.middleware request_id=4e0a4e558423495eacd5a41d13331755 message=HTTP request completed method=GET route=/api/v1/tasks/{task_id} status_code=404 duration_ms=16.932
+timestamp=2026-12-03T08:41:59.345+00:00 level=INFO module=app.core.middleware request_id=2bd97207d02f42f687cdb8835c30eef5 message=HTTP request completed method=POST route=/api/v1/tasks/{task_id}/cancel status_code=404 duration_ms=21.597
+timestamp=2026-12-03T08:41:59.362+00:00 level=INFO module=app.core.middleware request_id=79118b7b160d4548af2cef5916c23eac message=HTTP request completed method=GET route=/api/v1/tasks status_code=200 duration_ms=16.248
+tests/integration/test_task_kernel_postgres.py::test_api_and_replay API request example: POST /api/v1/tasks {'command_id': '15f3df6e-25e2-473d-8b62-35cfc48831c5', 'expected_version': 0, 'reason': 'acceptance', 'session_id': '38f10985-f4c7-4709-8ce9-4450e7a7934d', 'agent_id': 'bde7d742-f2e1-4083-a11f-2b7ec3f1f0b3', 'input_ref': 'fixture:1', 'deadline': '2026-12-03T09:41:58.952962Z'}
+API response example: 201 {'code': 0, 'message': 'success', 'data': {'command_id': '15f3df6e-25e2-473d-8b62-35cfc48831c5', 'event_sequence': 1, 'event_type': 'CREATED', 'task': {'id': 'b04d8e41-daa5-40f3-bb12-d134b7d45bf4', 'session_id': '38f10985-f4c7-4709-8ce9-4450e7a7934d', 'agent_id': 'bde7d742-f2e1-4083-a11f-2b7ec3f1f0b3', 'status': 'PENDING', 'version': 1, 'deadline': '2026-12-03T09:41:58.952962Z', 'cancel_requested': False, 'created_at': '2026-12-03T08:41:59.025803Z', 'updated_at': '2026-12-03T08:41:59.025803Z'}}, 'request_id': 'f6adc9ba6d7d46f583a24b4d52d200a3'} {'code': 0, 'message': 'success', 'data': {'command_id': '6452af7e-4906-4d90-b57e-3aadf1ca81fc', 'event_sequence': 2, 'event_type': 'CANCELLED', 'task': {'id': 'b04d8e41-daa5-40f3-bb12-d134b7d45bf4', 'session_id': '38f10985-f4c7-4709-8ce9-4450e7a7934d', 'agent_id': 'bde7d742-f2e1-4083-a11f-2b7ec3f1f0b3', 'status': 'CANCELLED', 'version': 2, 'deadline': '2026-12-03T09:41:58.952962Z', 'cancel_requested': True, 'created_at': '2026-12-03T08:41:59.025803Z', 'updated_at': '2026-12-03T08:41:59.237777Z'}}, 'request_id': '54068f227f514247a59b7b85cb825231'}
+PASSED [ 40%]
+timestamp=2026-12-03T08:41:59.603+00:00 level=INFO module=app.core.middleware request_id=c97e017202af4eecb9ce71f608294332 message=HTTP request completed method=POST route=/api/v1/tasks status_code=201 duration_ms=118.501
+timestamp=2026-12-03T08:41:59.728+00:00 level=INFO module=app.core.middleware request_id=273e30b04c80440382c9e012c2a60e88 message=HTTP request completed method=POST route=/api/v1/tasks/{task_id}/pause status_code=200 duration_ms=41.281
+timestamp=2026-12-03T08:41:59.768+00:00 level=INFO module=app.core.middleware request_id=e4331f701b6649ccbaaf547dff8d2ee4 message=HTTP request completed method=GET route=/api/v1/tasks/{task_id} status_code=200 duration_ms=21.244
+timestamp=2026-12-03T08:41:59.800+00:00 level=INFO module=app.core.middleware request_id=472c9c3588e140a0999b77a72a3392ee message=HTTP request completed method=POST route=/api/v1/tasks/{task_id}/resume status_code=200 duration_ms=30.19
+timestamp=2026-12-03T08:41:59.818+00:00 level=INFO module=app.core.middleware request_id=fada57a251b440779e87afc73dc1cb49 message=HTTP request completed method=GET route=/api/v1/tasks/{task_id} status_code=200 duration_ms=16.603
+timestamp=2026-12-03T08:41:59.852+00:00 level=INFO module=app.core.middleware request_id=e045ba0addae4952bcadd9aa0e39d8b5 message=HTTP request completed method=POST route=/api/v1/tasks status_code=201 duration_ms=32.811
+timestamp=2026-12-03T08:41:59.896+00:00 level=INFO module=app.core.middleware request_id=8d542341bd544ef4bbb83dcaf75afa31 message=HTTP request completed method=POST route=/api/v1/tasks/{task_id}/cancel status_code=200 duration_ms=30.356
+timestamp=2026-12-03T08:41:59.915+00:00 level=INFO module=app.core.middleware request_id=35a89975c1f54649be0354a52d3892e3 message=HTTP request completed method=GET route=/api/v1/tasks/{task_id} status_code=200 duration_ms=17.154
+tests/integration/test_task_kernel_postgres.py::test_http_pause_resume_and_cancel_running_task HTTP task command evidence: {'code': 0, 'message': 'success', 'data': {'command_id': '67211c0c-d163-4e57-93e3-40ba05ab600d', 'event_sequence': 2, 'event_type': 'PAUSE_REQUESTED', 'task': {'id': '90d6abb1-c95f-4e3b-8452-80ce7fa1c744', 'session_id': 'e7896c9e-4ed1-4172-9716-00390cc38780', 'agent_id': 'd4b9ea82-0355-4150-b336-30ecb7da6354', 'status': 'RUNNING', 'version': 2, 'deadline': '2026-12-03T09:41:59.484716Z', 'cancel_requested': False, 'created_at': '2026-12-03T08:41:59.553806Z', 'updated_at': '2026-12-03T08:41:59.697244Z'}}, 'request_id': '273e30b04c80440382c9e012c2a60e88'} {'code': 0, 'message': 'success', 'data': {'command_id': '8cf4026d-d1c4-4b65-9867-ce108c1f63f2', 'event_sequence': 3, 'event_type': 'RESUME_REQUESTED', 'task': {'id': '90d6abb1-c95f-4e3b-8452-80ce7fa1c744', 'session_id': 'e7896c9e-4ed1-4172-9716-00390cc38780', 'agent_id': 'd4b9ea82-0355-4150-b336-30ecb7da6354', 'status': 'PAUSED', 'version': 3, 'deadline': '2026-12-03T09:41:59.484716Z', 'cancel_requested': False, 'created_at': '2026-12-03T08:41:59.553806Z', 'updated_at': '2026-12-03T08:41:59.776313Z'}}, 'request_id': '472c9c3588e140a0999b77a72a3392ee'} {'code': 0, 'message': 'success', 'data': {'command_id': 'd2993950-19dc-4c4c-8d52-8fa23cbb9337', 'event_sequence': 2, 'event_type': 'CANCEL_REQUESTED', 'task': {'id': 'ff7e8317-ab31-474e-bd2d-bd2f48d1be10', 'session_id': 'e7896c9e-4ed1-4172-9716-00390cc38780', 'agent_id': 'd4b9ea82-0355-4150-b336-30ecb7da6354', 'status': 'CANCELLING', 'version': 2, 'deadline': '2026-12-03T09:41:59.818552Z', 'cancel_requested': True, 'created_at': '2026-12-03T08:41:59.825457Z', 'updated_at': '2026-12-03T08:41:59.872423Z'}}, 'request_id': '8d542341bd544ef4bbb83dcaf75afa31'}
+PASSED [ 41%]
+tests/integration/test_task_kernel_postgres.py::test_runtime_rls_select_hides_other_tenant_task Direct RLS SELECT: app_runtime sees own task, tenant B matches 0 rows
+PASSED [ 42%]
+tests/integration/test_task_kernel_postgres.py::test_concurrent_commands_and_cas CAS: [244, 245] [1, 1] {'version': 2, 'status': 'CANCELLED'}
+PASSED [ 43%]
+tests/integration/test_task_kernel_postgres.py::test_pause_resume_rollback_and_permissions PASSED [ 44%]
+timestamp=2026-12-03T08:42:01.343+00:00 level=WARNING module=app.infrastructure.database.session request_id=- message=PostgreSQL session connection failed: InterfaceError
+tests/integration/test_task_kernel_postgres.py::test_real_rls_constraints_and_connection_loss PostgreSQL identity and policies: ('app_runtime', False, False) [('agent_tasks', True, True), ('agent_task_events', True, True)] duplicate SQLSTATE 23505
+PASSED [ 45%]
+tests/integration/test_task_kernel_postgres.py::test_equal_task_id_across_tenants_and_foreign_key Same task UUID isolated; cross-tenant actor FK rejected with SQLSTATE 23503
+PASSED [ 46%]
+timestamp=2026-12-03T08:42:02.309+00:00 level=INFO module=app.workers.consumer request_id=- message={"timestamp": "2026-12-03T08:42:02.296429+00:00", "trace_id": "618e9da65e1b43c1bca71d87927a42a6", "worker_id": "integration", "worker_instance": "integration", "validation_result": "validated", "identity_result": "verified", "event_id": "0bf56a32-50dd-42a3-8edb-060ad79db1c3", "event_type": "task.created", "outcome": "validated_only", "locator_latency_ms": 12.49}
+tests/integration/test_worker_entry_postgres.py::test_worker_locator_roles_and_trusted_tenant PostgreSQL Locator: dedicated login allowed, three other roles denied, row scope OK
+PASSED [ 47%]
+tests/integration/test_worker_entry_postgres.py::test_isolated_celery_worker_receives_real_relay_messages Celery Redis: two original IDs validated only; five rejected; DB outage rejected
+{"timestamp": "2026-12-03T08:42:07.110679+00:00", "trace_id": "e30b8c39131544bca0391e6a79efeef7", "worker_id": "59be0081afaa4de181124ccaf2529152", "worker_instance": "59be0081afaa4de181124ccaf2529152", "validation_result": "validated", "identity_result": "verified", "event_id": "64de2d19-65f3-4023-9c9f-e7d0c85740f9", "event_type": "task.created", "outcome": "validated_only", "locator_latency_ms": 77.731}
+# TYPE worker_message_received_total counter
+worker_message_received_total 7
+# TYPE worker_message_validation_failed_total counter
+worker_message_validation_failed_total 3
+# TYPE worker_identity_rejected_total counter
+worker_identity_rejected_total 1
+# TYPE worker_locator_failure_total counter
+worker_locator_failure_total 2
+# TYPE worker_locator_duration_seconds summary
+worker_locator_duration_seconds_count 4
+worker_locator_duration_seconds_sum 0.305729900
+
+PASSED [ 48%]
+tests/unit/test_config.py::test_settings_environment_and_dotenv PASSED   [ 49%]
+tests/unit/test_config.py::test_production_requires_safe_secret PASSED   [ 50%]
+tests/unit/test_config.py::test_cors_rejects_credentials_with_wildcard PASSED [ 50%]
+{"timestamp": "2026-12-03T08:42:12.107+00:00", "level": "INFO", "module": "app.core.middleware", "request_id": "3f4e2dc9901a4503af2a603a8bad0479", "message": "HTTP request completed", "method": "GET", "route": null, "status_code": 404, "duration_ms": 2.291}
+{"timestamp": "2026-12-03T08:42:12.109+00:00", "level": "INFO", "module": "app.core.middleware", "request_id": "cb2c8b700ebb4bb4b5fd96b1d0a43f43", "message": "HTTP request completed", "method": "GET", "route": null, "status_code": 404, "duration_ms": 0.197}
+{"timestamp": "2026-12-03T08:42:12.187+00:00", "level": "INFO", "module": "app.core.middleware", "request_id": "c61b5bcd15004381bbab769a5c6ee538", "message": "HTTP request completed", "method": "GET", "route": "/openapi.json", "status_code": 200, "duration_ms": 76.86}
+tests/unit/test_config.py::test_production_defaults_hide_docs PASSED     [ 51%]
+tests/unit/test_database.py::test_settings_validate_and_separate_postgres_urls PASSED [ 52%]
+tests/unit/test_database.py::test_engine_pool_and_request_session_lifetime PASSED [ 53%]
+{"timestamp": "2026-12-03T08:42:12.207+00:00", "level": "WARNING", "module": "app.infrastructure.database.session", "request_id": "-", "message": "PostgreSQL session connection failed: OSError"}
+{"timestamp": "2026-12-03T08:42:12.207+00:00", "level": "WARNING", "module": "app.infrastructure.database.session", "request_id": "-", "message": "PostgreSQL readiness probe failed: OSError"}
+tests/unit/test_database.py::test_connection_failure_is_safe[OSError] PASSED [ 54%]
+{"timestamp": "2026-12-03T08:42:12.217+00:00", "level": "WARNING", "module": "app.infrastructure.database.session", "request_id": "-", "message": "PostgreSQL session connection failed: InvalidPasswordError"}
+{"timestamp": "2026-12-03T08:42:12.218+00:00", "level": "WARNING", "module": "app.infrastructure.database.session", "request_id": "-", "message": "PostgreSQL readiness probe failed: InvalidPasswordError"}
+tests/unit/test_database.py::test_connection_failure_is_safe[InvalidPasswordError] PASSED [ 55%]
+tests/unit/test_database.py::test_tenant_transaction_uses_bound_transaction_local_value PASSED [ 56%]
+{"timestamp": "2026-12-03T08:42:12.230+00:00", "level": "WARNING", "module": "app.infrastructure.database.session", "request_id": "-", "message": "PostgreSQL runtime role has administrative privileges or is unknown"}
+tests/unit/test_database.py::test_pool_resets_tenant_and_rejects_privileged_roles PASSED [ 57%]
+tests/unit/test_database.py::test_extension_inspection_distinguishes_installed_and_unavailable PASSED [ 58%]
+tests/unit/test_migrations.py::test_metadata_naming_and_vector_type PASSED [ 59%]
+tests/unit/test_migrations.py::test_alembic_revision_and_offline_upgrade_downgrade PASSED [ 60%]
+tests/unit/test_relay_breaker.py::test_breaker_admits_only_one_half_open_probe PASSED [ 61%]
+tests/unit/test_task_state_machine.py::test_database_and_domain_state_sets_agree PASSED [ 62%]
+tests/unit/test_task_state_machine.py::test_supported_commands[pause-RUNNING-RUNNING-PAUSE_REQUESTED] PASSED [ 63%]
+tests/unit/test_task_state_machine.py::test_supported_commands[resume-PAUSED-PAUSED-RESUME_REQUESTED] PASSED [ 64%]
+tests/unit/test_task_state_machine.py::test_supported_commands[cancel-PENDING-CANCELLED-CANCELLED] PASSED [ 65%]
+tests/unit/test_task_state_machine.py::test_supported_commands[cancel-WAITING_APPROVAL-CANCELLING-CANCEL_REQUESTED] PASSED [ 66%]
+tests/unit/test_task_state_machine.py::test_no_public_resume_from_approval_or_expired_state PASSED [ 67%]
+tests/unit/test_task_state_machine.py::test_no_outgoing_terminal_commands[COMPLETED-pause] PASSED [ 68%]
+tests/unit/test_task_state_machine.py::test_no_outgoing_terminal_commands[COMPLETED-resume] PASSED [ 69%]
+tests/unit/test_task_state_machine.py::test_no_outgoing_terminal_commands[COMPLETED-cancel] PASSED [ 70%]
+tests/unit/test_task_state_machine.py::test_no_outgoing_terminal_commands[CANCELLED-pause] PASSED [ 71%]
+tests/unit/test_task_state_machine.py::test_no_outgoing_terminal_commands[CANCELLED-resume] PASSED [ 72%]
+tests/unit/test_task_state_machine.py::test_no_outgoing_terminal_commands[CANCELLED-cancel] PASSED [ 73%]
+tests/unit/test_task_state_machine.py::test_no_outgoing_terminal_commands[REJECTED-pause] PASSED [ 74%]
+tests/unit/test_task_state_machine.py::test_no_outgoing_terminal_commands[REJECTED-resume] PASSED [ 75%]
+tests/unit/test_task_state_machine.py::test_no_outgoing_terminal_commands[REJECTED-cancel] PASSED [ 75%]
+tests/unit/test_task_state_machine.py::test_no_outgoing_terminal_commands[FAILED-pause] PASSED [ 76%]
+tests/unit/test_task_state_machine.py::test_no_outgoing_terminal_commands[FAILED-resume] PASSED [ 77%]
+tests/unit/test_task_state_machine.py::test_no_outgoing_terminal_commands[FAILED-cancel] PASSED [ 78%]
+tests/unit/test_worker_entry.py::test_envelope_rejections[event_id-invalid-InvalidEventEnvelope] PASSED [ 79%]
+tests/unit/test_worker_entry.py::test_envelope_rejections[aggregate_id-42-InvalidEventEnvelope] PASSED [ 80%]
+tests/unit/test_worker_entry.py::test_envelope_rejections[event_type-task.updated-UnsupportedEventType] PASSED [ 81%]
+tests/unit/test_worker_entry.py::test_envelope_rejections[schema_version-True-UnsupportedSchemaVersion] PASSED [ 82%]
+tests/unit/test_worker_entry.py::test_envelope_rejections[schema_version-2-UnsupportedSchemaVersion] PASSED [ 83%]
+tests/unit/test_worker_entry.py::test_envelope_rejections[tenant_id-untrusted-InvalidEventEnvelope] PASSED [ 84%]
+tests/unit/test_worker_entry.py::test_envelope_rejections[permissions-value6-InvalidEventEnvelope] PASSED [ 85%]
+tests/unit/test_worker_entry.py::test_contract_and_task_id_binding PASSED [ 86%]
+tests/unit/test_worker_entry.py::test_context_isolated_and_reset_on_exception PASSED [ 87%]
+tests/unit/test_workers.py::test_celery_registry_backend_and_schedule PASSED [ 88%]
+{"timestamp": "2026-12-03T08:42:12.466+00:00", "level": "INFO", "module": "app.workers.task_base", "request_id": "-", "message": "Task started", "task_id": "f920cd10-ebca-4e86-8cf6-c2d8ba98e6b8", "task_name": "system.health_check", "task_status": "STARTED", "attempt": 1, "started_at": "2026-12-03T08:42:12.466666+00:00"}
+{"timestamp": "2026-12-03T08:42:12.467+00:00", "level": "INFO", "module": "app.workers.task_base", "request_id": "-", "message": "Task attempt finished", "task_id": "f920cd10-ebca-4e86-8cf6-c2d8ba98e6b8", "task_name": "system.health_check", "task_status": "SUCCESS", "attempt": 1, "started_at": "2026-12-03T08:42:12.466666+00:00", "finished_at": "2026-12-03T08:42:12.467296+00:00"}
+{"timestamp": "2026-12-03T08:42:12.468+00:00", "level": "INFO", "module": "app.workers.task_base", "request_id": "-", "message": "Task started", "task_id": "f920cd10-ebca-4e86-8cf6-c2d8ba98e6b8", "task_name": "system.health_check", "task_status": "STARTED", "attempt": 1, "started_at": "2026-12-03T08:42:12.468032+00:00"}
+{"timestamp": "2026-12-03T08:42:12.468+00:00", "level": "INFO", "module": "app.workers.task_base", "request_id": "-", "message": "Task attempt finished", "task_id": "f920cd10-ebca-4e86-8cf6-c2d8ba98e6b8", "task_name": "system.health_check", "task_status": "SUCCESS", "attempt": 1, "started_at": "2026-12-03T08:42:12.468032+00:00", "finished_at": "2026-12-03T08:42:12.468446+00:00"}
+tests/unit/test_workers.py::test_health_success_tracking_and_read_only_replay PASSED [ 89%]
+{"timestamp": "2026-12-03T08:42:12.499+00:00", "level": "INFO", "module": "app.workers.task_base", "request_id": "-", "message": "Task started", "task_id": "3c542901-5d48-4c26-8c98-208a349fd129", "task_name": "system.health_check", "task_status": "STARTED", "attempt": 1, "started_at": "2026-12-03T08:42:12.499104+00:00"}
+{"timestamp": "2026-12-03T08:42:12.499+00:00", "level": "WARNING", "module": "app.workers.task_base", "request_id": "-", "message": "Task attempt finished", "task_id": "3c542901-5d48-4c26-8c98-208a349fd129", "task_name": "system.health_check", "task_status": "RETRY", "attempt": 1, "error_code": "NETWORK_TEMPORARY", "started_at": "2026-12-03T08:42:12.499104+00:00", "finished_at": "2026-12-03T08:42:12.499578+00:00"}
+{"timestamp": "2026-12-03T08:42:12.509+00:00", "level": "INFO", "module": "app.workers.task_base", "request_id": "-", "message": "Task started", "task_id": "3c542901-5d48-4c26-8c98-208a349fd129", "task_name": "system.health_check", "task_status": "STARTED", "attempt": 2, "started_at": "2026-12-03T08:42:12.509620+00:00"}
+{"timestamp": "2026-12-03T08:42:12.509+00:00", "level": "INFO", "module": "app.workers.task_base", "request_id": "-", "message": "Task attempt finished", "task_id": "3c542901-5d48-4c26-8c98-208a349fd129", "task_name": "system.health_check", "task_status": "SUCCESS", "attempt": 2, "started_at": "2026-12-03T08:42:12.509620+00:00", "finished_at": "2026-12-03T08:42:12.509939+00:00"}
+tests/unit/test_workers.py::test_transient_failure_retries_with_same_id[ConnectionError] PASSED [ 90%]
+{"timestamp": "2026-12-03T08:42:12.539+00:00", "level": "INFO", "module": "app.workers.task_base", "request_id": "-", "message": "Task started", "task_id": "af1e47e6-1bce-4d82-af96-66fb16725052", "task_name": "system.health_check", "task_status": "STARTED", "attempt": 1, "started_at": "2026-12-03T08:42:12.539702+00:00"}
+{"timestamp": "2026-12-03T08:42:12.554+00:00", "level": "WARNING", "module": "app.workers.task_base", "request_id": "-", "message": "Task attempt finished", "task_id": "af1e47e6-1bce-4d82-af96-66fb16725052", "task_name": "system.health_check", "task_status": "RETRY", "attempt": 1, "error_code": "NETWORK_TEMPORARY", "started_at": "2026-12-03T08:42:12.539702+00:00", "finished_at": "2026-12-03T08:42:12.554717+00:00"}
+{"timestamp": "2026-12-03T08:42:12.558+00:00", "level": "INFO", "module": "app.workers.task_base", "request_id": "-", "message": "Task started", "task_id": "af1e47e6-1bce-4d82-af96-66fb16725052", "task_name": "system.health_check", "task_status": "STARTED", "attempt": 2, "started_at": "2026-12-03T08:42:12.558843+00:00"}
+{"timestamp": "2026-12-03T08:42:12.559+00:00", "level": "INFO", "module": "app.workers.task_base", "request_id": "-", "message": "Task attempt finished", "task_id": "af1e47e6-1bce-4d82-af96-66fb16725052", "task_name": "system.health_check", "task_status": "SUCCESS", "attempt": 2, "started_at": "2026-12-03T08:42:12.558843+00:00", "finished_at": "2026-12-03T08:42:12.559165+00:00"}
+tests/unit/test_workers.py::test_transient_failure_retries_with_same_id[TimeoutError] PASSED [ 91%]
+{"timestamp": "2026-12-03T08:42:12.586+00:00", "level": "INFO", "module": "app.workers.task_base", "request_id": "-", "message": "Task started", "task_id": "21cca169-5593-4725-af02-0cb6c3ca888e", "task_name": "system.health_check", "task_status": "STARTED", "attempt": 1, "started_at": "2026-12-03T08:42:12.586712+00:00"}
+{"timestamp": "2026-12-03T08:42:12.587+00:00", "level": "WARNING", "module": "app.workers.task_base", "request_id": "-", "message": "Task attempt finished", "task_id": "21cca169-5593-4725-af02-0cb6c3ca888e", "task_name": "system.health_check", "task_status": "RETRY", "attempt": 1, "error_code": "SERVICE_UNAVAILABLE", "started_at": "2026-12-03T08:42:12.586712+00:00", "finished_at": "2026-12-03T08:42:12.587144+00:00"}
+{"timestamp": "2026-12-03T08:42:12.593+00:00", "level": "INFO", "module": "app.workers.task_base", "request_id": "-", "message": "Task started", "task_id": "21cca169-5593-4725-af02-0cb6c3ca888e", "task_name": "system.health_check", "task_status": "STARTED", "attempt": 2, "started_at": "2026-12-03T08:42:12.593036+00:00"}
+{"timestamp": "2026-12-03T08:42:12.593+00:00", "level": "INFO", "module": "app.workers.task_base", "request_id": "-", "message": "Task attempt finished", "task_id": "21cca169-5593-4725-af02-0cb6c3ca888e", "task_name": "system.health_check", "task_status": "SUCCESS", "attempt": 2, "started_at": "2026-12-03T08:42:12.593036+00:00", "finished_at": "2026-12-03T08:42:12.593401+00:00"}
+tests/unit/test_workers.py::test_transient_failure_retries_with_same_id[BusyLoadingError] PASSED [ 92%]
+{"timestamp": "2026-12-03T08:42:12.627+00:00", "level": "INFO", "module": "app.workers.task_base", "request_id": "-", "message": "Task started", "task_id": "a5a8d627-21ad-46fe-8f82-ec6a51b9e89d", "task_name": "system.health_check", "task_status": "STARTED", "attempt": 1, "started_at": "2026-12-03T08:42:12.627468+00:00"}
+{"timestamp": "2026-12-03T08:42:12.628+00:00", "level": "WARNING", "module": "app.workers.task_base", "request_id": "-", "message": "Task attempt finished", "task_id": "a5a8d627-21ad-46fe-8f82-ec6a51b9e89d", "task_name": "system.health_check", "task_status": "FAILURE", "attempt": 1, "error_code": "PERMISSION_DENIED", "started_at": "2026-12-03T08:42:12.627468+00:00", "finished_at": "2026-12-03T08:42:12.628111+00:00"}
+tests/unit/test_workers.py::test_terminal_failure_does_not_retry[AuthenticationError-PERMISSION_DENIED] PASSED [ 93%]
+{"timestamp": "2026-12-03T08:42:12.666+00:00", "level": "INFO", "module": "app.workers.task_base", "request_id": "-", "message": "Task started", "task_id": "94449987-9077-4ea3-8c11-dc267770c6a7", "task_name": "system.health_check", "task_status": "STARTED", "attempt": 1, "started_at": "2026-12-03T08:42:12.666087+00:00"}
+{"timestamp": "2026-12-03T08:42:12.666+00:00", "level": "WARNING", "module": "app.workers.task_base", "request_id": "-", "message": "Task attempt finished", "task_id": "94449987-9077-4ea3-8c11-dc267770c6a7", "task_name": "system.health_check", "task_status": "FAILURE", "attempt": 1, "error_code": "PERMISSION_DENIED", "started_at": "2026-12-03T08:42:12.666087+00:00", "finished_at": "2026-12-03T08:42:12.666795+00:00"}
+tests/unit/test_workers.py::test_terminal_failure_does_not_retry[NoPermissionError-PERMISSION_DENIED] PASSED [ 94%]
+{"timestamp": "2026-12-03T08:42:12.698+00:00", "level": "INFO", "module": "app.workers.task_base", "request_id": "-", "message": "Task started", "task_id": "c7a85f25-55b2-478d-a324-64113bbc9352", "task_name": "system.health_check", "task_status": "STARTED", "attempt": 1, "started_at": "2026-12-03T08:42:12.698356+00:00"}
+{"timestamp": "2026-12-03T08:42:12.698+00:00", "level": "WARNING", "module": "app.workers.task_base", "request_id": "-", "message": "Task attempt finished", "task_id": "c7a85f25-55b2-478d-a324-64113bbc9352", "task_name": "system.health_check", "task_status": "FAILURE", "attempt": 1, "error_code": "EXECUTION_TIMEOUT", "started_at": "2026-12-03T08:42:12.698356+00:00", "finished_at": "2026-12-03T08:42:12.698917+00:00"}
+tests/unit/test_workers.py::test_terminal_failure_does_not_retry[SoftTimeLimitExceeded-EXECUTION_TIMEOUT] PASSED [ 95%]
+{"timestamp": "2026-12-03T08:42:12.736+00:00", "level": "INFO", "module": "app.workers.task_base", "request_id": "-", "message": "Task started", "task_id": "87374863-18f1-4808-b3d3-ec38ad0ad938", "task_name": "system.health_check", "task_status": "STARTED", "attempt": 1, "started_at": "2026-12-03T08:42:12.736595+00:00"}
+{"timestamp": "2026-12-03T08:42:12.737+00:00", "level": "WARNING", "module": "app.workers.task_base", "request_id": "-", "message": "Task attempt finished", "task_id": "87374863-18f1-4808-b3d3-ec38ad0ad938", "task_name": "system.health_check", "task_status": "FAILURE", "attempt": 1, "error_code": "UNKNOWN_OUTCOME", "started_at": "2026-12-03T08:42:12.736595+00:00", "finished_at": "2026-12-03T08:42:12.737545+00:00"}
+tests/unit/test_workers.py::test_terminal_failure_does_not_retry[UnknownOutcome-UNKNOWN_OUTCOME] PASSED [ 96%]
+{"timestamp": "2026-12-03T08:42:12.774+00:00", "level": "INFO", "module": "app.workers.task_base", "request_id": "-", "message": "Task started", "task_id": "84b2455a-b6bb-4b9a-8a37-c3aa610bc37b", "task_name": "system.health_check", "task_status": "STARTED", "attempt": 1, "started_at": "2026-12-03T08:42:12.774476+00:00"}
+{"timestamp": "2026-12-03T08:42:12.774+00:00", "level": "WARNING", "module": "app.workers.task_base", "request_id": "-", "message": "Task attempt finished", "task_id": "84b2455a-b6bb-4b9a-8a37-c3aa610bc37b", "task_name": "system.health_check", "task_status": "FAILURE", "attempt": 1, "error_code": "INVALID_ARGUMENT", "started_at": "2026-12-03T08:42:12.774476+00:00", "finished_at": "2026-12-03T08:42:12.774730+00:00"}
+tests/unit/test_workers.py::test_invalid_arguments_do_not_connect PASSED [ 97%]
+{"timestamp": "2026-12-03T08:42:12.809+00:00", "level": "INFO", "module": "app.workers.task_base", "request_id": "-", "message": "Task started", "task_id": "8df5c54d-5c15-4fa2-ab12-19420a9035dd", "task_name": "system.health_check", "task_status": "STARTED", "attempt": 1, "started_at": "2026-12-03T08:42:12.809079+00:00"}
+{"timestamp": "2026-12-03T08:42:12.809+00:00", "level": "WARNING", "module": "app.workers.task_base", "request_id": "-", "message": "Task attempt finished", "task_id": "8df5c54d-5c15-4fa2-ab12-19420a9035dd", "task_name": "system.health_check", "task_status": "RETRY", "attempt": 1, "error_code": "NETWORK_TEMPORARY", "started_at": "2026-12-03T08:42:12.809079+00:00", "finished_at": "2026-12-03T08:42:12.809569+00:00"}
+{"timestamp": "2026-12-03T08:42:12.814+00:00", "level": "INFO", "module": "app.workers.task_base", "request_id": "-", "message": "Task started", "task_id": "8df5c54d-5c15-4fa2-ab12-19420a9035dd", "task_name": "system.health_check", "task_status": "STARTED", "attempt": 2, "started_at": "2026-12-03T08:42:12.814300+00:00"}
+{"timestamp": "2026-12-03T08:42:12.815+00:00", "level": "WARNING", "module": "app.workers.task_base", "request_id": "-", "message": "Task attempt finished", "task_id": "8df5c54d-5c15-4fa2-ab12-19420a9035dd", "task_name": "system.health_check", "task_status": "RETRY", "attempt": 2, "error_code": "NETWORK_TEMPORARY", "started_at": "2026-12-03T08:42:12.814300+00:00", "finished_at": "2026-12-03T08:42:12.814964+00:00"}
+{"timestamp": "2026-12-03T08:42:12.820+00:00", "level": "INFO", "module": "app.workers.task_base", "request_id": "-", "message": "Task started", "task_id": "8df5c54d-5c15-4fa2-ab12-19420a9035dd", "task_name": "system.health_check", "task_status": "STARTED", "attempt": 3, "started_at": "2026-12-03T08:42:12.820772+00:00"}
+{"timestamp": "2026-12-03T08:42:12.821+00:00", "level": "WARNING", "module": "app.workers.task_base", "request_id": "-", "message": "Task attempt finished", "task_id": "8df5c54d-5c15-4fa2-ab12-19420a9035dd", "task_name": "system.health_check", "task_status": "FAILURE", "attempt": 3, "error_code": "NETWORK_TEMPORARY", "started_at": "2026-12-03T08:42:12.820772+00:00", "finished_at": "2026-12-03T08:42:12.821041+00:00"}
+tests/unit/test_workers.py::test_retry_stops_after_two_retries PASSED    [ 98%]
+{"timestamp": "2026-12-03T08:42:12.831+00:00", "level": "WARNING", "module": "app.infrastructure.redis_client", "request_id": "-", "message": "Redis probe failed: AUTHENTICATION_FAILED"}
+{"timestamp": "2026-12-03T08:42:12.831+00:00", "level": "WARNING", "module": "app.infrastructure.redis_client", "request_id": "-", "message": "Redis probe failed: CONNECTION_UNAVAILABLE"}
+tests/unit/test_workers.py::test_redis_pool_validation_and_probe PASSED  [ 99%]
+tests/unit/test_workers.py::test_formatter_redacts_broker_url PASSED     [100%]
+
+======================= 104 passed in 62.45s (0:01:02) ========================
+============================= test session starts =============================
+platform win32 -- Python 3.13.12, pytest-9.0.2, pluggy-1.7.0 -- E:\Enterprise-Travel-Agent-Platform\backend\.venv\Scripts\python.exe
+rootdir: E:\Enterprise-Travel-Agent-Platform\backend
+configfile: pyproject.toml
+testpaths: tests
+plugins: anyio-4.16.0
+collecting ... collected 111 items
+
+{"timestamp": "2026-12-03T09:32:40.237+00:00", "level": "INFO", "module": "app.core.middleware", "request_id": "09840a53dbc54c74a4aae38e998fce28", "message": "HTTP request completed", "method": "GET", "route": "/openapi.json", "status_code": 200, "duration_ms": 102.31}
+{"timestamp": "2026-12-03T09:32:40.239+00:00", "level": "INFO", "module": "app.core.middleware", "request_id": "336b07ae3e0e4e9fb8ea1d412a834d29", "message": "HTTP request completed", "method": "GET", "route": "/docs", "status_code": 200, "duration_ms": 0.268}
+tests/integration/test_http.py::test_factory_and_openapi PASSED          [  0%]
+{"timestamp": "2026-12-03T09:32:40.260+00:00", "level": "INFO", "module": "app.core.middleware", "request_id": "bfd31d6552c14b90ba75f6f621086e22", "message": "HTTP request completed", "method": "GET", "route": "/api/v1/health/live", "status_code": 200, "duration_ms": 1.275}
+tests/integration/test_http.py::test_liveness_and_envelope PASSED        [  1%]
+{"timestamp": "2026-12-03T09:32:40.278+00:00", "level": "INFO", "module": "app.core.middleware", "request_id": "13e3b940b11e499ab6ee9c2e1b831c8e", "message": "HTTP request completed", "method": "GET", "route": "/api/v1/health/ready", "status_code": 503, "duration_ms": 1.276}
+tests/integration/test_http.py::test_readiness_reports_unconfigured_database PASSED [  2%]
+{"timestamp": "2026-12-03T09:32:40.298+00:00", "level": "INFO", "module": "app.core.middleware", "request_id": "935612dbc6694aa397151da85499555e", "message": "HTTP request completed", "method": "GET", "route": "/api/v1/health/ready", "status_code": 503, "duration_ms": 1.063}
+{"timestamp": "2026-12-03T09:32:40.299+00:00", "level": "INFO", "module": "app.core.middleware", "request_id": "d14692f3c1af4d4d8ffc4a52185b56a3", "message": "HTTP request completed", "method": "GET", "route": "/api/v1/health/ready", "status_code": 503, "duration_ms": 0.291}
+tests/integration/test_http.py::test_readiness_requires_lifespan PASSED  [  3%]
+{"timestamp": "2026-12-03T09:32:40.320+00:00", "level": "INFO", "module": "app.core.middleware", "request_id": "ff95572a508c439fb23e4eb067ebb441", "message": "HTTP request completed", "method": "GET", "route": "/api/v1/health/ready", "status_code": 503, "duration_ms": 1.474}
+{"timestamp": "2026-12-03T09:32:40.322+00:00", "level": "INFO", "module": "app.core.middleware", "request_id": "251498aa44c647c280b3f5f17edf1e24", "message": "HTTP request completed", "method": "GET", "route": "/api/v1/health/ready", "status_code": 200, "duration_ms": 0.545}
+{"timestamp": "2026-12-03T09:32:40.324+00:00", "level": "INFO", "module": "app.core.middleware", "request_id": "3f9918dc272748558ae874f6854b12bd", "message": "HTTP request completed", "method": "GET", "route": "/api/v1/health/ready", "status_code": 503, "duration_ms": 0.438}
+{"timestamp": "2026-12-03T09:32:40.325+00:00", "level": "INFO", "module": "app.core.middleware", "request_id": "5ed8f6b5a4324732bb2da9f758dc5c66", "message": "HTTP request completed", "method": "GET", "route": "/api/v1/health/live", "status_code": 200, "duration_ms": 0.256}
+tests/integration/test_http.py::test_readiness_queries_configured_database PASSED [  4%]
+{"timestamp": "2026-12-03T09:32:40.344+00:00", "level": "INFO", "module": "app.core.middleware", "request_id": "a52857ba2df749ad9b182ee342a7dbe2", "message": "HTTP request completed", "method": "GET", "route": "/api/v1/health/redis", "status_code": 503, "duration_ms": 1.665}
+tests/integration/test_http.py::test_redis_probe_distinguishes_missing_config PASSED [  5%]
+{"timestamp": "2026-12-03T09:32:40.364+00:00", "level": "INFO", "module": "app.core.middleware", "request_id": "51fba02659174e6d86a92a98c658a052", "message": "HTTP request completed", "method": "GET", "route": "/api/v1/health/live", "status_code": 200, "duration_ms": 0.345}
+{"timestamp": "2026-12-03T09:32:40.366+00:00", "level": "INFO", "module": "app.core.middleware", "request_id": "fdbe5bb400554a6ab63a687d36c1921e", "message": "HTTP request completed", "method": "GET", "route": "/api/v1/health/live", "status_code": 200, "duration_ms": 0.269}
+tests/integration/test_http.py::test_request_id_is_unique_and_ignores_client_value PASSED [  6%]
+{"timestamp": "2026-12-03T09:32:40.392+00:00", "level": "INFO", "module": "app.core.middleware", "request_id": "8039f5e484c54a71a2114ca3139da0d4", "message": "HTTP request completed", "method": "GET", "route": "/test/validate", "status_code": 422, "duration_ms": 3.049}
+tests/integration/test_http.py::test_validation_error_discards_input PASSED [  7%]
+{"timestamp": "2026-12-03T09:32:40.412+00:00", "level": "INFO", "module": "app.core.middleware", "request_id": "496e92185464410195b1503796a24dee", "message": "HTTP request completed", "method": "GET", "route": "/test/business", "status_code": 409, "duration_ms": 0.412}
+{"timestamp": "2026-12-03T09:32:40.414+00:00", "level": "INFO", "module": "app.core.middleware", "request_id": "28744af5c4794c04beedfbdbc67b2213", "message": "HTTP request completed", "method": "GET", "route": "/test/http", "status_code": 401, "duration_ms": 0.606}
+{"timestamp": "2026-12-03T09:32:40.415+00:00", "level": "INFO", "module": "app.core.middleware", "request_id": "c298729b772e4bdea842de79ef60dd3a", "message": "HTTP request completed", "method": "GET", "route": null, "status_code": 404, "duration_ms": 0.237}
+tests/integration/test_http.py::test_business_error_and_http_error PASSED [  8%]
+tests/integration/test_http.py::test_unknown_exception_is_safe_and_correlated PASSED [  9%]
+{"timestamp": "2026-12-03T09:32:40.456+00:00", "level": "INFO", "module": "app.core.middleware", "request_id": "04df207867824c7b8c8f86522796b7e3", "message": "HTTP request completed", "method": "OPTIONS", "route": null, "status_code": 200, "duration_ms": 0.051}
+{"timestamp": "2026-12-03T09:32:40.457+00:00", "level": "INFO", "module": "app.core.middleware", "request_id": "2b0eaf5523ea44ddb94d3bedf94cc401", "message": "HTTP request completed", "method": "OPTIONS", "route": null, "status_code": 400, "duration_ms": 0.109}
+tests/integration/test_http.py::test_cors_only_accepts_configured_origins PASSED [  9%]
+tests/integration/test_http.py::test_app_factory_does_not_duplicate_log_handler PASSED [ 10%]
+{"timestamp": "2026-12-03T09:32:42.587+00:00", "level": "INFO", "module": "app.harness.relay_runner", "request_id": "-", "message": "relay_outcome", "error_code": "PUBLISH_UNCONFIRMED", "event_id": "5a161f6c-ffcc-4b9c-8b9b-3ca4725ba2fe", "publish_result": "PUBLISH_UNKNOWN", "recorded": true}
+{"timestamp": "2026-12-03T09:32:46.372+00:00", "level": "INFO", "module": "app.harness.relay_runner", "request_id": "-", "message": "relay_outcome", "error_code": null, "event_id": "879dcd0c-f7db-429f-ba6b-47ead963308b", "publish_result": "PUBLISHED", "recorded": true}
+{"timestamp": "2026-12-03T09:32:46.386+00:00", "level": "INFO", "module": "app.harness.relay_runner", "request_id": "-", "message": "relay_outcome", "error_code": null, "event_id": "e7e52352-0224-4c3f-bba9-c3dd357c33fe", "publish_result": "PUBLISHED", "recorded": true}
+{"timestamp": "2026-12-03T09:32:46.544+00:00", "level": "INFO", "module": "app.harness.relay_runner", "request_id": "-", "message": "relay_outcome", "error_code": null, "event_id": "5a161f6c-ffcc-4b9c-8b9b-3ca4725ba2fe", "publish_result": "PUBLISHED", "recorded": true}
+tests/integration/test_relay_broker_stop.py::test_live_redis_stop_breaks_dispatch_and_recovers Redis stop/restart fixture: 1 3 ['5a161f6c-ffcc-4b9c-8b9b-3ca4725ba2fe', '879dcd0c-f7db-429f-ba6b-47ead963308b', 'e7e52352-0224-4c3f-bba9-c3dd357c33fe']
+PASSED [ 11%]
+{"timestamp": "2026-12-03T09:32:52.799+00:00", "level": "INFO", "module": "app.harness.relay_runner", "request_id": "-", "message": "relay_outcome", "error_code": "PUBLISH_TIMEOUT", "event_id": "88ddf3a4-fc09-4d58-afac-8550b708957f", "publish_result": "PUBLISH_UNKNOWN", "recorded": true}
+tests/integration/test_relay_broker_stop.py::test_graceful_relay_stop_drains_inflight_without_claiming_next PASSED [ 12%]
+tests/integration/test_relay_database_interrupt.py::test_relay_reconnect_before_claim_and_after_claim PASSED [ 13%]
+tests/integration/test_relay_database_interrupt.py::test_single_batch_pool_faults_at_three_boundaries Relay pool fixture max=1 active_while_held=1 waiting_per_probe=1 timeout_count=2 active_after=0 recovery_seconds=0.062
+PASSED [ 14%]
+tests/integration/test_relay_lease_failure_race.py::test_expired_relay_cannot_overwrite_new_failure[old-first] Lease failure race order=old-first event_id=a89863c4-d3e6-44a8-ba3a-a4506f3f55f1: A=false B=true
+PASSED [ 15%]
+tests/integration/test_relay_lease_failure_race.py::test_expired_relay_cannot_overwrite_new_failure[new-first] Lease failure race order=new-first event_id=9c7357b1-59ef-44bb-bb8a-791696596e3f: A=false B=true
+PASSED [ 16%]
+tests/integration/test_relay_lease_failure_race.py::test_expired_relay_cannot_overwrite_new_failure[contended] Lease failure race order=contended event_id=2c92a0b3-3f9f-4b9b-91f1-6ea35aec1378: A=false B=true
+PASSED [ 17%]
+tests/integration/test_relay_manual_requeue.py::test_manual_requeue_auth_audit_and_budget PASSED [ 18%]
+tests/integration/test_relay_mixed_batch.py::test_mixed_batch_keeps_each_confirmation_independent PASSED [ 18%]
+tests/integration/test_relay_publisher_redis.py::test_relay_publisher_same_id_success_and_auth_error PASSED [ 19%]
+tests/integration/test_relay_publisher_redis.py::test_redis_pre_dispatch_timeout_proves_no_publish PASSED [ 20%]
+tests/integration/test_relay_publisher_redis.py::test_relay_publish_timeout_remains_unknown_after_broker_accepts PASSED [ 21%]
+{"timestamp": "2026-12-03T09:33:16.081+00:00", "level": "INFO", "module": "app.harness.relay_runner", "request_id": "-", "message": "relay_outcome", "error_code": "BROKER_AUTH_FAILED", "event_id": "6f4f8e1a-678b-4eb0-98d5-0bb5fc43bbc2", "publish_result": "FAILED_CONFIRMED", "recorded": true}
+{"timestamp": "2026-12-03T09:33:17.343+00:00", "level": "INFO", "module": "app.harness.relay_runner", "request_id": "-", "message": "relay_outcome", "error_code": null, "event_id": "6f4f8e1a-678b-4eb0-98d5-0bb5fc43bbc2", "publish_result": "PUBLISHED", "recorded": true}
+tests/integration/test_task_kernel_postgres.py::test_relay_runner_auth_breaker_and_end_to_end_dispatch PASSED [ 22%]
+{"timestamp": "2026-12-03T09:33:17.786+00:00", "level": "WARNING", "module": "app.harness.relay_runner", "request_id": "-", "message": "relay_claim_failed", "error_code": "DATABASE_UNAVAILABLE"}
+tests/integration/test_task_kernel_postgres.py::test_relay_exhausted_pool_does_not_claim_or_send PASSED [ 23%]
+{"timestamp": "2026-12-03T09:33:20.570+00:00", "level": "INFO", "module": "app.harness.relay_runner", "request_id": "-", "message": "relay_outcome", "error_code": null, "event_id": "fd426402-4ec2-4ee3-9e84-94d3c81900f3", "publish_result": "PUBLISHED", "recorded": true}
+tests/integration/test_task_kernel_postgres.py::test_sent_event_retries_database_confirmation_without_republishing PASSED [ 24%]
+{"timestamp": "2026-12-03T09:33:21.904+00:00", "level": "WARNING", "module": "app.harness.relay_observability", "request_id": "-", "message": "relay_backlog_opened"}
+{"timestamp": "2026-12-03T09:33:22.117+00:00", "level": "INFO", "module": "app.harness.relay_observability", "request_id": "-", "message": "relay_backlog_cleared"}
+tests/integration/test_task_kernel_postgres.py::test_bulk_relay_claims_and_backlog_metrics PASSED [ 25%]
+tests/integration/test_task_kernel_postgres.py::test_outbox_global_event_id_rejects_duplicate_across_tenants PASSED [ 26%]
+tests/integration/test_task_kernel_postgres.py::test_relay_claim_concurrency_and_login_privileges PASSED [ 27%]
+tests/integration/test_task_kernel_postgres.py::test_relay_reservation_is_one_shot_and_fenced_after_takeover PASSED [ 27%]
+tests/integration/test_task_kernel_postgres.py::test_relay_budget_and_send_cutoff_use_database_time PASSED [ 28%]
+tests/integration/test_task_kernel_postgres.py::test_dispatch_resolver_returns_only_trusted_fields PASSED [ 29%]
+tests/integration/test_task_kernel_postgres.py::test_receipt_compensation_lock_order_contract[True] PASSED [ 30%]
+tests/integration/test_task_kernel_postgres.py::test_receipt_compensation_lock_order_contract[False] PASSED [ 31%]
+tests/integration/test_task_kernel_postgres.py::test_relay_process_crash_leaves_recoverable_attempt[False] PASSED [ 32%]
+tests/integration/test_task_kernel_postgres.py::test_relay_process_crash_leaves_recoverable_attempt[True] PASSED [ 33%]
+tests/integration/test_task_kernel_postgres.py::test_outbox_create_idempotency_constraints_and_rls Outbox: simultaneous and replayed create -> (1,1,1), RLS 42501, duplicate 23505
+PASSED [ 34%]
+tests/integration/test_task_kernel_postgres.py::test_outbox_atomic_rollback[outbox_events-BEFORE] Outbox rollback: outbox_events/BEFORE -> (0,0,0); same command retry -> (1,1,1)
+PASSED [ 35%]
+tests/integration/test_task_kernel_postgres.py::test_outbox_atomic_rollback[agent_tasks-BEFORE] Outbox rollback: agent_tasks/BEFORE -> (0,0,0); same command retry -> (1,1,1)
+PASSED [ 36%]
+tests/integration/test_task_kernel_postgres.py::test_outbox_atomic_rollback[outbox_events-DEFERRED] Outbox rollback: outbox_events/DEFERRED -> (0,0,0); same command retry -> (1,1,1)
+PASSED [ 36%]
+timestamp=2026-12-03T09:33:33.041+00:00 level=INFO module=app.core.middleware request_id=e69dec64fa824114915b2b7dfa8b86cc message=HTTP request completed method=POST route=/api/v1/tasks status_code=401 duration_ms=4.012
+timestamp=2026-12-03T09:33:33.044+00:00 level=INFO module=app.core.middleware request_id=1a0f42dd15684ad69edcdb6cb04a98e6 message=HTTP request completed method=POST route=/api/v1/tasks status_code=422 duration_ms=1.61
+timestamp=2026-12-03T09:33:33.156+00:00 level=INFO module=app.core.middleware request_id=4c3c1ae5ac1c4d8489858d216493273f message=HTTP request completed method=POST route=/api/v1/tasks status_code=201 duration_ms=110.5
+timestamp=2026-12-03T09:33:33.176+00:00 level=INFO module=app.core.middleware request_id=510986cba1a0403fbe4ba63a1f1c8fc7 message=HTTP request completed method=GET route=/api/v1/tasks/{task_id} status_code=200 duration_ms=19.22
+timestamp=2026-12-03T09:33:33.195+00:00 level=INFO module=app.core.middleware request_id=e65b50568dbc4b68b7e84b550d80c583 message=HTTP request completed method=GET route=/api/v1/tasks status_code=200 duration_ms=18.078
+timestamp=2026-12-03T09:33:33.224+00:00 level=INFO module=app.core.middleware request_id=4880ba8c69aa44d28640f94d1b63502b message=HTTP request completed method=POST route=/api/v1/tasks status_code=201 duration_ms=28.329
+timestamp=2026-12-03T09:33:33.240+00:00 level=INFO module=app.core.middleware request_id=c4f7fbd3e94b4148bafd8bf3f9a3bae4 message=HTTP request completed method=GET route=/api/v1/tasks status_code=200 duration_ms=14.71
+timestamp=2026-12-03T09:33:33.259+00:00 level=INFO module=app.core.middleware request_id=65be543e15094e0db4dc61a9fef4f7d0 message=HTTP request completed method=GET route=/api/v1/tasks status_code=200 duration_ms=17.828
+timestamp=2026-12-03T09:33:33.280+00:00 level=INFO module=app.core.middleware request_id=cafa129b6d744d828e641ffc46aa0ed6 message=HTTP request completed method=POST route=/api/v1/tasks/{task_id}/pause status_code=409 duration_ms=20.28
+timestamp=2026-12-03T09:33:33.310+00:00 level=INFO module=app.core.middleware request_id=a6ec3ee6ada44fd393d95925d156e9bf message=HTTP request completed method=POST route=/api/v1/tasks/{task_id}/cancel status_code=200 duration_ms=28.571
+timestamp=2026-12-03T09:33:33.329+00:00 level=INFO module=app.core.middleware request_id=6b17c1ace4854a988daece414882cd41 message=HTTP request completed method=POST route=/api/v1/tasks status_code=201 duration_ms=17.745
+timestamp=2026-12-03T09:33:33.349+00:00 level=INFO module=app.core.middleware request_id=76ab15fff14b452ba5529a2b82616e25 message=HTTP request completed method=POST route=/api/v1/tasks status_code=409 duration_ms=18.745
+timestamp=2026-12-03T09:33:33.367+00:00 level=INFO module=app.core.middleware request_id=2c5a7bb0baba4b0da93d43b1474dab5d message=HTTP request completed method=GET route=/api/v1/tasks/{task_id} status_code=404 duration_ms=17.406
+timestamp=2026-12-03T09:33:33.389+00:00 level=INFO module=app.core.middleware request_id=1326c71b15444f669e96a3534a837739 message=HTTP request completed method=POST route=/api/v1/tasks/{task_id}/cancel status_code=404 duration_ms=20.716
+timestamp=2026-12-03T09:33:33.406+00:00 level=INFO module=app.core.middleware request_id=9b949ba7f21248cf981282f6855c5764 message=HTTP request completed method=GET route=/api/v1/tasks status_code=200 duration_ms=15.862
+tests/integration/test_task_kernel_postgres.py::test_api_and_replay API request example: POST /api/v1/tasks {'command_id': '00bbf89f-7226-433d-9610-b9e960db8d83', 'expected_version': 0, 'reason': 'acceptance', 'session_id': 'db02c686-50c2-45fc-b4a5-b75f9c145a6f', 'agent_id': 'fca82cba-a7da-417d-bb88-4ae1e9beeebe', 'input_ref': 'fixture:1', 'deadline': '2026-12-03T10:33:33.036863Z'}
+API response example: 201 {'code': 0, 'message': 'success', 'data': {'command_id': '00bbf89f-7226-433d-9610-b9e960db8d83', 'event_sequence': 1, 'event_type': 'CREATED', 'task': {'id': '2316f7be-e3e4-4240-b3c2-455dc2096fa3', 'session_id': 'db02c686-50c2-45fc-b4a5-b75f9c145a6f', 'agent_id': 'fca82cba-a7da-417d-bb88-4ae1e9beeebe', 'status': 'PENDING', 'version': 1, 'deadline': '2026-12-03T10:33:33.036863Z', 'cancel_requested': False, 'created_at': '2026-12-03T09:33:33.108611Z', 'updated_at': '2026-12-03T09:33:33.108611Z'}}, 'request_id': '4c3c1ae5ac1c4d8489858d216493273f'} {'code': 0, 'message': 'success', 'data': {'command_id': '0dd276c0-f1b5-48eb-a102-f2bb6f4d0b07', 'event_sequence': 2, 'event_type': 'CANCELLED', 'task': {'id': '2316f7be-e3e4-4240-b3c2-455dc2096fa3', 'session_id': 'db02c686-50c2-45fc-b4a5-b75f9c145a6f', 'agent_id': 'fca82cba-a7da-417d-bb88-4ae1e9beeebe', 'status': 'CANCELLED', 'version': 2, 'deadline': '2026-12-03T10:33:33.036863Z', 'cancel_requested': True, 'created_at': '2026-12-03T09:33:33.108611Z', 'updated_at': '2026-12-03T09:33:33.288322Z'}}, 'request_id': 'a6ec3ee6ada44fd393d95925d156e9bf'}
+PASSED [ 37%]
+timestamp=2026-12-03T09:33:33.640+00:00 level=INFO module=app.core.middleware request_id=e78a8aa8e94142c4bf9fd01e6bc4718b message=HTTP request completed method=POST route=/api/v1/tasks status_code=201 duration_ms=108.933
+timestamp=2026-12-03T09:33:33.758+00:00 level=INFO module=app.core.middleware request_id=5711d561bf5a464bb1d67afc9aa08b50 message=HTTP request completed method=POST route=/api/v1/tasks/{task_id}/pause status_code=200 duration_ms=35.101
+timestamp=2026-12-03T09:33:33.790+00:00 level=INFO module=app.core.middleware request_id=aa3f8416dc794f52b978a58b11c3eb40 message=HTTP request completed method=GET route=/api/v1/tasks/{task_id} status_code=200 duration_ms=17.126
+timestamp=2026-12-03T09:33:33.818+00:00 level=INFO module=app.core.middleware request_id=63c0c9360140434bbe4a6a751ac895d6 message=HTTP request completed method=POST route=/api/v1/tasks/{task_id}/resume status_code=200 duration_ms=26.522
+timestamp=2026-12-03T09:33:33.837+00:00 level=INFO module=app.core.middleware request_id=31e7a95751a1427498fb4780cf50e968 message=HTTP request completed method=GET route=/api/v1/tasks/{task_id} status_code=200 duration_ms=17.294
+timestamp=2026-12-03T09:33:33.869+00:00 level=INFO module=app.core.middleware request_id=c249fac9e7c640a9921a576d99a0ac73 message=HTTP request completed method=POST route=/api/v1/tasks status_code=201 duration_ms=31.484
+timestamp=2026-12-03T09:33:33.913+00:00 level=INFO module=app.core.middleware request_id=6ed52e9d800b4b63a71c1d93e626e48c message=HTTP request completed method=POST route=/api/v1/tasks/{task_id}/cancel status_code=200 duration_ms=29.888
+timestamp=2026-12-03T09:33:33.930+00:00 level=INFO module=app.core.middleware request_id=ab1b892c95c846f9b6de9f1ac3471b11 message=HTTP request completed method=GET route=/api/v1/tasks/{task_id} status_code=200 duration_ms=16.057
+tests/integration/test_task_kernel_postgres.py::test_http_pause_resume_and_cancel_running_task HTTP task command evidence: {'code': 0, 'message': 'success', 'data': {'command_id': 'b36fc897-4852-486e-8d14-be6d56e006e7', 'event_sequence': 2, 'event_type': 'PAUSE_REQUESTED', 'task': {'id': '76f332b2-6a4f-4e80-b746-6caf4b35a164', 'session_id': '1b61bd6d-6a01-4d7c-9816-c992ecd1e444', 'agent_id': 'ec2a119f-c5a1-4e56-b79a-f5cf0fa29989', 'status': 'RUNNING', 'version': 2, 'deadline': '2026-12-03T10:33:33.530671Z', 'cancel_requested': False, 'created_at': '2026-12-03T09:33:33.594789Z', 'updated_at': '2026-12-03T09:33:33.731233Z'}}, 'request_id': '5711d561bf5a464bb1d67afc9aa08b50'} {'code': 0, 'message': 'success', 'data': {'command_id': 'ddab75a2-541f-41f2-b97d-f1f5c3f2ee68', 'event_sequence': 3, 'event_type': 'RESUME_REQUESTED', 'task': {'id': '76f332b2-6a4f-4e80-b746-6caf4b35a164', 'session_id': '1b61bd6d-6a01-4d7c-9816-c992ecd1e444', 'agent_id': 'ec2a119f-c5a1-4e56-b79a-f5cf0fa29989', 'status': 'PAUSED', 'version': 3, 'deadline': '2026-12-03T10:33:33.530671Z', 'cancel_requested': False, 'created_at': '2026-12-03T09:33:33.594789Z', 'updated_at': '2026-12-03T09:33:33.798484Z'}}, 'request_id': '63c0c9360140434bbe4a6a751ac895d6'} {'code': 0, 'message': 'success', 'data': {'command_id': 'fc1a1b6f-b7b4-4b5b-aa91-880a31eaa41d', 'event_sequence': 2, 'event_type': 'CANCEL_REQUESTED', 'task': {'id': '98e5e10b-d61e-4144-969a-89494b9c5b32', 'session_id': '1b61bd6d-6a01-4d7c-9816-c992ecd1e444', 'agent_id': 'ec2a119f-c5a1-4e56-b79a-f5cf0fa29989', 'status': 'CANCELLING', 'version': 2, 'deadline': '2026-12-03T10:33:33.837314Z', 'cancel_requested': True, 'created_at': '2026-12-03T09:33:33.844669Z', 'updated_at': '2026-12-03T09:33:33.889923Z'}}, 'request_id': '6ed52e9d800b4b63a71c1d93e626e48c'}
+PASSED [ 38%]
+tests/integration/test_task_kernel_postgres.py::test_runtime_rls_select_hides_other_tenant_task Direct RLS SELECT: app_runtime sees own task, tenant B matches 0 rows
+PASSED [ 39%]
+tests/integration/test_task_kernel_postgres.py::test_concurrent_commands_and_cas CAS: [244, 245] [1, 1] {'version': 2, 'status': 'CANCELLED'}
+PASSED [ 40%]
+tests/integration/test_task_kernel_postgres.py::test_pause_resume_rollback_and_permissions PASSED [ 41%]
+timestamp=2026-12-03T09:33:35.431+00:00 level=WARNING module=app.infrastructure.database.session request_id=- message=PostgreSQL session protocol failed: InternalClientError
+tests/integration/test_task_kernel_postgres.py::test_real_rls_constraints_and_connection_loss PostgreSQL identity and policies: ('app_runtime', False, False) [('agent_tasks', True, True), ('agent_task_events', True, True)] duplicate SQLSTATE 23505
+PASSED [ 42%]
+tests/integration/test_task_kernel_postgres.py::test_equal_task_id_across_tenants_and_foreign_key Same task UUID isolated; cross-tenant actor FK rejected with SQLSTATE 23503
+PASSED [ 43%]
+timestamp=2026-12-03T09:33:36.448+00:00 level=INFO module=app.workers.consumer request_id=- message={"timestamp": "2026-12-03T09:33:36.435237+00:00", "trace_id": "6f829aee812d49a5a704be8ca402ec72", "worker_id": "integration", "worker_instance": "integration", "validation_result": "validated", "identity_result": "verified", "event_id": "a5cda809-51ed-44c2-ae88-f7ccc03b9978", "event_type": "task.created", "outcome": "validated_only", "locator_latency_ms": 12.75}
+tests/integration/test_worker_entry_postgres.py::test_worker_locator_roles_and_trusted_tenant PostgreSQL Locator: dedicated login allowed, three other roles denied, row scope OK
+PASSED [ 44%]
+tests/integration/test_worker_entry_postgres.py::test_real_broker_instance_starts_only_with_provisioned_identity Real isolation broker: matching run_id allowed; missing and non-matching IDs rejected
+PASSED [ 45%]
+tests/integration/test_worker_entry_postgres.py::test_isolated_celery_worker_receives_real_relay_messages Celery Redis: two original IDs validated only; five rejected; DB outage rejected
+{"timestamp": "2026-12-03T09:33:41.659800+00:00", "trace_id": "508531c888a742e0822f35154aba11ef", "worker_id": "be18da1502c84968a3b88b53f0e4e0ae", "worker_instance": "be18da1502c84968a3b88b53f0e4e0ae", "validation_result": "validated", "identity_result": "verified", "event_id": "8d9f902a-16df-4846-b481-395bf95336a9", "event_type": "task.created", "outcome": "validated_only", "locator_latency_ms": 77.156}
+# TYPE worker_message_received_total counter
+worker_message_received_total 7
+# TYPE worker_message_validation_failed_total counter
+worker_message_validation_failed_total 3
+# TYPE worker_identity_rejected_total counter
+worker_identity_rejected_total 1
+# TYPE worker_locator_failure_total counter
+worker_locator_failure_total 2
+# TYPE worker_locator_duration_seconds summary
+worker_locator_duration_seconds_count 4
+worker_locator_duration_seconds_sum 0.300374700
+
+PASSED [ 45%]
+tests/unit/test_config.py::test_settings_environment_and_dotenv PASSED   [ 46%]
+tests/unit/test_config.py::test_production_requires_safe_secret PASSED   [ 47%]
+tests/unit/test_config.py::test_cors_rejects_credentials_with_wildcard PASSED [ 48%]
+{"timestamp": "2026-12-03T09:33:46.614+00:00", "level": "INFO", "module": "app.core.middleware", "request_id": "ced56bbd79bd421fafad6f460558025c", "message": "HTTP request completed", "method": "GET", "route": null, "status_code": 404, "duration_ms": 0.871}
+{"timestamp": "2026-12-03T09:33:46.615+00:00", "level": "INFO", "module": "app.core.middleware", "request_id": "38cdad77f4604073988f6958f39f02a9", "message": "HTTP request completed", "method": "GET", "route": null, "status_code": 404, "duration_ms": 0.276}
+{"timestamp": "2026-12-03T09:33:46.649+00:00", "level": "INFO", "module": "app.core.middleware", "request_id": "29996d5df9ce43d5a82c5d2b9edf079f", "message": "HTTP request completed", "method": "GET", "route": "/openapi.json", "status_code": 200, "duration_ms": 32.307}
+tests/unit/test_config.py::test_production_defaults_hide_docs PASSED     [ 49%]
+tests/unit/test_database.py::test_settings_validate_and_separate_postgres_urls PASSED [ 50%]
+tests/unit/test_database.py::test_engine_pool_and_request_session_lifetime PASSED [ 51%]
+{"timestamp": "2026-12-03T09:33:46.663+00:00", "level": "WARNING", "module": "app.infrastructure.database.session", "request_id": "-", "message": "PostgreSQL session connection failed: OSError"}
+{"timestamp": "2026-12-03T09:33:46.663+00:00", "level": "WARNING", "module": "app.infrastructure.database.session", "request_id": "-", "message": "PostgreSQL readiness probe failed: OSError"}
+tests/unit/test_database.py::test_connection_failure_is_safe[OSError] PASSED [ 52%]
+{"timestamp": "2026-12-03T09:33:46.669+00:00", "level": "WARNING", "module": "app.infrastructure.database.session", "request_id": "-", "message": "PostgreSQL session connection failed: InvalidPasswordError"}
+{"timestamp": "2026-12-03T09:33:46.669+00:00", "level": "WARNING", "module": "app.infrastructure.database.session", "request_id": "-", "message": "PostgreSQL readiness probe failed: InvalidPasswordError"}
+tests/unit/test_database.py::test_connection_failure_is_safe[InvalidPasswordError] PASSED [ 53%]
+tests/unit/test_database.py::test_tenant_transaction_uses_bound_transaction_local_value PASSED [ 54%]
+{"timestamp": "2026-12-03T09:33:46.676+00:00", "level": "WARNING", "module": "app.infrastructure.database.session", "request_id": "-", "message": "PostgreSQL runtime role has administrative privileges or is unknown"}
+tests/unit/test_database.py::test_pool_resets_tenant_and_rejects_privileged_roles PASSED [ 54%]
+tests/unit/test_database.py::test_extension_inspection_distinguishes_installed_and_unavailable PASSED [ 55%]
+tests/unit/test_migrations.py::test_metadata_naming_and_vector_type PASSED [ 56%]
+tests/unit/test_migrations.py::test_alembic_revision_and_offline_upgrade_downgrade PASSED [ 57%]
+tests/unit/test_relay_breaker.py::test_breaker_admits_only_one_half_open_probe PASSED [ 58%]
+tests/unit/test_task_state_machine.py::test_database_and_domain_state_sets_agree PASSED [ 59%]
+tests/unit/test_task_state_machine.py::test_supported_commands[pause-RUNNING-RUNNING-PAUSE_REQUESTED] PASSED [ 60%]
+tests/unit/test_task_state_machine.py::test_supported_commands[resume-PAUSED-PAUSED-RESUME_REQUESTED] PASSED [ 61%]
+tests/unit/test_task_state_machine.py::test_supported_commands[cancel-PENDING-CANCELLED-CANCELLED] PASSED [ 62%]
+tests/unit/test_task_state_machine.py::test_supported_commands[cancel-WAITING_APPROVAL-CANCELLING-CANCEL_REQUESTED] PASSED [ 63%]
+tests/unit/test_task_state_machine.py::test_no_public_resume_from_approval_or_expired_state PASSED [ 63%]
+tests/unit/test_task_state_machine.py::test_no_outgoing_terminal_commands[COMPLETED-pause] PASSED [ 64%]
+tests/unit/test_task_state_machine.py::test_no_outgoing_terminal_commands[COMPLETED-resume] PASSED [ 65%]
+tests/unit/test_task_state_machine.py::test_no_outgoing_terminal_commands[COMPLETED-cancel] PASSED [ 66%]
+tests/unit/test_task_state_machine.py::test_no_outgoing_terminal_commands[CANCELLED-pause] PASSED [ 67%]
+tests/unit/test_task_state_machine.py::test_no_outgoing_terminal_commands[CANCELLED-resume] PASSED [ 68%]
+tests/unit/test_task_state_machine.py::test_no_outgoing_terminal_commands[CANCELLED-cancel] PASSED [ 69%]
+tests/unit/test_task_state_machine.py::test_no_outgoing_terminal_commands[REJECTED-pause] PASSED [ 70%]
+tests/unit/test_task_state_machine.py::test_no_outgoing_terminal_commands[REJECTED-resume] PASSED [ 71%]
+tests/unit/test_task_state_machine.py::test_no_outgoing_terminal_commands[REJECTED-cancel] PASSED [ 72%]
+tests/unit/test_task_state_machine.py::test_no_outgoing_terminal_commands[FAILED-pause] PASSED [ 72%]
+tests/unit/test_task_state_machine.py::test_no_outgoing_terminal_commands[FAILED-resume] PASSED [ 73%]
+tests/unit/test_task_state_machine.py::test_no_outgoing_terminal_commands[FAILED-cancel] PASSED [ 74%]
+tests/unit/test_worker_entry.py::test_envelope_rejections[event_id-invalid-InvalidEventEnvelope] PASSED [ 75%]
+tests/unit/test_worker_entry.py::test_envelope_rejections[aggregate_id-42-InvalidEventEnvelope] PASSED [ 76%]
+tests/unit/test_worker_entry.py::test_envelope_rejections[event_type-task.updated-UnsupportedEventType] PASSED [ 77%]
+tests/unit/test_worker_entry.py::test_envelope_rejections[schema_version-True-UnsupportedSchemaVersion] PASSED [ 78%]
+tests/unit/test_worker_entry.py::test_envelope_rejections[schema_version-2-UnsupportedSchemaVersion] PASSED [ 79%]
+tests/unit/test_worker_entry.py::test_envelope_rejections[tenant_id-untrusted-InvalidEventEnvelope] PASSED [ 80%]
+tests/unit/test_worker_entry.py::test_envelope_rejections[permissions-value6-InvalidEventEnvelope] PASSED [ 81%]
+tests/unit/test_worker_entry.py::test_contract_and_task_id_binding PASSED [ 81%]
+tests/unit/test_worker_entry.py::test_context_isolated_and_reset_on_exception PASSED [ 82%]
+tests/unit/test_worker_entry_broker.py::test_worker_broker_startup_guards[matching-True-True] PASSED [ 83%]
+tests/unit/test_worker_entry_broker.py::test_worker_broker_startup_guards[production-False-False] PASSED [ 84%]
+tests/unit/test_worker_entry_broker.py::test_worker_broker_startup_guards[no_identity-False-False] PASSED [ 85%]
+tests/unit/test_worker_entry_broker.py::test_worker_broker_startup_guards[no_allowlist-False-False] PASSED [ 86%]
+tests/unit/test_worker_entry_broker.py::test_worker_broker_startup_guards[mismatch-True-False] PASSED [ 87%]
+tests/unit/test_worker_entry_broker.py::test_worker_broker_startup_guards[query_override-False-False] PASSED [ 88%]
+tests/unit/test_workers.py::test_celery_registry_backend_and_schedule PASSED [ 89%]
+{"timestamp": "2026-12-03T09:33:46.906+00:00", "level": "INFO", "module": "app.workers.task_base", "request_id": "-", "message": "Task started", "task_id": "1bd28870-8694-4d20-aa57-38719ff4718f", "task_name": "system.health_check", "task_status": "STARTED", "attempt": 1, "started_at": "2026-12-03T09:33:46.906220+00:00"}
+{"timestamp": "2026-12-03T09:33:46.906+00:00", "level": "INFO", "module": "app.workers.task_base", "request_id": "-", "message": "Task attempt finished", "task_id": "1bd28870-8694-4d20-aa57-38719ff4718f", "task_name": "system.health_check", "task_status": "SUCCESS", "attempt": 1, "started_at": "2026-12-03T09:33:46.906220+00:00", "finished_at": "2026-12-03T09:33:46.906733+00:00"}
+{"timestamp": "2026-12-03T09:33:46.907+00:00", "level": "INFO", "module": "app.workers.task_base", "request_id": "-", "message": "Task started", "task_id": "1bd28870-8694-4d20-aa57-38719ff4718f", "task_name": "system.health_check", "task_status": "STARTED", "attempt": 1, "started_at": "2026-12-03T09:33:46.907514+00:00"}
+{"timestamp": "2026-12-03T09:33:46.908+00:00", "level": "INFO", "module": "app.workers.task_base", "request_id": "-", "message": "Task attempt finished", "task_id": "1bd28870-8694-4d20-aa57-38719ff4718f", "task_name": "system.health_check", "task_status": "SUCCESS", "attempt": 1, "started_at": "2026-12-03T09:33:46.907514+00:00", "finished_at": "2026-12-03T09:33:46.907979+00:00"}
+tests/unit/test_workers.py::test_health_success_tracking_and_read_only_replay PASSED [ 90%]
+{"timestamp": "2026-12-03T09:33:46.928+00:00", "level": "INFO", "module": "app.workers.task_base", "request_id": "-", "message": "Task started", "task_id": "1e81e6b2-8e59-4542-88ec-1bd1a1a74117", "task_name": "system.health_check", "task_status": "STARTED", "attempt": 1, "started_at": "2026-12-03T09:33:46.928516+00:00"}
+{"timestamp": "2026-12-03T09:33:46.929+00:00", "level": "WARNING", "module": "app.workers.task_base", "request_id": "-", "message": "Task attempt finished", "task_id": "1e81e6b2-8e59-4542-88ec-1bd1a1a74117", "task_name": "system.health_check", "task_status": "RETRY", "attempt": 1, "error_code": "NETWORK_TEMPORARY", "started_at": "2026-12-03T09:33:46.928516+00:00", "finished_at": "2026-12-03T09:33:46.929126+00:00"}
+{"timestamp": "2026-12-03T09:33:46.935+00:00", "level": "INFO", "module": "app.workers.task_base", "request_id": "-", "message": "Task started", "task_id": "1e81e6b2-8e59-4542-88ec-1bd1a1a74117", "task_name": "system.health_check", "task_status": "STARTED", "attempt": 2, "started_at": "2026-12-03T09:33:46.935581+00:00"}
+{"timestamp": "2026-12-03T09:33:46.935+00:00", "level": "INFO", "module": "app.workers.task_base", "request_id": "-", "message": "Task attempt finished", "task_id": "1e81e6b2-8e59-4542-88ec-1bd1a1a74117", "task_name": "system.health_check", "task_status": "SUCCESS", "attempt": 2, "started_at": "2026-12-03T09:33:46.935581+00:00", "finished_at": "2026-12-03T09:33:46.935916+00:00"}
+tests/unit/test_workers.py::test_transient_failure_retries_with_same_id[ConnectionError] PASSED [ 90%]
+{"timestamp": "2026-12-03T09:33:46.953+00:00", "level": "INFO", "module": "app.workers.task_base", "request_id": "-", "message": "Task started", "task_id": "0507c17b-1906-4cf4-8178-d7f2b1cb6e82", "task_name": "system.health_check", "task_status": "STARTED", "attempt": 1, "started_at": "2026-12-03T09:33:46.953932+00:00"}
+{"timestamp": "2026-12-03T09:33:46.954+00:00", "level": "WARNING", "module": "app.workers.task_base", "request_id": "-", "message": "Task attempt finished", "task_id": "0507c17b-1906-4cf4-8178-d7f2b1cb6e82", "task_name": "system.health_check", "task_status": "RETRY", "attempt": 1, "error_code": "NETWORK_TEMPORARY", "started_at": "2026-12-03T09:33:46.953932+00:00", "finished_at": "2026-12-03T09:33:46.954306+00:00"}
+{"timestamp": "2026-12-03T09:33:46.957+00:00", "level": "INFO", "module": "app.workers.task_base", "request_id": "-", "message": "Task started", "task_id": "0507c17b-1906-4cf4-8178-d7f2b1cb6e82", "task_name": "system.health_check", "task_status": "STARTED", "attempt": 2, "started_at": "2026-12-03T09:33:46.957832+00:00"}
+{"timestamp": "2026-12-03T09:33:46.958+00:00", "level": "INFO", "module": "app.workers.task_base", "request_id": "-", "message": "Task attempt finished", "task_id": "0507c17b-1906-4cf4-8178-d7f2b1cb6e82", "task_name": "system.health_check", "task_status": "SUCCESS", "attempt": 2, "started_at": "2026-12-03T09:33:46.957832+00:00", "finished_at": "2026-12-03T09:33:46.958079+00:00"}
+tests/unit/test_workers.py::test_transient_failure_retries_with_same_id[TimeoutError] PASSED [ 91%]
+{"timestamp": "2026-12-03T09:33:46.975+00:00", "level": "INFO", "module": "app.workers.task_base", "request_id": "-", "message": "Task started", "task_id": "8c565c71-cf3c-4aae-8107-7c65aecc02c4", "task_name": "system.health_check", "task_status": "STARTED", "attempt": 1, "started_at": "2026-12-03T09:33:46.975290+00:00"}
+{"timestamp": "2026-12-03T09:33:46.975+00:00", "level": "WARNING", "module": "app.workers.task_base", "request_id": "-", "message": "Task attempt finished", "task_id": "8c565c71-cf3c-4aae-8107-7c65aecc02c4", "task_name": "system.health_check", "task_status": "RETRY", "attempt": 1, "error_code": "SERVICE_UNAVAILABLE", "started_at": "2026-12-03T09:33:46.975290+00:00", "finished_at": "2026-12-03T09:33:46.975731+00:00"}
+{"timestamp": "2026-12-03T09:33:46.979+00:00", "level": "INFO", "module": "app.workers.task_base", "request_id": "-", "message": "Task started", "task_id": "8c565c71-cf3c-4aae-8107-7c65aecc02c4", "task_name": "system.health_check", "task_status": "STARTED", "attempt": 2, "started_at": "2026-12-03T09:33:46.979493+00:00"}
+{"timestamp": "2026-12-03T09:33:46.979+00:00", "level": "INFO", "module": "app.workers.task_base", "request_id": "-", "message": "Task attempt finished", "task_id": "8c565c71-cf3c-4aae-8107-7c65aecc02c4", "task_name": "system.health_check", "task_status": "SUCCESS", "attempt": 2, "started_at": "2026-12-03T09:33:46.979493+00:00", "finished_at": "2026-12-03T09:33:46.979743+00:00"}
+tests/unit/test_workers.py::test_transient_failure_retries_with_same_id[BusyLoadingError] PASSED [ 92%]
+{"timestamp": "2026-12-03T09:33:46.995+00:00", "level": "INFO", "module": "app.workers.task_base", "request_id": "-", "message": "Task started", "task_id": "c0e50665-88b5-4f11-84d3-c16171097339", "task_name": "system.health_check", "task_status": "STARTED", "attempt": 1, "started_at": "2026-12-03T09:33:46.995702+00:00"}
+{"timestamp": "2026-12-03T09:33:46.996+00:00", "level": "WARNING", "module": "app.workers.task_base", "request_id": "-", "message": "Task attempt finished", "task_id": "c0e50665-88b5-4f11-84d3-c16171097339", "task_name": "system.health_check", "task_status": "FAILURE", "attempt": 1, "error_code": "PERMISSION_DENIED", "started_at": "2026-12-03T09:33:46.995702+00:00", "finished_at": "2026-12-03T09:33:46.996219+00:00"}
+tests/unit/test_workers.py::test_terminal_failure_does_not_retry[AuthenticationError-PERMISSION_DENIED] PASSED [ 93%]
+{"timestamp": "2026-12-03T09:33:47.017+00:00", "level": "INFO", "module": "app.workers.task_base", "request_id": "-", "message": "Task started", "task_id": "f9ce7035-d299-4da3-9a54-efd01583690b", "task_name": "system.health_check", "task_status": "STARTED", "attempt": 1, "started_at": "2026-12-03T09:33:47.017930+00:00"}
+{"timestamp": "2026-12-03T09:33:47.018+00:00", "level": "WARNING", "module": "app.workers.task_base", "request_id": "-", "message": "Task attempt finished", "task_id": "f9ce7035-d299-4da3-9a54-efd01583690b", "task_name": "system.health_check", "task_status": "FAILURE", "attempt": 1, "error_code": "PERMISSION_DENIED", "started_at": "2026-12-03T09:33:47.017930+00:00", "finished_at": "2026-12-03T09:33:47.018465+00:00"}
+tests/unit/test_workers.py::test_terminal_failure_does_not_retry[NoPermissionError-PERMISSION_DENIED] PASSED [ 94%]
+{"timestamp": "2026-12-03T09:33:47.040+00:00", "level": "INFO", "module": "app.workers.task_base", "request_id": "-", "message": "Task started", "task_id": "1f08ef62-b683-4c26-b219-54fa8b93ddf8", "task_name": "system.health_check", "task_status": "STARTED", "attempt": 1, "started_at": "2026-12-03T09:33:47.040555+00:00"}
+{"timestamp": "2026-12-03T09:33:47.041+00:00", "level": "WARNING", "module": "app.workers.task_base", "request_id": "-", "message": "Task attempt finished", "task_id": "1f08ef62-b683-4c26-b219-54fa8b93ddf8", "task_name": "system.health_check", "task_status": "FAILURE", "attempt": 1, "error_code": "EXECUTION_TIMEOUT", "started_at": "2026-12-03T09:33:47.040555+00:00", "finished_at": "2026-12-03T09:33:47.041113+00:00"}
+tests/unit/test_workers.py::test_terminal_failure_does_not_retry[SoftTimeLimitExceeded-EXECUTION_TIMEOUT] PASSED [ 95%]
+{"timestamp": "2026-12-03T09:33:47.062+00:00", "level": "INFO", "module": "app.workers.task_base", "request_id": "-", "message": "Task started", "task_id": "e8630151-19db-4a00-918c-755042f01288", "task_name": "system.health_check", "task_status": "STARTED", "attempt": 1, "started_at": "2026-12-03T09:33:47.062785+00:00"}
+{"timestamp": "2026-12-03T09:33:47.063+00:00", "level": "WARNING", "module": "app.workers.task_base", "request_id": "-", "message": "Task attempt finished", "task_id": "e8630151-19db-4a00-918c-755042f01288", "task_name": "system.health_check", "task_status": "FAILURE", "attempt": 1, "error_code": "UNKNOWN_OUTCOME", "started_at": "2026-12-03T09:33:47.062785+00:00", "finished_at": "2026-12-03T09:33:47.063290+00:00"}
+tests/unit/test_workers.py::test_terminal_failure_does_not_retry[UnknownOutcome-UNKNOWN_OUTCOME] PASSED [ 96%]
+{"timestamp": "2026-12-03T09:33:47.089+00:00", "level": "INFO", "module": "app.workers.task_base", "request_id": "-", "message": "Task started", "task_id": "3d661732-295d-45bf-953e-e067e398d8e1", "task_name": "system.health_check", "task_status": "STARTED", "attempt": 1, "started_at": "2026-12-03T09:33:47.089956+00:00"}
+{"timestamp": "2026-12-03T09:33:47.090+00:00", "level": "WARNING", "module": "app.workers.task_base", "request_id": "-", "message": "Task attempt finished", "task_id": "3d661732-295d-45bf-953e-e067e398d8e1", "task_name": "system.health_check", "task_status": "FAILURE", "attempt": 1, "error_code": "INVALID_ARGUMENT", "started_at": "2026-12-03T09:33:47.089956+00:00", "finished_at": "2026-12-03T09:33:47.090124+00:00"}
+tests/unit/test_workers.py::test_invalid_arguments_do_not_connect PASSED [ 97%]
+{"timestamp": "2026-12-03T09:33:47.113+00:00", "level": "INFO", "module": "app.workers.task_base", "request_id": "-", "message": "Task started", "task_id": "6e9ac34d-9c91-4e7b-a8a9-bae55bc60c44", "task_name": "system.health_check", "task_status": "STARTED", "attempt": 1, "started_at": "2026-12-03T09:33:47.113651+00:00"}
+{"timestamp": "2026-12-03T09:33:47.114+00:00", "level": "WARNING", "module": "app.workers.task_base", "request_id": "-", "message": "Task attempt finished", "task_id": "6e9ac34d-9c91-4e7b-a8a9-bae55bc60c44", "task_name": "system.health_check", "task_status": "RETRY", "attempt": 1, "error_code": "NETWORK_TEMPORARY", "started_at": "2026-12-03T09:33:47.113651+00:00", "finished_at": "2026-12-03T09:33:47.114182+00:00"}
+{"timestamp": "2026-12-03T09:33:47.128+00:00", "level": "INFO", "module": "app.workers.task_base", "request_id": "-", "message": "Task started", "task_id": "6e9ac34d-9c91-4e7b-a8a9-bae55bc60c44", "task_name": "system.health_check", "task_status": "STARTED", "attempt": 2, "started_at": "2026-12-03T09:33:47.128598+00:00"}
+{"timestamp": "2026-12-03T09:33:47.128+00:00", "level": "WARNING", "module": "app.workers.task_base", "request_id": "-", "message": "Task attempt finished", "task_id": "6e9ac34d-9c91-4e7b-a8a9-bae55bc60c44", "task_name": "system.health_check", "task_status": "RETRY", "attempt": 2, "error_code": "NETWORK_TEMPORARY", "started_at": "2026-12-03T09:33:47.128598+00:00", "finished_at": "2026-12-03T09:33:47.128885+00:00"}
+{"timestamp": "2026-12-03T09:33:47.133+00:00", "level": "INFO", "module": "app.workers.task_base", "request_id": "-", "message": "Task started", "task_id": "6e9ac34d-9c91-4e7b-a8a9-bae55bc60c44", "task_name": "system.health_check", "task_status": "STARTED", "attempt": 3, "started_at": "2026-12-03T09:33:47.133602+00:00"}
+{"timestamp": "2026-12-03T09:33:47.133+00:00", "level": "WARNING", "module": "app.workers.task_base", "request_id": "-", "message": "Task attempt finished", "task_id": "6e9ac34d-9c91-4e7b-a8a9-bae55bc60c44", "task_name": "system.health_check", "task_status": "FAILURE", "attempt": 3, "error_code": "NETWORK_TEMPORARY", "started_at": "2026-12-03T09:33:47.133602+00:00", "finished_at": "2026-12-03T09:33:47.133820+00:00"}
+tests/unit/test_workers.py::test_retry_stops_after_two_retries PASSED    [ 98%]
+{"timestamp": "2026-12-03T09:33:47.141+00:00", "level": "WARNING", "module": "app.infrastructure.redis_client", "request_id": "-", "message": "Redis probe failed: AUTHENTICATION_FAILED"}
+{"timestamp": "2026-12-03T09:33:47.142+00:00", "level": "WARNING", "module": "app.infrastructure.redis_client", "request_id": "-", "message": "Redis probe failed: CONNECTION_UNAVAILABLE"}
+tests/unit/test_workers.py::test_redis_pool_validation_and_probe PASSED  [ 99%]
+tests/unit/test_workers.py::test_formatter_redacts_broker_url PASSED     [100%]
+
+======================= 111 passed in 67.88s (0:01:07) ========================

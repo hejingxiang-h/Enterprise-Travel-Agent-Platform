@@ -1,7 +1,10 @@
 # 使用 PowerShell 7，从任意目录启动独立的 PostgreSQL 和 Redis 验收。
 # 需要 Docker 和已安装后端开发依赖的 backend/.venv。
+param([switch]$WorkerEntry)
+
 $root = Split-Path -Parent $PSScriptRoot
-$evidence = Join-Path $root 'docs/reviews/PHASE3_3_B_EVIDENCE'
+$stage = if ($WorkerEntry) { 'PHASE3_3_C_1' } else { 'PHASE3_3_B' }
+$evidence = Join-Path $root "docs/reviews/${stage}_EVIDENCE"
 $null = New-Item -ItemType Directory -Path $evidence -Force
 $pytestTemp = Join-Path ([IO.Path]::GetTempPath()) ('relay-pytest-'+[guid]::NewGuid().ToString('N'))
 Set-Location $root
@@ -103,6 +106,16 @@ try {
  if ($LASTEXITCODE) { throw 'PostgreSQL or Redis regression failed' }
  .venv/Scripts/python.exe -m pytest -p no:cacheprovider tests/integration/test_relay_publisher_redis.py -vv 2>&1 | ForEach-Object { ([string]$_).Replace($pw, '[redacted]') } | Tee-Object -FilePath (Join-Path $evidence 'redis.log') -Append
  if ($LASTEXITCODE) { throw 'Redis evidence run failed' }
+ if ($WorkerEntry) {
+  .venv/Scripts/python.exe -m pytest -p no:cacheprovider -vv -s --basetemp "${pytestTemp}-locator" tests/integration/test_worker_entry_postgres.py -k locator_roles 2>&1 |
+      ForEach-Object { ([string]$_).Replace($pw, '[redacted]') } |
+      Tee-Object -FilePath (Join-Path $evidence 'worker-postgresql.log') -Append
+  if ($LASTEXITCODE) { throw 'Worker PostgreSQL evidence run failed' }
+  .venv/Scripts/python.exe -m pytest -p no:cacheprovider -vv -s --basetemp "${pytestTemp}-celery" tests/integration/test_worker_entry_postgres.py -k 'isolated_celery or real_broker_instance' 2>&1 |
+      ForEach-Object { ([string]$_).Replace($pw, '[redacted]') } |
+      Tee-Object -FilePath (Join-Path $evidence 'worker-celery.log') -Append
+  if ($LASTEXITCODE) { throw 'Worker Celery evidence run failed' }
+ }
  @'
  BEGIN;
  SELECT relname,relrowsecurity,relforcerowsecurity FROM pg_class
