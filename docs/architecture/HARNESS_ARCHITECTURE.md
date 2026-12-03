@@ -1,5 +1,16 @@
 # Agent Harness 专项架构
 
+## 阶段 3.1 设计入口
+
+以下详规用于 3.2～3.8 实现与验收。本文先前的状态与时序保留为设计基线，落地以详规中的状态名、派发来源与事务边界为准。原 `PENDING_APPROVAL` 统一称为 `WAITING_APPROVAL`。
+
+- [模块职责、执行生命周期与故障恢复](harness/EXECUTION_LIFECYCLE.md)
+- [四套状态机与转换契约](harness/STATE_MACHINES.md)
+- [错误分类、重试与超时](harness/ERROR_TAXONOMY.md)
+- [核心数据模型与 ER 图](harness/HARNESS_ER_DIAGRAM.md)
+- [安全、租户隔离及可观测性](harness/SECURITY_AND_TENANT_ISOLATION.md)
+- [3.2～3.8 开发与验收计划](harness/HARNESS_DEVELOPMENT_ROADMAP.md)
+
 ## 统一入口与管理组件
 
 API 提供提交、补充、审批、取消、查询和授权恢复。Worker 调用 Runtime 执行片段，接收 task_id、tenant_id 和恢复事件 ID，再从数据库重建主体与授权。Task Manager 管状态、截止时间、乐观版本和租约。Context Manager 与 Memory Manager 组装输入。Execution Guard 与 Retry Manager 管预算和失败。Checkpoint Manager 与 Recovery Manager 管图持久化与对账。Permission Manager、Human Approval Manager 与 Guardrails Manager 在入口、恢复、调用前及结果交付前实施治理。

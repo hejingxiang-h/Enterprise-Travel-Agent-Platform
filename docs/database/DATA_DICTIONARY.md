@@ -244,6 +244,8 @@ RLS 默认拒绝，API、Worker 与 Checkpointer 从可信身份在事务内绑�
 
 ## Agent 运行数据
 
+阶段 3.1 对 Run、Tool Call、恢复记录及相关租户约束的增量设计见 [Harness 数据模型](../architecture/harness/HARNESS_ER_DIAGRAM.md)。本文保留阶段一基线，物理迁移以分阶段评审后为准。
+
 ### agents
 
 Agent 发布版本。查询索引为 `!code,version`。

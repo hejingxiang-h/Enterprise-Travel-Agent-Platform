@@ -1,5 +1,7 @@
 # 数据库实体关系
 
+Agent 运行关系的阶段 3.1 增量子图见 [Harness 核心 ER 图](../architecture/harness/HARNESS_ER_DIAGRAM.md)。
+
 图中展示逻辑实体、租户归属及同租户外键。公共字段、索引及保留策略见 [数据字典](DATA_DICTIONARY.md)。除 TENANTS 归属线外，每条关系标签中的字段均与 tenant_id 组合，引用父表 (tenant_id, id)。每个租户实体的 tenant_id 与 id 共同组成主键。预算和向量关系的额外复合外键列见图与图后说明。可空性见关系及字段表。
 
 ~~~mermaid
