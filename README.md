@@ -4,7 +4,7 @@
 
 ## 当前状态
 
-**阶段 2.7 已完成全工程联调，待人工验收。** Python 3.12 和 3.13 的 GitHub Actions Job 均已通过。前端演示通过 Nginx 访问 FastAPI 就绪接口。PostgreSQL、Redis、Worker、Beat 和迁移由 Docker Compose 统一管理。业务表、真实登录与差旅业务留待后续阶段。
+**阶段 3.1 已完成 Agent Harness 架构设计，待人工验收。** 四套状态机、执行与恢复流程、租户隔离及后续开发计划已发布。当前可运行的工程底座来自阶段 2.7，Harness 实现从阶段 3.2 开始。
 
 ## Docker Compose 本地启动
 
@@ -102,6 +102,12 @@ Beat 默认每 60 秒投递一次只读 `system.health_check`，结果默认保�
 ## 阶段更新日志
 
 按阶段从新到旧记录已交付的内容。后续计划见[开发路线图](docs/DEVELOPMENT_ROADMAP.md)。
+
+### 阶段 3.1 · Agent Harness 架构与状态机设计
+
+- 明确 Harness 与 LangGraph 的职责，设计业务任务、Agent Run、Tool Call 和审批四套状态机。
+- 补充正常执行、审批恢复和 Worker 崩溃接管时序，定义 Outbox、租约、Fencing Token、业务幂等、未知结果对账及 PostgreSQL 检查点的边界。
+- 补齐租户隔离、核心数据模型与 3.2～3.8 验收计划。 [Harness 架构](docs/architecture/HARNESS_ARCHITECTURE.md) · [阶段 3.1 验收报告](docs/reviews/PHASE3_1_HARNESS_DESIGN_REVIEW.md)
 
 ### 阶段 2.7 · 全工程联调
 
