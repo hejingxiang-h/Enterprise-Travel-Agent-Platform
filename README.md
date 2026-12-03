@@ -4,11 +4,13 @@
 
 ## 当前状态
 
-**阶段 2.6 提供 Docker Compose 本地开发环境，待人工验收。** 前端演示、后端 API、PostgreSQL、Redis、Worker 和 Beat 可统一启动。业务表、真实登录与差旅业务留待后续阶段。
+**阶段 2.7 全工程联调，待人工验收。** 前端演示通过 Nginx 访问 FastAPI 就绪接口。PostgreSQL、Redis、Worker、Beat 和迁移由 Docker Compose 统一管理。业务表、真实登录与差旅业务留待后续阶段。
 
 ## Docker Compose 本地启动
 
-使用 Docker Desktop 的 Linux 容器模式。在仓库根目录复制 `.env.example` 为 `.env`，填写四个独立随机的 `COMPOSE_*_PASSWORD`，Redis 口令仅使用字母、数字、横线和下划线。此配置用于本地开发。
+Windows 使用已启动的 Docker Desktop、WSL 2 后端和 Linux 容器模式。其他平台可使用 Docker Engine 和 Compose 插件。用 `docker info`、`docker compose version` 核对服务可用。容器模式由镜像提供 Node 和 Python；宿主机单独开发需要下文列出的运行时。
+
+首次在仓库根目录复制 `.env.example` 为 `.env`，填写四个独立随机的 `COMPOSE_*_PASSWORD`，Redis 口令仅使用字母、数字、横线和下划线。此配置用于本地开发。
 
 ```sh
 docker compose config --quiet
@@ -19,6 +21,24 @@ docker compose logs migrate
 ```
 
 打开 [本地工作台](http://127.0.0.1:8080/) 或 [就绪检查](http://127.0.0.1:8080/api/v1/health/ready)。`migrate` 成功后退出，其余六项服务应通过健康检查。停止并移除容器用 `docker compose down`，命名卷保留。使用 `docker compose down -v` 会同时删除 PostgreSQL、Redis 和 Beat 数据卷。
+
+### 日常运维与恢复
+
+- 日常启动用 `docker compose up -d --wait`。代码或依赖变更后可加 `--build`。暂停服务用 `docker compose stop`。查看日志用 `docker compose logs --tail 100`，可在命令末尾指定 `backend`、`worker` 或 `migrate`。
+- Compose 启动时由独立 `migrate` 服务执行 `alembic upgrade head` 并输出当前修订。检查历史用 `docker compose logs migrate`。手动应用迁移前，审查 SQL 并确认已备份目标库。
+- PostgreSQL 备份用 `python deploy/compose/postgres_backup.py backup travel`，其中 `travel` 为数据库名。脚本输出备份归档路径及版本元数据。
+- 用 `python deploy/compose/postgres_backup.py restore-test restore_test_manual <归档路径>` 恢复到一个尚不存在的验收库。检查修订、扩展、记录量和查询结果后再制定正式恢复窗口。
+- Redis 常规恢复用 `docker compose restart redis`，基于原卷加载 AOF。检查 Redis 日志、健康状态及业务方允许核对的键。验证 RDB 时，从快照副本启动独立实例并核对内容，保留原卷。
+- 若页面无法访问，先检查 Docker 引擎和 `COMPOSE_FRONTEND_PORT`，再检查 frontend 的端口映射。若就绪返回 503，查看 backend、postgres 和 redis 的健康状态。已有卷的数据库角色口令需要通过受控改密流程轮换，修改 `.env` 只会改变容器后续使用的配置。
+
+| 环境变量 | 用途 |
+| --- | --- |
+| `COMPOSE_DB_NAME`、`COMPOSE_FRONTEND_PORT` | 本地数据库名和入口端口，默认 `travel` 和 `8080` |
+| `COMPOSE_POSTGRES_PASSWORD`、`COMPOSE_APP_RUNTIME_PASSWORD`、`COMPOSE_APP_MIGRATOR_PASSWORD` | 分别用于数据库管理、API/Worker 和迁移 |
+| `COMPOSE_REDIS_PASSWORD` | Redis 应用、Broker 和结果后端认证 |
+| `CELERY_DEPLOYMENT_PROBE`、`CELERY_VISIBILITY_TIMEOUT` | 隔离验收探针默认关闭，可见性默认 120 秒 |
+| `DATABASE_URL`、`DATABASE_MIGRATION_URL`、`REDIS_URL`、`CELERY_BROKER_URL`、`CELERY_RESULT_BACKEND` | 宿主机单独运行依赖时的连接配置 |
+| `VITE_API_BASE_URL` | 前端公开 API 前缀，默认 `/api`，Compose 由 Nginx 同源代理 |
 
 ## 技术栈与目录
 
@@ -45,6 +65,8 @@ npm run dev
 保持终端运行，打开 Vite 输出的地址，默认是 [工作台](http://localhost:5173/) 和 [登录占位页](http://localhost:5173/login)。页面统计和最近任务使用标记的演示数据。启动演示无需配置后端或凭据。
 
 在 `frontend/` 目录可运行 `npm run build`、`npm run type-check`、`npm run lint` 和 `npm run format:check`。生产构建完成后，运行 `npm run preview`，默认在 [本地预览](http://localhost:4173/) 查看。
+
+浏览器联调前先启动 Compose，再从 `frontend/` 运行 `npx playwright install chromium` 和 `npx playwright test tests/integration.spec.ts`。默认访问 `http://127.0.0.1:8080`，可通过 `TEST_BASE_URL` 指定联调地址，或设置 `TEST_BROWSER_CHANNEL=msedge` 使用本机 Edge。
 
 ## 本地运行后端
 
@@ -80,6 +102,12 @@ Beat 默认每 60 秒投递一次只读 `system.health_check`，结果默认保�
 ## 阶段更新日志
 
 按阶段从新到旧记录已交付的内容。后续计划见[开发路线图](docs/DEVELOPMENT_ROADMAP.md)。
+
+### 阶段 2.7 · 全工程联调
+
+- 通过真实就绪接口联通 Dashboard、Axios、Nginx 与 FastAPI，增加可重复的浏览器验收。
+- Element Plus 按页面导入，保留路由懒加载，并建立 Python 3.12、3.13 CI 矩阵。
+- 部署、恢复及回归结果详见 [全工程联调验收报告](docs/reviews/PHASE2_7_INTEGRATION_REVIEW.md)。
 
 ### 阶段 2.6 · Docker Compose 容器化部署
 

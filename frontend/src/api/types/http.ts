@@ -1,3 +1,8 @@
+export interface ReadinessResponse {
+  code: number
+  data: { status: 'ready' }
+}
+
 export type HttpErrorKind =
   | 'unauthenticated'
   | 'forbidden'

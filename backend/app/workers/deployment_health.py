@@ -4,12 +4,12 @@ import os
 import sys
 from pathlib import Path
 
-from app.workers.celery_app import create_celery_app
-
 
 def main() -> int:
     """退出码 0 表示指定进程通过检查。"""
     if sys.argv[1] == "worker":
+        from app.workers.celery_app import create_celery_app
+
         with create_celery_app() as app:
             return (
                 0

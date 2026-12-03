@@ -1,0 +1,25 @@
+name: Backend compatibility
+
+on: [push, pull_request, workflow_dispatch]
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ['3.12', '3.13']
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - run: python -m pip install uv==0.13.12
+      - run: uv sync --locked --extra dev
+      - run: uv run --no-sync pytest
+      - run: uv run --no-sync ruff check
+      - run: uv run --no-sync ruff format --check
+      - run: uv run --no-sync python -c "from app.main import create_app; assert create_app().openapi()"

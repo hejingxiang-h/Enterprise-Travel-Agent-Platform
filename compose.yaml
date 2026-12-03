@@ -65,6 +65,9 @@ services:
     networks: [queue]
     volumes:
       - redis-data:/data
+    # 口令配置每次启动重建，临时目录不复用上一次的属主和权限。
+    tmpfs:
+      - /tmp:mode=1777
     command:
       - sh
       - -ec
@@ -99,7 +102,7 @@ services:
     healthcheck:
       test: ["CMD", "python", "/app/docker-entrypoint.py", "python", "-m", "app.workers.deployment_health", "worker"]
       interval: 10s
-      timeout: 6s
+      timeout: 15s
       retries: 8
   beat:
     <<: *backend-image
@@ -118,7 +121,7 @@ services:
     healthcheck:
       test: ["CMD", "python", "-m", "app.workers.deployment_health", "beat"]
       interval: 5s
-      timeout: 3s
+      timeout: 5s
       retries: 12
   migrate:
     <<: *backend-image
