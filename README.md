@@ -4,7 +4,7 @@
 
 ## 当前状态
 
-**阶段 3.2 任务状态内核已实现并完成本地技术验证，待人工验收。** 已提供任务 API、状态机、命令幂等、CAS、事件持久化及 PostgreSQL RLS。API 依赖可信身份适配器，默认拒绝未经认证的请求。任务派发留到 3.3。
+**阶段 3.2 任务状态内核已完成补充技术验证，待人工最终验收。** 暂停、恢复、执行中取消的 HTTP 成功路径及 PostgreSQL 跨租户直查均已实测，全量 Pytest 63 项通过。API 依赖可信身份适配器，默认拒绝未经认证的请求。任务派发留到 3.3。
 
 ## Docker Compose 本地启动
 
@@ -108,6 +108,12 @@ Beat 默认每 60 秒投递一次只读 `system.health_check`，结果默认保�
 - 新增六个任务 API，支持创建、查询、分页、暂停意图、恢复意图和取消。事务内提交任务状态、事件及命令回执。
 - 通过迁移 `20261203_02` 落地租户复合键、任务 RLS/FORCE RLS 和运行角色权限。实测升级、降级、再升级及有数据时拒绝降级。
 - 在真实 PostgreSQL 验证命令去重、双连接 CAS、跨租户隔离与断连恢复。61 项 Pytest 全部通过，Ruff 通过。 [技术验收报告与复跑说明](docs/reviews/PHASE3_2_TASK_STATE_KERNEL_REVIEW.md)
+
+#### 阶段 3.2 补充技术验收
+
+- 真实 FastAPI 和 PostgreSQL 验证暂停、恢复及执行中取消均返回 HTTP 200，恢复后仍为 `PAUSED`，执行中取消后进入 `CANCELLING`。
+- `app_runtime` 在租户 B 的事务中直接按租户 A 的任务 ID 查表，返回 0 行。全量 Pytest 63 项通过，Ruff 通过。
+- 明确生产身份、`input_ref` 资源授权、事件审计、分页和 Outbox 的后续验收要求。 [补充验收报告](docs/reviews/PHASE3_2_TASK_STATE_KERNEL_REVIEW.md#补充技术验收与后续边界)
 
 ### 阶段 3.1 · Agent Harness 架构与状态机设计
 

@@ -139,6 +139,84 @@ async def test_api_and_replay(kernel):
         print("API response example:", response.status_code, response.json(), cancelled.json())
 
 
+async def test_http_pause_resume_and_cancel_running_task(kernel):
+    """通过真实 HTTP 处理链验证运行中任务命令，测试专用 SQL 模拟 Runtime 安全点。"""
+    settings, database, _, fixtures = kernel
+    fixture = fixtures[0]
+    principal = fixture[0]
+    app = create_app(settings)
+    app.dependency_overrides[get_task_principal] = lambda: principal
+
+    async def set_runtime_state(task_id: str, previous: TaskState, target: TaskState) -> None:
+        async with (
+            database.session() as session,
+            tenant_transaction(session, AuthenticatedTenant(principal.tenant_id)),
+        ):
+            result = await session.execute(
+                text(
+                    "UPDATE agent_tasks SET status=:target "
+                    "WHERE id=CAST(:task_id AS uuid) AND status=:previous"
+                ),
+                {"target": target.value, "task_id": task_id, "previous": previous.value},
+            )
+            assert result.rowcount == 1
+
+    async with (
+        app.router.lifespan_context(app),
+        AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client,
+    ):
+        route = "/api/v1/tasks"
+        created = await client.post(route, json=creation(fixture).model_dump(mode="json"))
+        assert created.status_code == 201, created.text
+        task_id = created.json()["data"]["task"]["id"]
+        await set_runtime_state(task_id, TaskState.PENDING, TaskState.RUNNING)
+        pause = await client.post(
+            f"{route}/{task_id}/pause", json=command(1).model_dump(mode="json")
+        )
+        assert pause.status_code == 200, pause.text
+        assert pause.json()["data"]["event_type"] == "PAUSE_REQUESTED"
+        assert pause.json()["data"]["task"]["status"] == "RUNNING"
+
+        await set_runtime_state(task_id, TaskState.RUNNING, TaskState.PAUSED)
+        paused = await client.get(f"{route}/{task_id}")
+        resume = await client.post(
+            f"{route}/{task_id}/resume",
+            json=command(paused.json()["data"]["version"]).model_dump(mode="json"),
+        )
+        assert resume.status_code == 200, resume.text
+        assert resume.json()["data"]["event_type"] == "RESUME_REQUESTED"
+        assert resume.json()["data"]["task"]["status"] == "PAUSED"
+        assert (await client.get(f"{route}/{task_id}")).json()["data"]["status"] == "PAUSED"
+
+        second = await client.post(route, json=creation(fixture).model_dump(mode="json"))
+        assert second.status_code == 201, second.text
+        running_id = second.json()["data"]["task"]["id"]
+        await set_runtime_state(running_id, TaskState.PENDING, TaskState.RUNNING)
+        cancel = await client.post(
+            f"{route}/{running_id}/cancel", json=command(1).model_dump(mode="json")
+        )
+        assert cancel.status_code == 200, cancel.text
+        assert cancel.json()["data"]["event_type"] == "CANCEL_REQUESTED"
+        assert (await client.get(f"{route}/{running_id}")).json()["data"]["status"] == "CANCELLING"
+        print("HTTP task command evidence:", pause.json(), resume.json(), cancel.json())
+
+
+async def test_runtime_rls_select_hides_other_tenant_task(kernel):
+    """按 task_id 直接查询，故意省略租户过滤以隔离验证 PostgreSQL RLS。"""
+    _, database, _, (fixture_a, fixture_b) = kernel
+    principal_a, principal_b = fixture_a[0], fixture_b[0]
+    statement = text("SELECT id FROM agent_tasks WHERE id=:task_id")
+    async with database.session() as session:
+        created = await TaskManager(session, principal_a).create(creation(fixture_a))
+        params = {"task_id": created.task.id}
+        async with tenant_transaction(session, AuthenticatedTenant(principal_a.tenant_id)):
+            assert (await session.execute(statement, params)).scalars().all() == [created.task.id]
+        async with tenant_transaction(session, AuthenticatedTenant(principal_b.tenant_id)):
+            assert await session.scalar(text("SELECT current_user")) == "app_runtime"
+            assert (await session.execute(statement, params)).all() == []
+    print("Direct RLS SELECT: app_runtime sees own task, tenant B matches 0 rows")
+
+
 async def test_concurrent_commands_and_cas(kernel, monkeypatch):
     _, database, _, fixtures = kernel
     fixture = fixtures[0]
