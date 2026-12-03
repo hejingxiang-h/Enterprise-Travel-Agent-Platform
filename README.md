@@ -4,7 +4,7 @@
 
 ## 当前状态
 
-**阶段 3.2 任务状态内核已完成补充技术验证，待人工最终验收。** 暂停、恢复、执行中取消的 HTTP 成功路径及 PostgreSQL 跨租户直查均已实测，全量 Pytest 63 项通过。API 依赖可信身份适配器，默认拒绝未经认证的请求。任务派发留到 3.3。
+**阶段 3.3-A 事务 Outbox 已完成实现与技术评审，最终交付材料待人工确认。** 任务、创建事件、命令回执和首次派发意图同事务提交，真实 PostgreSQL 上 67 项 Pytest 通过。Relay 和 Worker 派发留到后续阶段。
 
 ## Docker Compose 本地启动
 
@@ -102,6 +102,12 @@ Beat 默认每 60 秒投递一次只读 `system.health_check`，结果默认保�
 ## 阶段更新日志
 
 按阶段从新到旧记录已交付的内容。后续计划见[开发路线图](docs/DEVELOPMENT_ROADMAP.md)。
+
+### 阶段 3.3-A · Transactional Outbox
+
+- 接入任务创建事务，重复命令只保留一份任务、事件和首次派发意图。
+- 迁移 `20261203_03` 落地租户复合约束、RLS/FORCE RLS 和最小权限。验证了既有数据库升级、隔离库升降级及三类故障回滚。
+- 真实 PostgreSQL 上 67 项 Pytest 全部通过，Ruff 通过。 [验收报告与执行证据](docs/reviews/PHASE3_3_A_OUTBOX_REVIEW.md)
 
 ### 阶段 3.2 · Task State Kernel
 

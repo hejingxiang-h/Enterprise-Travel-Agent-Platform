@@ -19,6 +19,7 @@ from app.harness.contracts import (
 )
 from app.harness.event_manager import append_event
 from app.harness.models import Agent, AgentSession, AgentTask, Tenant, User
+from app.harness.outbox import OutboxRepository
 from app.harness.repository import TaskRepository
 from app.harness.state_machine import TaskAction, TaskState, decide
 from app.infrastructure.database.tenant_context import AuthenticatedTenant, tenant_transaction
@@ -64,7 +65,7 @@ class TaskManager:
         )
 
     async def create(self, command: CreateTask) -> CommandReceipt:
-        """创建任务和事件原子提交，重复命令读取首次快照。"""
+        """原子写入任务、事件、命令回执及首次派发意图。"""
         async with tenant_transaction(self.session, self.context):
             await self._authorize("tasks:write")
             fingerprint, replay = await prepare_command(self.repo, "create", None, command)
@@ -107,9 +108,11 @@ class TaskManager:
             )
             self.session.add(task)
             await self.session.flush()
-            return await append_event(
+            receipt = await append_event(
                 self.session, self.principal, task, command, fingerprint, None, "CREATED"
             )
+            await OutboxRepository(self.session).add_task_created(task)
+            return receipt
 
     async def execute(
         self, task_id: UUID, action: TaskAction, command: TaskCommand

@@ -8,7 +8,7 @@ from uuid import uuid4
 import pytest
 from httpx import ASGITransport, AsyncClient
 from pydantic import SecretStr
-from sqlalchemy import text
+from sqlalchemy import insert, text
 from sqlalchemy.exc import DBAPIError
 from sqlalchemy.ext.asyncio import create_async_engine
 
@@ -17,6 +17,7 @@ from app.bootstrap.application import create_app
 from app.config import Settings
 from app.core.errors import BusinessError
 from app.harness.contracts import CreateTask, TaskCommand, TaskPrincipal
+from app.harness.outbox import OutboxEvent
 from app.harness.repository import TaskRepository
 from app.harness.state_machine import TaskAction, TaskState
 from app.harness.task_manager import TaskManager
@@ -24,6 +25,147 @@ from app.infrastructure.database.session import DatabaseUnavailable, create_data
 from app.infrastructure.database.tenant_context import AuthenticatedTenant, tenant_transaction
 
 pytestmark = pytest.mark.anyio
+
+
+async def _counts(session):
+    """在当前租户事务获取三表行数。"""
+    return tuple(
+        (
+            await session.execute(
+                text(
+                    "SELECT (SELECT count(*) FROM agent_tasks), "
+                    "(SELECT count(*) FROM agent_task_events), (SELECT count(*) FROM outbox_events)"
+                )
+            )
+        ).one()
+    )
+
+
+async def test_outbox_create_idempotency_constraints_and_rls(kernel):
+    _, database, _, (fixture_a, fixture_b) = kernel
+    a, b = fixture_a[0], fixture_b[0]
+    request = creation(fixture_a)
+
+    async def submit():
+        async with database.session() as session:
+            return await TaskManager(session, a).create(request)
+
+    receipt, duplicate = await asyncio.gather(submit(), submit())
+    assert receipt == duplicate == await submit()
+    async with database.session() as session:
+        async with tenant_transaction(session, AuthenticatedTenant(a.tenant_id)):
+            assert await _counts(session) == (1, 1, 1)
+            event_id, task_id, payload, status, created, available = (
+                await session.execute(
+                    text(
+                        "SELECT id,task_id,payload,status,created_at,available_at "
+                        "FROM outbox_events"
+                    )
+                )
+            ).one()
+            assert task_id == receipt.task.id and status == "PENDING" and created == available
+            assert payload == {
+                "event_id": str(event_id),
+                "event_type": "task.created",
+                "aggregate_type": "TASK",
+                "aggregate_id": str(task_id),
+                "schema_version": 1,
+            }
+            assert await session.scalar(text("SELECT current_user")) == "app_runtime"
+        async with tenant_transaction(session, AuthenticatedTenant(b.tenant_id)):
+            assert (
+                await session.execute(
+                    text("SELECT id FROM outbox_events WHERE id=:id"), {"id": event_id}
+                )
+            ).all() == []
+        assert await session.scalar(text("SELECT count(*) FROM outbox_events")) == 0
+        await session.rollback()
+
+        altered = request.model_copy(update={"reason": "different"})
+        with pytest.raises(BusinessError) as conflict:
+            await TaskManager(session, a).create(altered)
+        assert conflict.value.code == 40903
+
+        for tenant, sqlstate in ((b.tenant_id, "42501"), (a.tenant_id, "23505")):
+            with pytest.raises(DBAPIError) as error:
+                async with tenant_transaction(session, AuthenticatedTenant(tenant)):
+                    new_id = uuid4()
+                    await session.execute(
+                        insert(OutboxEvent).values(
+                            tenant_id=a.tenant_id,
+                            id=new_id,
+                            task_id=task_id,
+                            aggregate_id=task_id,
+                            aggregate_type="TASK",
+                            schema_version=1,
+                            kind="task.created",
+                            event_key=f"task.created:{task_id}",
+                            payload={**payload, "event_id": str(new_id)},
+                        )
+                    )
+            assert error.value.orig.sqlstate == sqlstate
+        with pytest.raises(DBAPIError) as status_error:
+            async with tenant_transaction(session, AuthenticatedTenant(a.tenant_id)):
+                await session.execute(text("UPDATE outbox_events SET status='FAILED'"))
+        assert status_error.value.orig.sqlstate == "42501"
+        async with tenant_transaction(session, AuthenticatedTenant(a.tenant_id)):
+            assert await _counts(session) == (1, 1, 1)
+    print("Outbox: simultaneous and replayed create -> (1,1,1), RLS 42501, duplicate 23505")
+
+
+@pytest.mark.parametrize(
+    ("table", "timing"),
+    [
+        ("outbox_events", "BEFORE"),
+        ("agent_tasks", "BEFORE"),
+        ("outbox_events", "DEFERRED"),
+    ],
+)
+async def test_outbox_atomic_rollback(kernel, table: str, timing: str):
+    """真实触发器注入写失败和提交失败，再用原命令验证可重试。"""
+    _, database, provisioner, (fixture_a, _) = kernel
+    principal = fixture_a[0]
+    request = creation(fixture_a)
+    trigger = (
+        f"CREATE CONSTRAINT TRIGGER outbox_fault AFTER INSERT ON {table} "
+        "DEFERRABLE INITIALLY DEFERRED"
+        if timing == "DEFERRED"
+        else f"CREATE TRIGGER outbox_fault BEFORE INSERT ON {table}"
+    )
+    # BEFORE Outbox 时 Task/事件已 flush。DEFERRED 则在同一事务真正提交时运行。
+    precondition = (
+        ""
+        if table == "agent_tasks"
+        else """
+        IF NOT EXISTS (SELECT 1 FROM agent_task_events
+                       WHERE tenant_id=NEW.tenant_id AND task_id=NEW.task_id
+                         AND command_id IS NOT NULL)
+        THEN RAISE EXCEPTION 'missing transaction precondition'; END IF;
+    """
+    )
+    async with provisioner.begin() as ddl:
+        await ddl.execute(
+            text(f"""
+            CREATE FUNCTION outbox_fault() RETURNS trigger LANGUAGE plpgsql AS $$
+            BEGIN {precondition} RAISE EXCEPTION 'outbox acceptance fault'; END $$
+        """)
+        )
+        await ddl.execute(text(trigger + " FOR EACH ROW EXECUTE FUNCTION outbox_fault()"))
+    try:
+        async with database.session() as session:
+            with pytest.raises(DBAPIError, match="outbox acceptance fault"):
+                await TaskManager(session, principal).create(request)
+            async with tenant_transaction(session, AuthenticatedTenant(principal.tenant_id)):
+                assert await _counts(session) == (0, 0, 0)
+    finally:
+        async with provisioner.begin() as ddl:
+            await ddl.execute(text(f"DROP TRIGGER outbox_fault ON {table}"))
+            await ddl.execute(text("DROP FUNCTION outbox_fault()"))
+    async with database.session() as session:
+        await TaskManager(session, principal).create(request)
+        async with tenant_transaction(session, AuthenticatedTenant(principal.tenant_id)):
+            assert await _counts(session) == (1, 1, 1)
+    print(f"Outbox rollback: {table}/{timing} -> (0,0,0); same command retry -> (1,1,1)")
 
 
 @pytest.fixture

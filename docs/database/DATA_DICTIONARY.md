@@ -378,7 +378,9 @@ Skill 执行。查询索引为 `task_id,created_at`。
 
 ### outbox_events
 
-持久派发记录。使用 `UNIQUE(tenant_id, event_key)`。租户内查询索引为 `tenant_id,published_at,available_at`，跨租户调度扫描另受窄权限入口约束。
+持久派发记录。使用 `UNIQUE(tenant_id, event_key)`。跨租户调度扫描另受窄权限入口约束。
+
+3.3-A 使用数据库时间生成 created_at 和 available_at。待发、领取到期和已发布分别使用租户前置部分索引。运行角色只可读取及写入本租户初始意图，派发元数据由数据库默认值初始化。Relay 领取及更新权限待 3.3-B。
 
 | 字段 | 类型 | 含义 | 引用 |
 | --- | --- | --- | --- |
@@ -386,8 +388,17 @@ Skill 执行。查询索引为 `task_id,created_at`。
 | event_key | text | 去重键 |  |
 | kind | text | 事件类型 |  |
 | payload | jsonb | 事件版本及目标引用 |  |
+| aggregate_type | text | 聚合类型，本阶段为 TASK |  |
+| aggregate_id | uuid | 聚合标识，TASK 须与 task_id 一致 |  |
+| schema_version | int | 事件契约版本，初次派发为 1 |  |
+| status | text | PENDING、PUBLISHING、PUBLISHED 或 FAILED |  |
 | available_at | timestamptz | 下次投递时间 |  |
 | published_at | timestamptz | 发布确认可空 |  |
+| publish_attempts | int | 已记录的发布尝试次数，默认 0 |  |
+| last_error_code | text | 可空结构化发布错误码 |  |
+| claimed_by | text | 可空 Relay 实例标识 |  |
+| claim_until | timestamptz | 可空领取截止时间 |  |
+| claim_token | uuid | 可空领取令牌 |  |
 
 ## 注册中心
 

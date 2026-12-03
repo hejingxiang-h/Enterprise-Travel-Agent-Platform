@@ -1,0 +1,124 @@
+                                                           version
+------------------------------------------------------------------------------------------------------------------------------
+ PostgreSQL 16.15 (Debian 16.15-1.pgdg12+2) on x86_64-pc-linux-gnu, compiled by gcc (Debian 12.2.0-14+deb12u1) 12.2.0, 64-bit
+(1 row)
+
+ version_num
+-------------
+ 20261203_03
+(1 row)
+
+      relname      |    owner     | relrowsecurity | relforcerowsecurity
+-------------------+--------------+----------------+---------------------
+ agent_sessions    | app_migrator | t              | t
+ agent_task_events | app_migrator | t              | t
+ agent_tasks       | app_migrator | t              | t
+ agents            | app_migrator | t              | t
+ outbox_events     | app_migrator | t              | t
+ tenants           | app_migrator | t              | t
+ users             | app_migrator | t              | t
+(7 rows)
+
+     conrelid      |                        conname                        |                                                                                                                                                                                                                                                             pg_get_constraintdef
+-------------------+-------------------------------------------------------+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ tenants           | pk_tenants                                            | PRIMARY KEY (id)
+ agents            | fk_agents_tenant_id_tenants                           | FOREIGN KEY (tenant_id) REFERENCES tenants(id)
+ agents            | pk_agents                                             | PRIMARY KEY (tenant_id, id)
+ agents            | uq_agents_tenant_id_code_version                      | UNIQUE (tenant_id, code, version)
+ users             | fk_users_tenant_id_tenants                            | FOREIGN KEY (tenant_id) REFERENCES tenants(id)
+ users             | pk_users                                              | PRIMARY KEY (tenant_id, id)
+ users             | uq_users_tenant_id_subject                            | UNIQUE (tenant_id, subject)
+ agent_sessions    | fk_agent_sessions_tenant_id_tenants                   | FOREIGN KEY (tenant_id) REFERENCES tenants(id)
+ agent_sessions    | fk_agent_sessions_tenant_id_user_id_users             | FOREIGN KEY (tenant_id, user_id) REFERENCES users(tenant_id, id)
+ agent_sessions    | pk_agent_sessions                                     | PRIMARY KEY (tenant_id, id)
+ agent_tasks       | ck_agent_tasks_task_status                            | CHECK (((status)::text = ANY ((ARRAY['PENDING'::character varying, 'RUNNING'::character varying, 'VALIDATING'::character varying, 'WAITING_USER'::character varying, 'WAITING_TOOL'::character varying, 'WAITING_APPROVAL'::character varying, 'PAUSED'::character varying, 'CANCELLING'::character varying, 'COMPLETED'::character varying, 'REJECTED'::character varying, 'FAILED'::character varying, 'CANCELLED'::character varying])::text[])))
+ agent_tasks       | ck_agent_tasks_task_version                           | CHECK ((version >= 1))
+ agent_tasks       | fk_agent_tasks_tenant_id_actor_id_users               | FOREIGN KEY (tenant_id, actor_id) REFERENCES users(tenant_id, id)
+ agent_tasks       | fk_agent_tasks_tenant_id_agent_id_agents              | FOREIGN KEY (tenant_id, agent_id) REFERENCES agents(tenant_id, id)
+ agent_tasks       | fk_agent_tasks_tenant_id_previous_task_id_agent_tasks | FOREIGN KEY (tenant_id, previous_task_id) REFERENCES agent_tasks(tenant_id, id)
+ agent_tasks       | fk_agent_tasks_tenant_id_session_id_agent_sessions    | FOREIGN KEY (tenant_id, session_id) REFERENCES agent_sessions(tenant_id, id)
+ agent_tasks       | fk_agent_tasks_tenant_id_tenants                      | FOREIGN KEY (tenant_id) REFERENCES tenants(id)
+ agent_tasks       | pk_agent_tasks                                        | PRIMARY KEY (tenant_id, id)
+ agent_tasks       | uq_agent_tasks_tenant_id_thread_id                    | UNIQUE (tenant_id, thread_id)
+ agent_task_events | ck_agent_task_events_command_actor                    | CHECK (((command_id IS NULL) OR (actor_id IS NOT NULL)))
+ agent_task_events | ck_agent_task_events_current_status                   | CHECK (((current_status)::text = ANY ((ARRAY['PENDING'::character varying, 'RUNNING'::character varying, 'VALIDATING'::character varying, 'WAITING_USER'::character varying, 'WAITING_TOOL'::character varying, 'WAITING_APPROVAL'::character varying, 'PAUSED'::character varying, 'CANCELLING'::character varying, 'COMPLETED'::character varying, 'REJECTED'::character varying, 'FAILED'::character varying, 'CANCELLED'::character varying])::text[])))
+ agent_task_events | ck_agent_task_events_event_sequence                   | CHECK ((event_sequence >= 1))
+ agent_task_events | fk_agent_task_events_tenant_id_actor_id_users         | FOREIGN KEY (tenant_id, actor_id) REFERENCES users(tenant_id, id)
+ agent_task_events | fk_agent_task_events_tenant_id_task_id_agent_tasks    | FOREIGN KEY (tenant_id, task_id) REFERENCES agent_tasks(tenant_id, id)
+ agent_task_events | fk_agent_task_events_tenant_id_tenants                | FOREIGN KEY (tenant_id) REFERENCES tenants(id)
+ agent_task_events | pk_agent_task_events                                  | PRIMARY KEY (tenant_id, id)
+ agent_task_events | uq_agent_task_events_tenant_id_actor_id_command_id    | UNIQUE (tenant_id, actor_id, command_id)
+ agent_task_events | uq_agent_task_events_tenant_id_task_id_event_sequence | UNIQUE (tenant_id, task_id, event_sequence)
+ outbox_events     | ck_outbox_events_counters                             | CHECK (((schema_version >= 1) AND (publish_attempts >= 0)))
+ outbox_events     | ck_outbox_events_delivery_state                       | CHECK (((((status)::text = ANY ((ARRAY['PENDING'::character varying, 'FAILED'::character varying])::text[])) AND (published_at IS NULL) AND (claimed_by IS NULL) AND (claim_until IS NULL) AND (claim_token IS NULL)) OR (((status)::text = 'PUBLISHING'::text) AND (published_at IS NULL) AND (claimed_by IS NOT NULL) AND (claim_until IS NOT NULL) AND (claim_token IS NOT NULL)) OR (((status)::text = 'PUBLISHED'::text) AND (published_at IS NOT NULL) AND (claimed_by IS NULL) AND (claim_until IS NULL) AND (claim_token IS NULL))))
+ outbox_events     | ck_outbox_events_initial_event_key                    | CHECK ((((kind)::text <> 'task.created'::text) OR (((aggregate_type)::text = 'TASK'::text) AND ((event_key)::text = ('task.created:'::text || (aggregate_id)::text)))))
+ outbox_events     | ck_outbox_events_payload_locator_only                 | CHECK ((payload = jsonb_build_object('event_id', id, 'event_type', kind, 'aggregate_type', aggregate_type, 'aggregate_id', aggregate_id, 'schema_version', schema_version)))
+ outbox_events     | ck_outbox_events_safe_error                           | CHECK (((last_error_code IS NULL) OR ((last_error_code)::text ~ '^[A-Z][A-Z0-9_]{0,63}$'::text)))
+ outbox_events     | ck_outbox_events_task_binding                         | CHECK ((((aggregate_type)::text <> 'TASK'::text) OR ((task_id IS NOT NULL) AND (task_id = aggregate_id))))
+ outbox_events     | fk_outbox_events_tenant_id_task_id_agent_tasks        | FOREIGN KEY (tenant_id, task_id) REFERENCES agent_tasks(tenant_id, id)
+ outbox_events     | fk_outbox_events_tenant_id_tenants                    | FOREIGN KEY (tenant_id) REFERENCES tenants(id)
+ outbox_events     | pk_outbox_events                                      | PRIMARY KEY (tenant_id, id)
+ outbox_events     | uq_outbox_events_tenant_id_event_key                  | UNIQUE (tenant_id, event_key)
+(38 rows)
+
+     tablename     |                       indexname                       |                                                                        indexdef
+-------------------+-------------------------------------------------------+--------------------------------------------------------------------------------------------------------------------------------------------------------
+ agent_task_events | pk_agent_task_events                                  | CREATE UNIQUE INDEX pk_agent_task_events ON public.agent_task_events USING btree (tenant_id, id)
+ agent_task_events | uq_agent_task_events_tenant_id_actor_id_command_id    | CREATE UNIQUE INDEX uq_agent_task_events_tenant_id_actor_id_command_id ON public.agent_task_events USING btree (tenant_id, actor_id, command_id)
+ agent_task_events | uq_agent_task_events_tenant_id_task_id_event_sequence | CREATE UNIQUE INDEX uq_agent_task_events_tenant_id_task_id_event_sequence ON public.agent_task_events USING btree (tenant_id, task_id, event_sequence)
+ agent_tasks       | ix_agent_tasks_tenant_actor_id                        | CREATE INDEX ix_agent_tasks_tenant_actor_id ON public.agent_tasks USING btree (tenant_id, actor_id, id)
+ agent_tasks       | ix_agent_tasks_tenant_agent                           | CREATE INDEX ix_agent_tasks_tenant_agent ON public.agent_tasks USING btree (tenant_id, agent_id)
+ agent_tasks       | ix_agent_tasks_tenant_previous                        | CREATE INDEX ix_agent_tasks_tenant_previous ON public.agent_tasks USING btree (tenant_id, previous_task_id)
+ agent_tasks       | ix_agent_tasks_tenant_session_created                 | CREATE INDEX ix_agent_tasks_tenant_session_created ON public.agent_tasks USING btree (tenant_id, session_id, created_at)
+ agent_tasks       | ix_agent_tasks_tenant_status_deadline                 | CREATE INDEX ix_agent_tasks_tenant_status_deadline ON public.agent_tasks USING btree (tenant_id, status, deadline)
+ agent_tasks       | ix_agent_tasks_tenant_status_lease                    | CREATE INDEX ix_agent_tasks_tenant_status_lease ON public.agent_tasks USING btree (tenant_id, status, lease_until)
+ agent_tasks       | pk_agent_tasks                                        | CREATE UNIQUE INDEX pk_agent_tasks ON public.agent_tasks USING btree (tenant_id, id)
+ agent_tasks       | uq_agent_tasks_tenant_id_thread_id                    | CREATE UNIQUE INDEX uq_agent_tasks_tenant_id_thread_id ON public.agent_tasks USING btree (tenant_id, thread_id)
+ outbox_events     | ix_outbox_claim_expiry                                | CREATE INDEX ix_outbox_claim_expiry ON public.outbox_events USING btree (tenant_id, claim_until, id) WHERE ((status)::text = 'PUBLISHING'::text)
+ outbox_events     | ix_outbox_pending_due                                 | CREATE INDEX ix_outbox_pending_due ON public.outbox_events USING btree (tenant_id, available_at, id) WHERE ((status)::text = 'PENDING'::text)
+ outbox_events     | ix_outbox_published_at                                | CREATE INDEX ix_outbox_published_at ON public.outbox_events USING btree (tenant_id, published_at) WHERE ((status)::text = 'PUBLISHED'::text)
+ outbox_events     | ix_outbox_tenant_task                                 | CREATE INDEX ix_outbox_tenant_task ON public.outbox_events USING btree (tenant_id, task_id)
+ outbox_events     | pk_outbox_events                                      | CREATE UNIQUE INDEX pk_outbox_events ON public.outbox_events USING btree (tenant_id, id)
+ outbox_events     | uq_outbox_events_tenant_id_event_key                  | CREATE UNIQUE INDEX uq_outbox_events_tenant_id_event_key ON public.outbox_events USING btree (tenant_id, event_key)
+(17 rows)
+
+     tablename     |  policyname   |                                         qual                                         |                                                                                                            with_check
+-------------------+---------------+--------------------------------------------------------------------------------------+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ agent_sessions    | tenant_scope  | (tenant_id = (NULLIF(current_setting('app.tenant_id'::text, true), ''::text))::uuid) | (tenant_id = (NULLIF(current_setting('app.tenant_id'::text, true), ''::text))::uuid)
+ agent_task_events | tenant_scope  | (tenant_id = (NULLIF(current_setting('app.tenant_id'::text, true), ''::text))::uuid) | (tenant_id = (NULLIF(current_setting('app.tenant_id'::text, true), ''::text))::uuid)
+ agent_tasks       | tenant_scope  | (tenant_id = (NULLIF(current_setting('app.tenant_id'::text, true), ''::text))::uuid) | (tenant_id = (NULLIF(current_setting('app.tenant_id'::text, true), ''::text))::uuid)
+ agents            | tenant_scope  | (tenant_id = (NULLIF(current_setting('app.tenant_id'::text, true), ''::text))::uuid) | (tenant_id = (NULLIF(current_setting('app.tenant_id'::text, true), ''::text))::uuid)
+ outbox_events     | outbox_insert |                                                                                      | ((tenant_id = (NULLIF(current_setting('app.tenant_id'::text, true), ''::text))::uuid) AND ((status)::text = 'PENDING'::text) AND (publish_attempts = 0) AND (last_error_code IS NULL) AND ((kind)::text = 'task.created'::text))
+ outbox_events     | outbox_read   | (tenant_id = (NULLIF(current_setting('app.tenant_id'::text, true), ''::text))::uuid) |
+ tenants           | tenant_scope  | (id = (NULLIF(current_setting('app.tenant_id'::text, true), ''::text))::uuid)        | (id = (NULLIF(current_setting('app.tenant_id'::text, true), ''::text))::uuid)
+ users             | tenant_scope  | (tenant_id = (NULLIF(current_setting('app.tenant_id'::text, true), ''::text))::uuid) | (tenant_id = (NULLIF(current_setting('app.tenant_id'::text, true), ''::text))::uuid)
+(8 rows)
+
+   rolname    | rolsuper | rolbypassrls | rolcreaterole | rolcreatedb
+--------------+----------+--------------+---------------+-------------
+ app_migrator | f        | f            | f             | f
+ app_runtime  | f        | f            | f             | f
+(2 rows)
+
+   grantee   |    table_name     | privilege_type
+-------------+-------------------+----------------
+ app_runtime | agent_task_events | INSERT
+ app_runtime | agent_task_events | SELECT
+ app_runtime | agent_tasks       | INSERT
+ app_runtime | agent_tasks       | SELECT
+ app_runtime | agent_tasks       | UPDATE
+ app_runtime | outbox_events     | SELECT
+(6 rows)
+
+   grantee   |  column_name   | privilege_type
+-------------+----------------+----------------
+ app_runtime | aggregate_id   | INSERT
+ app_runtime | aggregate_type | INSERT
+ app_runtime | event_key      | INSERT
+ app_runtime | id             | INSERT
+ app_runtime | kind           | INSERT
+ app_runtime | payload        | INSERT
+ app_runtime | schema_version | INSERT
+ app_runtime | task_id        | INSERT
+ app_runtime | tenant_id      | INSERT
+(9 rows)

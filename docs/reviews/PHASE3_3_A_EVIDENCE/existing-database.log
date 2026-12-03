@@ -1,0 +1,27 @@
+        clock_timestamp        | current_database
+-------------------------------+------------------
+ 2026-12-03 04:53:18.169865+00 | travel
+(1 row)
+
+ version_num
+-------------
+ 20261203_02
+(1 row)
+
+ preexisting_tasks
+-------------------
+                 0
+(1 row)
+
+ Container enterprise-travel-agent-platform-migrate-run-122814440143 Creating
+ Container enterprise-travel-agent-platform-migrate-run-122814440143 Created
+20261203_03 (head)
+ version_num
+-------------
+ 20261203_03
+(1 row)
+
+    relname    | relrowsecurity | relforcerowsecurity
+---------------+----------------+---------------------
+ outbox_events | t              | t
+(1 row)

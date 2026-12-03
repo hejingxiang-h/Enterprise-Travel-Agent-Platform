@@ -111,7 +111,7 @@ erDiagram
 | `tool_executions`，跨调用的副作用幂等账本 | 首发 task_id、tool_id、approval_id、order_id→travel_orders 可空、operation_key、intent_hash、业务主体引用、状态与版本、Gateway 执行租约和代次、provider_idempotency_key、供应商引用、回执引用 | `UNIQUE(tenant_id, operation_key)`，状态+执行期限、业务对象+created_at | 至少覆盖供应商幂等窗口、重投、补偿与审计。超期保留键墓碑及最小摘要 |
 | `approval_intents`，多步骤的不可变动作边界 | 可空 task_id、requester_id→users、intent_key/hash、风险、动作、参数快照密文引用、审批版本、业务对象及版本、报价标识与独立截止、工具版本、策略快照、supersedes_id→approval_intents | `UNIQUE(tenant_id, intent_key)`，task_id+created_at、supersedes_id | 审计期限独立配置。审批决定与写入许可分别保存，参数仅经授权解密 |
 | `approvals`，独立权限与决定 | approval_intent_id、task_id 可空、approval_sequence、指定人→users 或角色→roles、actor_id→users、状态与版本、期限、决定时间和理由 | `UNIQUE(tenant_id, approval_intent_id, approval_sequence)`，状态+expires_at、审批人+状态 | 与审批意图同策略，限制理由及个人数据访问 |
-| `outbox_events`，事务意图及可扫描发布记录 | task_id 可空、event_key、命令版本及引用、available_at、published_at、claim_until、claim_token、publish_attempts、可空消费证据 | `UNIQUE(tenant_id, event_key)`，待发队列部分索引 available_at+claim_until，已发未处理索引 published_at | 处理完成并过重复投递窗口后归档，载荷只留引用 |
+| `outbox_events`，事务意图及可扫描发布记录 | task_id 可空、聚合类型与 ID、event_key、kind、schema_version、payload、status、available_at、published_at、claimed_by、claim_until、claim_token、publish_attempts、last_error_code。消费证据留后续实现 | `UNIQUE(tenant_id, event_key)`，待发与领取到期部分索引分别使用 available_at 和 claim_until，已发布使用 published_at | 处理完成并过重复投递窗口后归档，载荷只留引用 |
 | `agent_recovery_records`，恢复与对账的可审计工作项 | task_id、可空 run_id/execution_id/checkpoint_id、action_key、trigger/reason、old/new fence、状态、version、证据、尝试和下次扫描时间 | 唯一 action_key，状态+next_attempt_at、task_id+created_at | 随业务操作审计窗口保留，供应商查询原文仅用受控引用 |
 
 ## 候选合并决策
