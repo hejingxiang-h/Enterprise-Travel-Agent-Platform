@@ -4,7 +4,7 @@
 
 ## 当前状态
 
-**阶段 2.7 全工程联调，待人工验收。** 前端演示通过 Nginx 访问 FastAPI 就绪接口。PostgreSQL、Redis、Worker、Beat 和迁移由 Docker Compose 统一管理。业务表、真实登录与差旅业务留待后续阶段。
+**阶段 2.7 已完成全工程联调，待人工验收。** Python 3.12 和 3.13 的 GitHub Actions Job 均已通过。前端演示通过 Nginx 访问 FastAPI 就绪接口。PostgreSQL、Redis、Worker、Beat 和迁移由 Docker Compose 统一管理。业务表、真实登录与差旅业务留待后续阶段。
 
 ## Docker Compose 本地启动
 
@@ -106,7 +106,9 @@ Beat 默认每 60 秒投递一次只读 `system.health_check`，结果默认保�
 ### 阶段 2.7 · 全工程联调
 
 - 通过真实就绪接口联通 Dashboard、Axios、Nginx 与 FastAPI，增加可重复的浏览器验收。
-- Element Plus 按页面导入，保留路由懒加载，并建立 Python 3.12、3.13 CI 矩阵。
+- Element Plus 按页面导入并保留路由懒加载，入口 JS 从 1,070.77 kB 降至 113.19 kB，Gzip 从 353.54 kB 降至 44.37 kB。
+- 修复 Redis 原地重启失败，验证 Compose 启停后数据卷保留、PostgreSQL 备份恢复和 Prefork 故障处理。
+- 提交 `643341b` 推送后触发 GitHub Actions。Python 3.12 和 3.13 均通过锁定依赖安装、Pytest、Ruff lint、格式检查和 FastAPI 应用导入。 [Python 3.12 Job](https://github.com/hejingxiang-h/Enterprise-Travel-Agent-Platform/actions/runs/47003084806/job/143900759329) · [Python 3.13 Job](https://github.com/hejingxiang-h/Enterprise-Travel-Agent-Platform/actions/runs/47003084806/job/143900759748)
 - 部署、恢复及回归结果详见 [全工程联调验收报告](docs/reviews/PHASE2_7_INTEGRATION_REVIEW.md)。
 
 ### 阶段 2.6 · Docker Compose 容器化部署
