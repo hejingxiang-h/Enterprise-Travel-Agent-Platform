@@ -37,6 +37,8 @@ flowchart LR
 - OpenTelemetry 采集跨 API、Worker 和工具链路。Langfuse 追踪模型和评测相关事件，Prometheus 聚合指标，Grafana 展示。
 - 独立 Evaluation 模块用隔离环境调用同一 Harness，管理数据集、断言、人工评审和版本差异。
 
+Skill 是可复用业务能力与流程组合，由 Harness 在当前任务和可信主体上下文中执行。Skill 本身没有可授予权限的身份，也不直接持有供应商密钥。其内部每个工具调用独立通过 Tool Gateway 校验 Schema、身份、权限、审批和幂等，并验证执行结果。Tool Gateway 拒绝时，Skill 无法经其他入口执行该调用。
+
 ## 数据流与依赖
 
 请求经认证得到租户主体，业务申请直接进入差旅应用服务。Agent 请求先落 Task 和 Outbox，由 Celery 消费并取租约，Harness 装载版本和上下文，图经 Gateway 访问业务、RAG 和边界适配器。结果验证后由 API 查询。人工审批产生业务决策和恢复事件，Worker 重载校验后继续。文档上传由知识模块落文档元数据并派发接入任务，索引完成后原子发布。遥测导出与核心事务解耦。

@@ -144,8 +144,8 @@ stateDiagram-v2
 | --- | --- | --- | --- |
 | 初始 → CREATED → VALIDATING → AUTHORIZING | Runtime 提议工具，Gateway 固定调用序号及版本，Schema 通过后进入授权 | 记录规范化摘要及校验事件 | 版本缺失按校验失败处理 |
 | VALIDATING / AUTHORIZING → FAILED | 参数/返回契约前置不满足，或权限/当前审批不足 | 写结构化拒绝，禁止发出调用 | 参数或批准内容改变须重新提议，不能原地复用审批 |
-| AUTHORIZING → READY | 用户、资源、审批、执行预算和版本均通过 | 绑定当前意图摘要与操作键 | 再次变化时撤销许可 |
-| READY → EXECUTING / SUCCEEDED / RETRYING / RECONCILING / FAILED | 分别获得首发执行权、命中成功回执、其他 Worker 正持有效授权、发现待定旧写入、同键参数冲突 | 登记执行租约/回执/等待/对账或冲突原因 | Redis/Celery 竞态不授予额外执行权 |
+| AUTHORIZING → READY | 用户、资源、审批、执行预算和版本的前置检查通过 | 绑定提议的意图摘要与操作键。外发许可仍待最终协调事务审批 | 任一条件变化时重新校验 |
+| READY → EXECUTING / SUCCEEDED / RETRYING / RECONCILING / FAILED | 分别完成最终授权派发事务、授权命中成功回执、其他 Worker 正持有效授权、发现待定旧写入、同键参数冲突 | 登记执行代次和许可/回执/等待/对账或冲突原因 | 审批失效或授权撤销后阻断新发放，Redis/Celery 竞态不授予额外执行权 |
 | EXECUTING → SUCCEEDED / FAILED / RETRYING / TIMEOUT / RECONCILING | 分别收到验证成功回执、确认终止且无未知写、可重试且已知未写、耗尽的只读超时、可能已写或回包无效 | 记录尝试、固定证据、按策略排程或对账 | 回执写入失败按不确定处理，不直接重试写调用 |
 | RETRYING → VALIDATING / FAILED | 重试到期且有预算并可安全重试，或预算耗尽和依赖确定不可用 | 重新验证 Schema、授权、审批、版本与状态 | 副作用状态变化时阻断重试，申请对账 |
 | RECONCILING → SUCCEEDED / RETRYING / FAILED / CANCELLED | 分别确认成功、确认无写且可重新授权、确认终局失败、确认已撤销或未发生且任务取消 | 回写对账与回执引用，排程或关闭调用 | 无法确认保持 RECONCILING 并转人工 |
@@ -175,4 +175,4 @@ stateDiagram-v2
 | PENDING → EXPIRED / CANCELLED | 扫描达到期限或授权撤销，且未决定 | 锁定意图、终止资格、追加事件，未执行意图可关闭后续待办 | 并发决定则读新版本，过期即使尚未写状态也禁止执行 |
 | PENDING / APPROVED → INVALIDATED | 工具版本、参数、金额、航班、酒店、报价或审批策略变化，或批准人权限失效 | 锁定意图，标记替代或撤权，保留原决定审计，必要时创建新意图 | CAS 冲突时回查并重验。已发出的动作需对账，失效不得撤销既成事实 |
 
-在 Gateway 获得写入许可前再次比对摘要、审批资格、版本、水位和租约。审批修改、取消与许可登记锁同一协调行。许可提交后若发生撤权，禁止新许可且对已起飞调用对账。审批状态及转换历史属于审计记录。
+审批决定、报价有效期和外部执行许可分别记录。APPROVED 表示审批步骤完成，报价可独立过期，Tool Call 进入 READY 仍不能外发。Gateway 按 [审批与执行许可协调契约](EXECUTION_LIFECYCLE.md#崩溃接管与对账) 验证租户、actor、审批状态及版本、参数摘要、对象版本、报价期限、工具版本、取消状态及当前幂等凭证。审批变更、撤权、取消与许可发放/派发共享事务协调边界。未派发许可失效时禁止发送，已标记授权派发的请求按可能已执行处理。审批状态及转换历史属于审计记录。

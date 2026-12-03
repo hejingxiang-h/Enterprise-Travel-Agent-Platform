@@ -4,7 +4,7 @@
 
 ## 当前状态
 
-**阶段 3.1 已完成 Agent Harness 架构设计，待人工验收。** 四套状态机、执行与恢复流程、租户隔离及后续开发计划已发布。当前可运行的工程底座来自阶段 2.7，Harness 实现从阶段 3.2 开始。
+**阶段 3.1 已完成 Agent Harness 设计修订 V1.1，待人工验收。** 本次细化租户与 Checkpoint 安全、任务命令、五层预算和外部执行许可。当前可运行的工程底座来自阶段 2.7，Harness 实现从阶段 3.2 开始。
 
 ## Docker Compose 本地启动
 
@@ -108,6 +108,12 @@ Beat 默认每 60 秒投递一次只读 `system.health_check`，结果默认保�
 - 明确 Harness 与 LangGraph 的职责，设计业务任务、Agent Run、Tool Call 和审批四套状态机。
 - 补充正常执行、审批恢复和 Worker 崩溃接管时序，定义 Outbox、租约、Fencing Token、业务幂等、未知结果对账及 PostgreSQL 检查点的边界。
 - 补齐租户隔离、核心数据模型与 3.2～3.8 验收计划。 [Harness 架构](docs/architecture/HARNESS_ARCHITECTURE.md) · [阶段 3.1 验收报告](docs/reviews/PHASE3_1_HARNESS_DESIGN_REVIEW.md)
+
+#### 阶段 3.1 V1.1 · Harness 设计深度评审修订
+
+- 区分全局制品与租户发布，明确跨任务凭证复用条件、Checkpoint 发布和异常隔离，以及 RLS 与 Saver 的验收边界。
+- 补齐六个任务 API、幂等与 CAS 契约和五层预算。将审批决定、报价有效期与外部执行许可分开，并明确 Skill 内每次工具调用均经 Tool Gateway。
+- 为 3.4 增加 LangGraph/Saver 版本锁定和安全 PoC 门槛。 [V1.1 修订验收报告](docs/reviews/PHASE3_1_HARNESS_DESIGN_REVIEW_V1_1.md)
 
 ### 阶段 2.7 · 全工程联调
 

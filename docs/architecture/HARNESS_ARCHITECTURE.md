@@ -4,6 +4,8 @@
 
 以下详规用于 3.2～3.8 实现与验收。本文先前的状态与时序保留为设计基线，落地以详规中的状态名、派发来源与事务边界为准。原 `PENDING_APPROVAL` 统一称为 `WAITING_APPROVAL`。
 
+阶段 3.1 V1.1 详细评审进一步明确了任务命令、Saver 安全门槛与外部执行许可。旧基线中的 `checkpoint_key` 在 3.1 增量模型中具体命名为实际 Saver `checkpoint_id`。详见 [V1.1 修订验收报告](../reviews/PHASE3_1_HARNESS_DESIGN_REVIEW_V1_1.md)。
+
 - [模块职责、执行生命周期与故障恢复](harness/EXECUTION_LIFECYCLE.md)
 - [四套状态机与转换契约](harness/STATE_MACHINES.md)
 - [错误分类、重试与超时](harness/ERROR_TAXONOMY.md)

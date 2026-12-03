@@ -47,3 +47,5 @@
 | ADR-023 | 四套状态机与执行权 | 设计推荐 | 业务 Task、Run、Tool Call 和 Approval 独立推进。Task 行内租约与 CAS、事务事件、Outbox 配合，断点与竞态待 3.2～3.3 验证 |
 | ADR-024 | 执行凭证与调用日志 | 设计推荐 | 复用 tool_executions 储存稳定副作用凭证，agent_tool_calls 记录独立调用。供应商未知结果先对账，Mock 故障验证见 3.6～3.8 |
 | ADR-025 | PostgreSQL Saver 可信隔离 | 待决策 | 推荐受控 PostgreSQL Saver 适配层。锁定版本后验证同事务 fence、RLS 或等效隔离、读写及 pending writes 覆盖，验证失败前禁止启用多租户共享 |
+
+阶段 3.1 V1.1 补充 ADR-023 的命令去重与恢复依赖，补充 ADR-024 的跨任务凭证授权及审批决定、报价和执行许可分离。ADR-025 仍待决策，3.4 须先锁定版本并通过真实 PostgreSQL 上的全入口安全 PoC。详见 [V1.1 修订验收报告](../reviews/PHASE3_1_HARNESS_DESIGN_REVIEW_V1_1.md)。
