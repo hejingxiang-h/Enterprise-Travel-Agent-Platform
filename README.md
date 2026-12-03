@@ -87,6 +87,13 @@ Beat 默认每 60 秒投递一次只读 `system.health_check`，结果默认保�
 - 独立迁移支持 DBA 预装或由迁移创建的 pgvector，降级保留扩展。PostgreSQL、Redis 与 Beat 使用命名卷。
 - 提供备份与隔离恢复脚本、Redis 持久化和 Worker 故障实验。 [容器化验收报告](docs/reviews/PHASE2_6_DOCKER_REVIEW.md)
 
+#### 阶段 2.6 补充修订 · Worker 数据库访问与 Prefork 故障验证
+
+- Worker 仅接入数据库和队列网络，通过 `app_runtime` 访问 PostgreSQL。实测普通建表、临时建表和切换迁移角色均被拒绝。
+- 主动断开验收连接后，Worker 释放 Session 并成功重连。复用连接时未残留前一个任务的租户上下文。
+- 单独终止 Prefork 子进程后，默认策略只执行一次并记录失败；任务级重投以相同的 Celery ID 和测试业务 ID 执行两次后成功。主进程持续运行，全局重投策略保持关闭。
+- Compose 校验、6 个常驻服务健康检查、38 项 Pytest 和 Ruff 检查通过。 [补充修订验收报告](docs/reviews/PHASE2_6_DOCKER_REVISION_REVIEW.md)
+
 ### 阶段 2.5 · Redis 与 Celery
 
 - 接入 Redis 连接池、依赖健康检查，以及独立运行的 Celery Worker 和 Beat。
