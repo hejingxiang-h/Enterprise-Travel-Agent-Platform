@@ -5,7 +5,7 @@ from contextlib import asynccontextmanager
 from dataclasses import dataclass
 from typing import Protocol
 
-from asyncpg import PostgresError
+from asyncpg import InternalClientError, PostgresError
 from sqlalchemy import event, text
 from sqlalchemy.exc import DBAPIError, InterfaceError, OperationalError
 from sqlalchemy.exc import TimeoutError as PoolTimeout
@@ -60,7 +60,13 @@ class Database:
         """结束时关闭会话并回滚未完成事务，业务层显式管理提交。"""
         try:
             async with self.session_factory() as session:
-                yield session
+                try:
+                    yield session
+                except InternalClientError as exc:
+                    # 断开竞态可令 asyncpg 协议状态失效，先丢弃连接再结束会话。
+                    await session.invalidate()
+                    logger.warning("PostgreSQL session protocol failed: %s", type(exc).__name__)
+                    raise DatabaseUnavailable("PostgreSQL connection failed") from None
         except (DBAPIError, PoolTimeout, OSError, PostgresError) as exc:
             sqlstate = getattr(getattr(exc, "orig", None), "sqlstate", "") or ""
             if isinstance(
@@ -70,7 +76,7 @@ class Database:
                 and (
                     exc.connection_invalidated
                     or sqlstate.startswith(("08", "28"))
-                    or sqlstate in {"3D000", "53300", "57P03"}
+                    or sqlstate in {"3D000", "53300", "57P01", "57P02", "57P03"}
                 )
             ):
                 logger.warning("PostgreSQL session connection failed: %s", type(exc).__name__)

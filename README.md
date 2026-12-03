@@ -4,7 +4,7 @@
 
 ## 当前状态
 
-**阶段 3.1 已完成 Agent Harness 最终修订 V1.2，待人工验收。** 本次统一租户约束和命令字段，补齐 Gateway 外发接管、未知结果对账和故障验收。当前可运行的工程底座来自阶段 2.7，Harness 实现从阶段 3.2 开始。
+**阶段 3.2 任务状态内核已实现并完成本地技术验证，待人工验收。** 已提供任务 API、状态机、命令幂等、CAS、事件持久化及 PostgreSQL RLS。API 依赖可信身份适配器，默认拒绝未经认证的请求。任务派发留到 3.3。
 
 ## Docker Compose 本地启动
 
@@ -102,6 +102,12 @@ Beat 默认每 60 秒投递一次只读 `system.health_check`，结果默认保�
 ## 阶段更新日志
 
 按阶段从新到旧记录已交付的内容。后续计划见[开发路线图](docs/DEVELOPMENT_ROADMAP.md)。
+
+### 阶段 3.2 · Task State Kernel
+
+- 新增六个任务 API，支持创建、查询、分页、暂停意图、恢复意图和取消。事务内提交任务状态、事件及命令回执。
+- 通过迁移 `20261203_02` 落地租户复合键、任务 RLS/FORCE RLS 和运行角色权限。实测升级、降级、再升级及有数据时拒绝降级。
+- 在真实 PostgreSQL 验证命令去重、双连接 CAS、跨租户隔离与断连恢复。61 项 Pytest 全部通过，Ruff 通过。 [技术验收报告与复跑说明](docs/reviews/PHASE3_2_TASK_STATE_KERNEL_REVIEW.md)
 
 ### 阶段 3.1 · Agent Harness 架构与状态机设计
 

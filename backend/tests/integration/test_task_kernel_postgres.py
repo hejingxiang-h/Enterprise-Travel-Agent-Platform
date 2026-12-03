@@ -1,0 +1,337 @@
+"""在真实 PostgreSQL 上验证任务内核，测试身份通过受信依赖注入。"""
+
+import asyncio
+import os
+from datetime import UTC, datetime, timedelta
+from uuid import uuid4
+
+import pytest
+from httpx import ASGITransport, AsyncClient
+from pydantic import SecretStr
+from sqlalchemy import text
+from sqlalchemy.exc import DBAPIError
+from sqlalchemy.ext.asyncio import create_async_engine
+
+from app.api.tasks import get_task_principal
+from app.bootstrap.application import create_app
+from app.config import Settings
+from app.core.errors import BusinessError
+from app.harness.contracts import CreateTask, TaskCommand, TaskPrincipal
+from app.harness.repository import TaskRepository
+from app.harness.state_machine import TaskAction, TaskState
+from app.harness.task_manager import TaskManager
+from app.infrastructure.database.session import DatabaseUnavailable, create_database
+from app.infrastructure.database.tenant_context import AuthenticatedTenant, tenant_transaction
+
+pytestmark = pytest.mark.anyio
+
+
+@pytest.fixture
+async def kernel():
+    """迁移角色预置两租户的数据，后续业务始终由运行角色执行。"""
+    runtime = os.getenv("TASK_KERNEL_TEST_DATABASE_URL")
+    migration = os.getenv("TASK_KERNEL_TEST_MIGRATION_URL")
+    if not runtime or not migration:
+        pytest.skip("requires explicitly configured isolated PostgreSQL test database")
+    settings = Settings(_env_file=None, database_url=SecretStr(runtime), database_pool_size=3)
+    database = create_database(settings)
+    provisioner = create_async_engine(migration, hide_parameters=True)
+    fixtures = []
+    try:
+        for _ in range(2):
+            tenant, actor, agent, session = (uuid4() for _ in range(4))
+            values = {"t": tenant, "u": actor, "a": agent, "s": session}
+            async with provisioner.begin() as connection:
+                await connection.execute(
+                    text("SELECT set_config('app.tenant_id', :tenant, true)"),
+                    {"tenant": str(tenant)},
+                )
+                for statement in (
+                    "INSERT INTO tenants (id,name,status) VALUES (:t,'test','ACTIVE')",
+                    "INSERT INTO users (tenant_id,id,subject,status)"
+                    " VALUES (:t,:u,'test-user','ACTIVE')",
+                    "INSERT INTO agents (tenant_id,id,code,version,graph_ref,status)"
+                    " VALUES (:t,:a,'test-agent',1,'fixture','PUBLISHED')",
+                    "INSERT INTO agent_sessions (tenant_id,id,user_id,status)"
+                    " VALUES (:t,:s,:u,'ACTIVE')",
+                ):
+                    await connection.execute(text(statement), values)
+            fixtures.append(
+                (
+                    TaskPrincipal(tenant, actor, frozenset({"tasks:read", "tasks:write"})),
+                    agent,
+                    session,
+                )
+            )
+        yield settings, database, provisioner, fixtures
+    finally:
+        await provisioner.dispose()
+        await database.close()
+
+
+def creation(fixture):
+    _, agent, session = fixture
+    return CreateTask(
+        command_id=uuid4(),
+        expected_version=0,
+        reason="acceptance",
+        session_id=session,
+        agent_id=agent,
+        input_ref="fixture:1",
+        deadline=datetime.now(UTC) + timedelta(hours=1),
+    )
+
+
+def command(version: int) -> TaskCommand:
+    return TaskCommand(command_id=uuid4(), expected_version=version, reason="acceptance")
+
+
+async def test_api_and_replay(kernel):
+    settings, _, _, fixtures = kernel
+    app = create_app(settings)
+    payload = creation(fixtures[0]).model_dump(mode="json")
+    async with (
+        app.router.lifespan_context(app),
+        AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client,
+    ):
+        route = "/api/v1/tasks"
+        forged = {"X-Tenant-ID": str(fixtures[0][0].tenant_id)}
+        assert (await client.post(route, json=payload, headers=forged)).status_code == 401
+        app.dependency_overrides[get_task_principal] = lambda: fixtures[0][0]
+        assert (
+            await client.post(route, json={**payload, "tenant_id": str(uuid4())})
+        ).status_code == 422
+        response = await client.post(route, json=payload)
+        assert response.status_code == 201, response.text
+        assert response.headers["x-request-id"]
+        original = response.json()["data"]
+        identifier = original["task"]["id"]
+        task_route = f"{route}/{identifier}"
+        assert (await client.get(task_route)).json()["data"]["status"] == "PENDING"
+        assert (await client.get(route, params={"limit": 1})).json()["data"]["items"]
+        other = creation(fixtures[0]).model_dump(mode="json")
+        assert (await client.post(route, json=other)).status_code == 201
+        page = (await client.get(route, params={"limit": 1})).json()["data"]
+        follow = (
+            await client.get(
+                route, params={"limit": 1, "cursor": page["next_cursor"], "status": "PENDING"}
+            )
+        ).json()["data"]
+        assert follow["items"][0]["id"] != page["items"][0]["id"]
+        assert (
+            await client.post(task_route + "/pause", json=command(1).model_dump(mode="json"))
+        ).status_code == 409
+        cancelled = await client.post(
+            task_route + "/cancel", json=command(1).model_dump(mode="json")
+        )
+        assert cancelled.json()["data"]["task"]["status"] == "CANCELLED"
+        assert (await client.post(route, json=payload)).json()["data"] == original
+        assert (
+            await client.post(route, json={**payload, "reason": "different"})
+        ).status_code == 409
+        app.dependency_overrides[get_task_principal] = lambda: fixtures[1][0]
+        assert (await client.get(task_route, headers=forged)).status_code == 404
+        assert (
+            await client.post(task_route + "/cancel", json=command(2).model_dump(mode="json"))
+        ).status_code == 404
+        assert (await client.get(route)).json()["data"]["items"] == []
+        print("API request example:", "POST /api/v1/tasks", payload)
+        print("API response example:", response.status_code, response.json(), cancelled.json())
+
+
+async def test_concurrent_commands_and_cas(kernel, monkeypatch):
+    _, database, _, fixtures = kernel
+    fixture = fixtures[0]
+    create = creation(fixture)
+
+    async def submit():
+        async with database.session() as session:
+            return await TaskManager(session, fixture[0]).create(create)
+
+    one, two = await asyncio.gather(submit(), submit())
+    assert one == two
+    task_id = one.task.id
+    barrier = asyncio.Barrier(2)
+    native = TaskRepository.get
+    pids = set()
+    observed = []
+
+    async def read_both(repository, key):
+        task = await native(repository, key)
+        if len(observed) < 2:
+            observed.append(task.version)
+            pids.add(await repository.session.scalar(text("SELECT pg_backend_pid()")))
+            await barrier.wait()
+        return task
+
+    monkeypatch.setattr(TaskRepository, "get", read_both)
+
+    async def cancel():
+        async with database.session() as session:
+            try:
+                return await TaskManager(session, fixture[0]).execute(
+                    task_id, TaskAction.CANCEL, command(1)
+                )
+            except BusinessError as error:
+                return error
+
+    results = await asyncio.gather(cancel(), cancel())
+    failures = [r for r in results if isinstance(r, BusinessError)]
+    assert observed == [1, 1] and len(pids) == 2
+    assert len(failures) == 1 and failures[0].code == 40901
+    assert failures[0].data == {"version": 2, "status": "CANCELLED"}
+    async with database.session() as session:
+        history = await TaskManager(session, fixture[0]).history(task_id, 0, 10)
+        assert [event.event_sequence for event in history] == [1, 2]
+    print("CAS:", sorted(pids), observed, failures[0].data)
+
+
+async def test_pause_resume_rollback_and_permissions(kernel, monkeypatch):
+    from app.harness import task_manager
+
+    _, database, _, fixtures = kernel
+    fixture = fixtures[0]
+    principal = fixture[0]
+    async with database.session() as session:
+        manager = TaskManager(session, principal)
+        original = await manager.create(creation(fixture))
+        task_id = original.task.id
+        # 由真实 SQL 模拟后续 Runtime 已进入执行/安全暂停。
+        async with tenant_transaction(session, AuthenticatedTenant(principal.tenant_id)):
+            await session.execute(
+                text("UPDATE agent_tasks SET status='RUNNING' WHERE id=:id"), {"id": task_id}
+            )
+        pause = await manager.execute(task_id, TaskAction.PAUSE, command(1))
+        assert pause.event_type == "PAUSE_REQUESTED" and pause.task.status == TaskState.RUNNING
+        async with tenant_transaction(session, AuthenticatedTenant(principal.tenant_id)):
+            await session.execute(
+                text("UPDATE agent_tasks SET status='PAUSED' WHERE id=:id"), {"id": task_id}
+            )
+        resume = command(2)
+        append = task_manager.append_event
+
+        async def broken(*args):
+            await append(*args)
+            await session.execute(text("SELECT 1 / 0"))
+
+        monkeypatch.setattr(task_manager, "append_event", broken)
+        with pytest.raises(DBAPIError):
+            await manager.execute(task_id, TaskAction.RESUME, resume)
+        assert (await manager.get(task_id)).version == 2
+        assert len(await manager.history(task_id, 0, 10)) == 2
+        monkeypatch.setattr(task_manager, "append_event", append)
+        result = await manager.execute(task_id, TaskAction.RESUME, resume)
+        assert result.event_type == "RESUME_REQUESTED" and result.task.status == TaskState.PAUSED
+        reader = TaskPrincipal(principal.tenant_id, principal.actor_id, frozenset({"tasks:read"}))
+        with pytest.raises(BusinessError, match="permission denied"):
+            await TaskManager(session, reader).execute(task_id, TaskAction.CANCEL, command(3))
+
+
+async def test_real_rls_constraints_and_connection_loss(kernel):
+    settings, database, provisioner, fixtures = kernel
+    a, b = fixtures[0][0], fixtures[1][0]
+    async with database.session() as session:
+        task = (await TaskManager(session, a).create(creation(fixtures[0]))).task
+        actual = (
+            await session.execute(
+                text(
+                    "SELECT current_user, rolbypassrls, rolsuper "
+                    "FROM pg_roles WHERE rolname=current_user"
+                )
+            )
+        ).one()
+        assert tuple(actual) == ("app_runtime", False, False)
+        assert await session.scalar(text("SELECT count(*) FROM agent_tasks")) == 0
+        await session.rollback()
+        async with tenant_transaction(session, AuthenticatedTenant(b.tenant_id)):
+            result = await session.execute(
+                text("UPDATE agent_tasks SET version=99 WHERE id=:id"), {"id": task.id}
+            )
+            assert result.rowcount == 0
+        async with tenant_transaction(session, AuthenticatedTenant(a.tenant_id)):
+            assert await session.scalar(text("SELECT count(*) FROM agent_tasks")) == 1
+        for sql in (
+            "DELETE FROM agent_tasks WHERE id=:id",
+            "INSERT INTO agent_tasks (tenant_id,id,session_id,agent_id,actor_id,"
+            "previous_task_id,thread_id,status,version,deadline,input_ref,result_ref,"
+            "version_snapshot,counters,cancel_requested,lease_until,fence,updated_at,created_at) "
+            "SELECT :b, id, session_id, agent_id, actor_id, "
+            "previous_task_id, thread_id, status, version, deadline, input_ref, result_ref, "
+            "version_snapshot,counters,cancel_requested,lease_until,fence,updated_at,created_at "
+            "FROM agent_tasks WHERE id=:id",
+        ):
+            with pytest.raises(DBAPIError) as error:
+                async with tenant_transaction(session, AuthenticatedTenant(a.tenant_id)):
+                    await session.execute(text(sql), {"id": task.id, "b": b.tenant_id})
+            assert error.value.orig.sqlstate == "42501"
+        with pytest.raises(DBAPIError) as duplicate:
+            async with tenant_transaction(session, AuthenticatedTenant(a.tenant_id)):
+                await session.execute(
+                    text(
+                        "INSERT INTO agent_task_events "
+                        "(tenant_id,id,task_id,event_sequence,actor_id,"
+                        "command_id,event_type,current_status,event_payload) "
+                        "SELECT tenant_id,:new,id,900,actor_id,"
+                        "(SELECT command_id FROM agent_task_events "
+                        "WHERE task_id=:id LIMIT 1),'TEST','PENDING','{}'::jsonb "
+                        "FROM agent_tasks WHERE id=:id"
+                    ),
+                    {"new": uuid4(), "id": task.id},
+                )
+        assert duplicate.value.orig.sqlstate == "23505"
+    async with provisioner.connect() as connection:
+        rows = (
+            await connection.execute(
+                text(
+                    "SELECT relname,relrowsecurity,relforcerowsecurity "
+                    "FROM pg_class WHERE relname IN ('agent_tasks','agent_task_events')"
+                )
+            )
+        ).all()
+        assert len(rows) == 2 and all(row[1:] == (True, True) for row in rows)
+    # 同运行角色终止自己的测试连接，确认池丢弃死连接后复用正常。
+    killer = create_database(settings)
+    try:
+        with pytest.raises(DatabaseUnavailable):
+            async with database.session() as broken:
+                pid = await broken.scalar(text("SELECT pg_backend_pid()"))
+                async with killer.session() as other:
+                    assert await other.scalar(
+                        text("SELECT pg_terminate_backend(:pid)"), {"pid": pid}
+                    )
+                await broken.execute(text("SELECT 1"))
+        assert await database.ping()
+    finally:
+        await killer.close()
+    print("PostgreSQL identity and policies:", actual, rows, "duplicate SQLSTATE 23505")
+
+
+async def test_equal_task_id_across_tenants_and_foreign_key(kernel):
+    _, database, _, fixtures = kernel
+    (a, _, _), (b, agent, owned) = fixtures
+    async with database.session() as session:
+        task_id = (await TaskManager(session, a).create(creation(fixtures[0]))).task.id
+        values = {
+            "tenant": b.tenant_id,
+            "actor": a.actor_id,
+            "task": task_id,
+            "agent": agent,
+            "owned": owned,
+            "thread": str(task_id),
+        }
+        insert = text(
+            "INSERT INTO agent_tasks (tenant_id,id,session_id,agent_id,actor_id,thread_id,status,"
+            "version,deadline,input_ref,version_snapshot) "
+            "VALUES (:tenant,:task,:owned,:agent,:actor,:thread,'PENDING',1,"
+            "CURRENT_TIMESTAMP + interval '1 hour','fixture','{}'::jsonb)"
+        )
+        with pytest.raises(DBAPIError) as error:
+            async with tenant_transaction(session, AuthenticatedTenant(b.tenant_id)):
+                await session.execute(insert, values)
+        assert error.value.orig.sqlstate == "23503"
+        values["actor"] = b.actor_id
+        async with tenant_transaction(session, AuthenticatedTenant(b.tenant_id)):
+            await session.execute(insert, values)
+        assert (await TaskManager(session, a).get(task_id)).session_id == fixtures[0][2]
+        assert (await TaskManager(session, b).get(task_id)).session_id == owned
+        print("Same task UUID isolated; cross-tenant actor FK rejected with SQLSTATE 23503")
