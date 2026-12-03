@@ -47,6 +47,9 @@ class AppLogFormatter(logging.Formatter):
             "error_code",
             "started_at",
             "finished_at",
+            "event_id",
+            "publish_result",
+            "recorded",
         ):
             if hasattr(record, key):
                 entry[key] = getattr(record, key)

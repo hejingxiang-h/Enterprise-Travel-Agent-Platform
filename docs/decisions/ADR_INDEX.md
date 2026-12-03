@@ -49,3 +49,10 @@
 | ADR-025 | PostgreSQL Saver 可信隔离 | 待决策 | 推荐受控 PostgreSQL Saver 适配层。锁定版本后验证同事务 fence、RLS 或等效隔离、读写及 pending writes 覆盖，验证失败前禁止启用多租户共享 |
 
 阶段 3.1 V1.1 补充 ADR-023 的命令去重与恢复依赖，补充 ADR-024 的跨任务凭证授权及审批决定、报价和执行许可分离。ADR-025 仍待决策，3.4 须先锁定版本并通过真实 PostgreSQL 上的全入口安全 PoC。详见 [V1.1 修订验收报告](../reviews/PHASE3_1_HARNESS_DESIGN_REVIEW_V1_1.md)。
+
+## 3.3-B Relay 设计
+
+| 编号 | 议题 | 状态 |
+| --- | --- | --- |
+| ADR-026 | [Relay 角色与受限数据库函数](ADR_OUTBOX_RELAY_DATABASE_ACCESS.md) | 设计推荐，待人工审批 |
+| ADR-027 | [全局事件唯一约束与受限解析](ADR_OUTBOX_EVENT_GLOBAL_ID.md) | 设计推荐，待人工审批 |

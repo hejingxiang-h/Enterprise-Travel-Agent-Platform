@@ -51,6 +51,8 @@ Task 与 Run 在同一 PostgreSQL 事务校验版本、有效 lease/fence 和剩
 
 3.3-A 将 Task、CREATED 事件及其命令回执与首发 `task.created` 意图放入同一事务。Outbox 的 PENDING 表示待发布，与 Task 的 PENDING 无关。Relay 领取、跨租户调度及消息发布仍属后续实现。 [3.3-A 验收与派发状态契约](../../reviews/PHASE3_3_A_OUTBOX_REVIEW.md)
 
+阶段 3.3-B 的领取、发布与消费交接以 [Outbox Relay 设计](OUTBOX_RELAY_DESIGN.md) 为详规，待人工审批后实施。
+
 验收时，Task Budget 是总额度，Run Budget 是受限子额度。LLM、Tool 和 Retry 每笔消耗同时受 Task、Run 的剩余额度约束，在同一 PostgreSQL 原子事务中检查并更新。预留、结算和释放分别以租户、稳定尝试 ID 及动作种类作为幂等键，结算与释放还需检查预留当前状态，防止竞争时重复归还。故障注入须覆盖多个 Worker 竞争最后一份额度，以及重复结算、释放和恢复。
 
 ~~~mermaid

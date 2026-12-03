@@ -38,6 +38,7 @@ class OutboxEvent(TenantRow, Base):
     __table_args__ = (
         ForeignKeyConstraint(("tenant_id", "task_id"), ("agent_tasks.tenant_id", "agent_tasks.id")),
         UniqueConstraint("tenant_id", "event_key"),
+        UniqueConstraint("id"),
         CheckConstraint("schema_version >= 1 AND publish_attempts >= 0", name="counters"),
         CheckConstraint(
             "aggregate_type <> 'TASK' OR (task_id IS NOT NULL AND task_id = aggregate_id)",

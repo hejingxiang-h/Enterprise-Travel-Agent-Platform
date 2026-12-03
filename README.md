@@ -4,7 +4,7 @@
 
 ## 当前状态
 
-**阶段 3.3-A 事务 Outbox 已完成实现与技术评审，最终交付材料待人工确认。** 任务、创建事件、命令回执和首次派发意图同事务提交，真实 PostgreSQL 上 67 项 Pytest 通过。Relay 和 Worker 派发留到后续阶段。
+**阶段 3.3-B Outbox Relay 已通过独立技术评审与隔离故障验证。** 最终全量 Pytest 93 项通过，故障验收明细共 25 个条目。Relay 保持在 `relay-test` 隔离模式，正式业务队列等待 3.3-C 消费回执、幂等和恢复验收。 [最终验收报告](docs/reviews/PHASE3_3_B_RELAY_REVIEW.md)
 
 ## Docker Compose 本地启动
 
@@ -102,6 +102,13 @@ Beat 默认每 60 秒投递一次只读 `system.health_check`，结果默认保�
 ## 阶段更新日志
 
 按阶段从新到旧记录已交付的内容。后续计划见[开发路线图](docs/DEVELOPMENT_ROADMAP.md)。
+
+### 阶段 3.3-B · Outbox Relay
+
+- 交付独立 Relay、并发领取和租约令牌、持久发布预约、Celery/Redis 派发及未知结果恢复。新增全局事件 ID 唯一约束和受限数据库函数，保留租户复合主键。
+- 实现带独立角色、审批、幂等和审计的人工重排。重排沿用原事件 ID，并保留历史预约与失败记录。
+- 真实 PostgreSQL、Redis 和隔离 Compose 验证 Lease 并发失败回写、优雅停机、强制终止后接管及 Broker 故障。全量 Pytest 93 项通过，Redis 专项复跑 3 项通过。
+- 归档 25 个验收条目。消费回执及补偿留到 3.3-C，长期容量与吞吐单独验收。 [最终验收报告](docs/reviews/PHASE3_3_B_RELAY_REVIEW.md) · [故障复验报告](docs/reviews/PHASE3_3_B_FAILURE_TEST_REPORT.md) · [技术评审包](PHASE3_3_B_REVIEW_PACKAGE.zip)
 
 ### 阶段 3.3-A · Transactional Outbox
 

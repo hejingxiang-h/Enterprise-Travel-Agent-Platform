@@ -9,6 +9,7 @@ from sqlalchemy.ext.asyncio import create_async_engine
 
 import app.harness.models  # noqa: F401
 import app.harness.outbox  # noqa: F401
+import app.harness.publish_attempt  # noqa: F401
 from app.config import Settings
 from app.infrastructure.database.base import Base
 from app.infrastructure.database.vectors import VECTOR

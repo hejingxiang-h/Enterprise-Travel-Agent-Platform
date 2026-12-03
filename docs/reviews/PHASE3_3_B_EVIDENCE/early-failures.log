@@ -1,0 +1,9 @@
+已观察的早期失败摘录。各项目前由修订后的复跑覆盖，完整最终输出另见同目录。
+- 预约表首轮：asyncpg.exceptions.InsufficientPrivilegeError: permission denied for database relay_audit（CREATE SCHEMA relay_private）。沿用已收紧 public schema 的触发器后通过。
+- 角色脚本首轮：ERROR: unterminated dollar-quoted string。修正 SQL 探针定界符后重跑通过。
+- 预约探针首轮：ERROR: invalid attempt state transition。辅助 SQL 对其他已结束预约执行了全表更新。保留触发器拒绝行为，限定探针自己的预约后通过。
+- Windows 单测首轮：43 passed, 1 error。tmp_path 对系统 pytest 默认临时目录的访问返回 PermissionError [WinError 5]，使用新的 --basetemp 后复跑通过。
+- Redis 发布首轮：2 failed。诊断异常链为 kombu.exceptions.OperationalError / KeyError 'celery'。显式配置隔离默认队列。
+- Redis 再测：2 failed。认证拒绝被调用超时覆盖，冷启动挤占发送期限。添加预热和有界认证探测。
+- Windows 预热再测：2 failed。就绪信号使用 CRLF，固定按 LF 比较导致 NOT_ATTEMPTED。按行去除 CRLF，实测成功。
+- Redis 合并测试早轮：16 passed, 1 failed。预检超时分类与断言不同。将明确尚未调用的探测归 NOT_ATTEMPTED，并用真实 Redis 代理丢弃入队响应独立实测 PUBLISH_UNKNOWN。

@@ -1,0 +1,457 @@
+ Image relay-audit-09a4fe87:test Building 
+#1 [internal] load local bake definitions
+#1 reading from stdin 570B 0.0s done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile
+#2 transferring dockerfile: 766B 0.0s done
+#2 DONE 0.0s
+
+#3 [internal] load metadata for ghcr.io/astral-sh/uv:0.13.12
+#3 ...
+
+#4 [internal] load metadata for docker.io/library/python:3.13.12-slim-bookworm
+#4 DONE 0.2s
+
+#3 [internal] load metadata for ghcr.io/astral-sh/uv:0.13.12
+#3 DONE 1.4s
+
+#5 [internal] load .dockerignore
+#5 transferring context: 178B done
+#5 DONE 0.0s
+
+#6 [internal] load build context
+#6 transferring context: 11.41kB 0.0s done
+#6 DONE 0.0s
+
+#7 [build 1/5] FROM docker.io/library/python:3.13.12-slim-bookworm@sha256:a58daefb915e1e03ad48f3ca4df8832065412c5c35cacb9d39f4229184de12b6
+#7 resolve docker.io/library/python:3.13.12-slim-bookworm@sha256:a58daefb915e1e03ad48f3ca4df8832065412c5c35cacb9d39f4229184de12b6 0.1s done
+#7 DONE 0.1s
+
+#8 [uv 1/1] FROM ghcr.io/astral-sh/uv:0.13.12@sha256:9a080616fc96583cc7014041433121eec66b0e00d255a25b4d9ba81397716fbb
+#8 resolve ghcr.io/astral-sh/uv:0.13.12@sha256:9a080616fc96583cc7014041433121eec66b0e00d255a25b4d9ba81397716fbb
+#8 resolve ghcr.io/astral-sh/uv:0.13.12@sha256:9a080616fc96583cc7014041433121eec66b0e00d255a25b4d9ba81397716fbb 0.1s done
+#8 DONE 0.1s
+
+#9 [stage-2 3/7] WORKDIR /app
+#9 CACHED
+
+#10 [build 2/5] COPY --from=uv /uv /bin/uv
+#10 CACHED
+
+#11 [build 3/5] WORKDIR /app
+#11 CACHED
+
+#12 [build 4/5] COPY pyproject.toml uv.lock ./
+#12 CACHED
+
+#13 [stage-2 2/7] RUN groupadd -g 10001 app && useradd -u 10001 -g app --no-create-home app     && install -d -o app -g app /app/.celery
+#13 CACHED
+
+#14 [build 5/5] RUN uv sync --locked --no-dev --no-install-project
+#14 CACHED
+
+#15 [stage-2 4/7] COPY --from=build /app/.venv /app/.venv
+#15 CACHED
+
+#16 [stage-2 5/7] COPY app ./app
+#16 DONE 0.1s
+
+#17 [stage-2 6/7] COPY migrations ./migrations
+#17 DONE 0.1s
+
+#18 [stage-2 7/7] COPY alembic.ini docker-entrypoint.py ./
+#18 DONE 0.1s
+
+#19 exporting to image
+#19 exporting layers
+#19 exporting layers 0.3s done
+#19 exporting manifest sha256:8bfd9dcfa027c56697915a265016bbe6581fe6306019ed10e3b707f35478ca75 0.0s done
+#19 exporting config sha256:242a0eddc66890b53564a9a6e09098fd1280121b19a8ad0f543f564da2da3c25 0.0s done
+#19 exporting attestation manifest sha256:4fcd8b29a0e19a12486b8da6eb4092ab973519d87f3af1932092f80dcd07acb8 0.0s done
+#19 exporting manifest list sha256:c7c9ee68033e5d0ca757379f2992cb92098a623179bdbb29ee996fde9c0ad08d
+#19 exporting manifest list sha256:c7c9ee68033e5d0ca757379f2992cb92098a623179bdbb29ee996fde9c0ad08d 0.0s done
+#19 naming to docker.io/library/relay-audit-09a4fe87:test done
+#19 unpacking to docker.io/library/relay-audit-09a4fe87:test
+#19 unpacking to docker.io/library/relay-audit-09a4fe87:test 0.2s done
+#19 DONE 0.7s
+
+#20 resolving provenance for metadata file
+#20 DONE 0.0s
+ Image relay-audit-09a4fe87:test Built 
+ Network relay-audit-09a4fe87_database Creating 
+ Network relay-audit-09a4fe87_database Created 
+ Network relay-audit-09a4fe87_queue Creating 
+ Network relay-audit-09a4fe87_queue Created 
+ Volume relay-audit-09a4fe87_redis-data Creating 
+ Volume relay-audit-09a4fe87_redis-data Created 
+ Volume relay-audit-09a4fe87_postgres-data Creating 
+ Volume relay-audit-09a4fe87_postgres-data Created 
+ Container relay-audit-09a4fe87-redis-1 Creating 
+ Container relay-audit-09a4fe87-postgres-1 Creating 
+ Container relay-audit-09a4fe87-postgres-1 Created 
+ Container relay-audit-09a4fe87-relay-role-bootstrap-1 Creating 
+ Container relay-audit-09a4fe87-redis-1 Created 
+ Container relay-audit-09a4fe87-relay-role-bootstrap-1 Created 
+ Container relay-audit-09a4fe87-migrate-1 Creating 
+ Container relay-audit-09a4fe87-migrate-1 Created 
+ Container relay-audit-09a4fe87-relay-1 Creating 
+ Container relay-audit-09a4fe87-relay-1 Created 
+ Container relay-audit-09a4fe87-postgres-1 Starting 
+ Container relay-audit-09a4fe87-redis-1 Starting 
+ Container relay-audit-09a4fe87-redis-1 Started 
+ Container relay-audit-09a4fe87-postgres-1 Started 
+ Container relay-audit-09a4fe87-postgres-1 Waiting 
+ Container relay-audit-09a4fe87-postgres-1 Healthy 
+ Container relay-audit-09a4fe87-relay-role-bootstrap-1 Starting 
+ Container relay-audit-09a4fe87-relay-role-bootstrap-1 Started 
+ Container relay-audit-09a4fe87-relay-role-bootstrap-1 Waiting 
+ Container relay-audit-09a4fe87-relay-role-bootstrap-1 Exited 
+ Container relay-audit-09a4fe87-migrate-1 Starting 
+ Container relay-audit-09a4fe87-migrate-1 Started 
+ Container relay-audit-09a4fe87-redis-1 Waiting 
+ Container relay-audit-09a4fe87-migrate-1 Waiting 
+ Container relay-audit-09a4fe87-redis-1 Healthy 
+ Container relay-audit-09a4fe87-migrate-1 Exited 
+ Container relay-audit-09a4fe87-relay-1 Starting 
+ Container relay-audit-09a4fe87-relay-1 Started 
+ Container relay-audit-09a4fe87-migrate-1 Waiting 
+ Container relay-audit-09a4fe87-redis-1 Waiting 
+ Container relay-audit-09a4fe87-postgres-1 Waiting 
+ Container relay-audit-09a4fe87-relay-role-bootstrap-1 Waiting 
+ Container relay-audit-09a4fe87-relay-1 Waiting 
+ Container relay-audit-09a4fe87-migrate-1 Exited 
+ Container relay-audit-09a4fe87-redis-1 Healthy 
+ Container relay-audit-09a4fe87-relay-role-bootstrap-1 Exited 
+ Container relay-audit-09a4fe87-postgres-1 Healthy 
+ Container relay-audit-09a4fe87-relay-1 Healthy 
+ready
+# TYPE relay_claim_total counter
+relay_claim_total 0
+# TYPE relay_lease_expired_total counter
+relay_lease_expired_total 0
+# TYPE relay_stale_claim_rejected_total counter
+relay_stale_claim_rejected_total 0
+# TYPE relay_publish_total counter
+relay_publish_total 0
+# TYPE relay_publish_failure_total counter
+relay_publish_failure_total 0
+# TYPE relay_republish_attempt_total counter
+relay_republish_attempt_total 0
+# TYPE relay_publish_latency_seconds histogram
+relay_publish_latency_seconds_bucket{le="0.1"} 0
+relay_publish_latency_seconds_bucket{le="0.25"} 0
+relay_publish_latency_seconds_bucket{le="0.5"} 0
+relay_publish_latency_seconds_bucket{le="1"} 0
+relay_publish_latency_seconds_bucket{le="2"} 0
+relay_publish_latency_seconds_bucket{le="5"} 0
+relay_publish_latency_seconds_bucket{le="+Inf"} 0
+relay_publish_latency_seconds_count 0
+relay_publish_latency_seconds_sum 0.0
+outbox_pending_count 0
+outbox_publishing_count 0
+outbox_published_count 0
+outbox_failed_count 0
+outbox_oldest_pending_age 0
+
+OK
+ Container relay-audit-09a4fe87-redis-1 Restarting 
+ Container relay-audit-09a4fe87-redis-1 Started 
+ Container relay-audit-09a4fe87-redis-1 Running 
+ Container relay-audit-09a4fe87-postgres-1 Running 
+ Container relay-audit-09a4fe87-relay-1 Running 
+ Container relay-audit-09a4fe87-postgres-1 Waiting 
+ Container relay-audit-09a4fe87-postgres-1 Healthy 
+ Container relay-audit-09a4fe87-relay-role-bootstrap-1 Starting 
+ Container relay-audit-09a4fe87-relay-role-bootstrap-1 Started 
+ Container relay-audit-09a4fe87-relay-role-bootstrap-1 Waiting 
+ Container relay-audit-09a4fe87-relay-role-bootstrap-1 Exited 
+ Container relay-audit-09a4fe87-migrate-1 Starting 
+ Container relay-audit-09a4fe87-migrate-1 Started 
+ Container relay-audit-09a4fe87-migrate-1 Waiting 
+ Container relay-audit-09a4fe87-redis-1 Waiting 
+ Container relay-audit-09a4fe87-redis-1 Healthy 
+ Container relay-audit-09a4fe87-migrate-1 Exited 
+ Container relay-audit-09a4fe87-postgres-1 Waiting 
+ Container relay-audit-09a4fe87-relay-role-bootstrap-1 Waiting 
+ Container relay-audit-09a4fe87-migrate-1 Waiting 
+ Container relay-audit-09a4fe87-relay-1 Waiting 
+ Container relay-audit-09a4fe87-redis-1 Waiting 
+ Container relay-audit-09a4fe87-migrate-1 Exited 
+ Container relay-audit-09a4fe87-postgres-1 Healthy 
+ Container relay-audit-09a4fe87-relay-1 Healthy 
+ Container relay-audit-09a4fe87-relay-role-bootstrap-1 Exited 
+ Container relay-audit-09a4fe87-redis-1 Healthy 
+Isolated Redis restart retained the persistence fixture and Relay is ready.
+NAME                                          IMAGE                                                                                                  COMMAND                  SERVICE                CREATED          STATUS                      PORTS
+relay-audit-09a4fe87-migrate-1                relay-audit-09a4fe87:test                                                                              "python /app/docker-…"   migrate                55 seconds ago   Exited (0) 3 seconds ago    
+relay-audit-09a4fe87-postgres-1               pgvector/pgvector:0.8.6-pg16@sha256:ccc6e83d6e35e931dc7c5def2022729d5a6c370318d099181995567ff1fb4d6b   "docker-entrypoint.s…"   postgres               55 seconds ago   Up 54 seconds (healthy)     5432/tcp
+relay-audit-09a4fe87-redis-1                  redis:8.4.0-alpine@sha256:4eec4565e45aa0b3966554c866bc73211e281b0b3d89fe9a33c982e6faca809d             "docker-entrypoint.s…"   redis                  55 seconds ago   Up 28 seconds (healthy)     6379/tcp
+relay-audit-09a4fe87-relay-1                  relay-audit-09a4fe87:test                                                                              "python /app/docker-…"   relay                  55 seconds ago   Up 41 seconds (healthy)     
+relay-audit-09a4fe87-relay-role-bootstrap-1   pgvector/pgvector:0.8.6-pg16@sha256:ccc6e83d6e35e931dc7c5def2022729d5a6c370318d099181995567ff1fb4d6b   "psql -v ON_ERROR_ST…"   relay-role-bootstrap   55 seconds ago   Exited (0) 26 seconds ago   
+relay-role-bootstrap-1  | GRANT
+relay-1                 | {"timestamp": "2026-12-03T07:34:44.644+00:00", "level": "INFO", "module": "uvicorn.error", "request_id": "-", "message": "Started server process [7]"}
+relay-role-bootstrap-1  | psql:/provision-relay-roles.sql:58: NOTICE:  role "app_migrator" has already been granted membership in role "relay_resolver_owner" by role "postgres"
+relay-role-bootstrap-1  | GRANT ROLE
+relay-role-bootstrap-1  | psql:/provision-relay-roles.sql:59: NOTICE:  schema "dispatch_api" already exists, skipping
+relay-role-bootstrap-1  | CREATE SCHEMA
+migrate-1               | 20261203_10 (head)
+migrate-1               | 20261203_10 (head)
+relay-role-bootstrap-1  | REVOKE
+relay-1                 | {"timestamp": "2026-12-03T07:34:44.647+00:00", "level": "INFO", "module": "uvicorn.error", "request_id": "-", "message": "Waiting for application startup."}
+relay-1                 | {"timestamp": "2026-12-03T07:34:44.647+00:00", "level": "INFO", "module": "uvicorn.error", "request_id": "-", "message": "Application startup complete."}
+relay-role-bootstrap-1  | GRANT
+relay-1                 | {"timestamp": "2026-12-03T07:34:44.648+00:00", "level": "INFO", "module": "uvicorn.error", "request_id": "-", "message": "Uvicorn running on http://0.0.0.0:9091 (Press CTRL+C to quit)"}
+relay-role-bootstrap-1  | COMMIT
+ Container relay-audit-09a4fe87-relay-1 Stopping 
+ Container relay-audit-09a4fe87-relay-1 Stopped 
+ Container relay-audit-09a4fe87-relay-1 Removing 
+ Container relay-audit-09a4fe87-relay-1 Removed 
+ Container relay-audit-09a4fe87-redis-1 Stopping 
+ Container relay-audit-09a4fe87-migrate-1 Stopping 
+ Container relay-audit-09a4fe87-migrate-1 Stopped 
+ Container relay-audit-09a4fe87-migrate-1 Removing 
+ Container relay-audit-09a4fe87-migrate-1 Removed 
+ Container relay-audit-09a4fe87-relay-role-bootstrap-1 Stopping 
+ Container relay-audit-09a4fe87-relay-role-bootstrap-1 Stopped 
+ Container relay-audit-09a4fe87-relay-role-bootstrap-1 Removing 
+ Container relay-audit-09a4fe87-relay-role-bootstrap-1 Removed 
+ Container relay-audit-09a4fe87-postgres-1 Stopping 
+ Container relay-audit-09a4fe87-redis-1 Stopped 
+ Container relay-audit-09a4fe87-redis-1 Removing 
+ Container relay-audit-09a4fe87-redis-1 Removed 
+ Container relay-audit-09a4fe87-postgres-1 Stopped 
+ Container relay-audit-09a4fe87-postgres-1 Removing 
+ Container relay-audit-09a4fe87-postgres-1 Removed 
+ Network relay-audit-09a4fe87_queue Removing 
+ Network relay-audit-09a4fe87_database Removing 
+ Network relay-audit-09a4fe87_queue Removed 
+ Network relay-audit-09a4fe87_database Removed 
+ Image relay-audit-387ea297:test Building 
+#1 [internal] load local bake definitions
+#1 reading from stdin 570B 0.3s done
+#1 DONE 0.3s
+
+#2 [internal] load build definition from Dockerfile
+#2 transferring dockerfile: 766B 0.0s done
+#2 DONE 0.1s
+
+#3 [internal] load metadata for docker.io/library/python:3.13.12-slim-bookworm
+#3 DONE 0.3s
+
+#4 [internal] load metadata for ghcr.io/astral-sh/uv:0.13.12
+#4 DONE 3.2s
+
+#5 [internal] load .dockerignore
+#5 transferring context: 178B 0.0s done
+#5 DONE 0.1s
+
+#6 [internal] load build context
+#6 transferring context: 39.72kB 0.1s done
+#6 DONE 0.2s
+
+#7 [uv 1/1] FROM ghcr.io/astral-sh/uv:0.13.12@sha256:9a080616fc96583cc7014041433121eec66b0e00d255a25b4d9ba81397716fbb
+#7 resolve ghcr.io/astral-sh/uv:0.13.12@sha256:9a080616fc96583cc7014041433121eec66b0e00d255a25b4d9ba81397716fbb 0.2s done
+#7 DONE 0.2s
+
+#8 [build 1/5] FROM docker.io/library/python:3.13.12-slim-bookworm@sha256:a58daefb915e1e03ad48f3ca4df8832065412c5c35cacb9d39f4229184de12b6
+#8 resolve docker.io/library/python:3.13.12-slim-bookworm@sha256:a58daefb915e1e03ad48f3ca4df8832065412c5c35cacb9d39f4229184de12b6 0.2s done
+#8 DONE 0.2s
+
+#9 [build 4/5] COPY pyproject.toml uv.lock ./
+#9 CACHED
+
+#10 [build 5/5] RUN uv sync --locked --no-dev --no-install-project
+#10 CACHED
+
+#11 [stage-2 3/7] WORKDIR /app
+#11 CACHED
+
+#12 [build 2/5] COPY --from=uv /uv /bin/uv
+#12 CACHED
+
+#13 [stage-2 2/7] RUN groupadd -g 10001 app && useradd -u 10001 -g app --no-create-home app     && install -d -o app -g app /app/.celery
+#13 CACHED
+
+#14 [build 3/5] WORKDIR /app
+#14 CACHED
+
+#15 [stage-2 4/7] COPY --from=build /app/.venv /app/.venv
+#15 CACHED
+
+#16 [stage-2 5/7] COPY app ./app
+#16 DONE 0.3s
+
+#17 [stage-2 6/7] COPY migrations ./migrations
+#17 DONE 0.2s
+
+#18 [stage-2 7/7] COPY alembic.ini docker-entrypoint.py ./
+#18 DONE 0.2s
+
+#19 exporting to image
+#19 exporting layers
+#19 exporting layers 0.6s done
+#19 exporting manifest sha256:af8129cf584ee81ef62ce006ac70bf06f8f809c1bd9e96ad6d635bd869317bd3 0.1s done
+#19 exporting config sha256:d3142327e5db38d4014250ca366048fc7848fea9bfac06323257241f6fa40dcf 0.1s done
+#19 exporting attestation manifest sha256:1c6fe26b823996508a0bf5daaf996cf6ec3463bf42e1ceb0b2ba169ec76d5da8 0.1s done
+#19 exporting manifest list sha256:55df48d2d3e55daede701de2acacd6527713fc33c0da1ecfc41a90b5cb596642
+#19 exporting manifest list sha256:55df48d2d3e55daede701de2acacd6527713fc33c0da1ecfc41a90b5cb596642 0.1s done
+#19 naming to docker.io/library/relay-audit-387ea297:test 0.0s done
+#19 unpacking to docker.io/library/relay-audit-387ea297:test
+#19 unpacking to docker.io/library/relay-audit-387ea297:test 0.5s done
+#19 DONE 1.7s
+
+#20 resolving provenance for metadata file
+#20 DONE 0.2s
+ Image relay-audit-387ea297:test Built 
+ Network relay-audit-387ea297_queue Creating 
+ Network relay-audit-387ea297_queue Created 
+ Network relay-audit-387ea297_database Creating 
+ Network relay-audit-387ea297_database Created 
+ Volume relay-audit-387ea297_postgres-data Creating 
+ Volume relay-audit-387ea297_postgres-data Created 
+ Volume relay-audit-387ea297_redis-data Creating 
+ Volume relay-audit-387ea297_redis-data Created 
+ Container relay-audit-387ea297-postgres-1 Creating 
+ Container relay-audit-387ea297-redis-1 Creating 
+ Container relay-audit-387ea297-postgres-1 Created 
+ Container relay-audit-387ea297-relay-role-bootstrap-1 Creating 
+ Container relay-audit-387ea297-redis-1 Created 
+ Container relay-audit-387ea297-relay-role-bootstrap-1 Created 
+ Container relay-audit-387ea297-migrate-1 Creating 
+ Container relay-audit-387ea297-migrate-1 Created 
+ Container relay-audit-387ea297-relay-1 Creating 
+ Container relay-audit-387ea297-relay-1 Created 
+ Container relay-audit-387ea297-postgres-1 Starting 
+ Container relay-audit-387ea297-redis-1 Starting 
+ Container relay-audit-387ea297-redis-1 Started 
+ Container relay-audit-387ea297-postgres-1 Started 
+ Container relay-audit-387ea297-postgres-1 Waiting 
+ Container relay-audit-387ea297-postgres-1 Healthy 
+ Container relay-audit-387ea297-relay-role-bootstrap-1 Starting 
+ Container relay-audit-387ea297-relay-role-bootstrap-1 Started 
+ Container relay-audit-387ea297-relay-role-bootstrap-1 Waiting 
+ Container relay-audit-387ea297-relay-role-bootstrap-1 Exited 
+ Container relay-audit-387ea297-migrate-1 Starting 
+ Container relay-audit-387ea297-migrate-1 Started 
+ Container relay-audit-387ea297-redis-1 Waiting 
+ Container relay-audit-387ea297-migrate-1 Waiting 
+ Container relay-audit-387ea297-redis-1 Healthy 
+ Container relay-audit-387ea297-migrate-1 Exited 
+ Container relay-audit-387ea297-relay-1 Starting 
+ Container relay-audit-387ea297-relay-1 Started 
+ Container relay-audit-387ea297-redis-1 Waiting 
+ Container relay-audit-387ea297-postgres-1 Waiting 
+ Container relay-audit-387ea297-relay-1 Waiting 
+ Container relay-audit-387ea297-relay-role-bootstrap-1 Waiting 
+ Container relay-audit-387ea297-migrate-1 Waiting 
+ Container relay-audit-387ea297-relay-role-bootstrap-1 Exited 
+ Container relay-audit-387ea297-migrate-1 Exited 
+ Container relay-audit-387ea297-redis-1 Healthy 
+ Container relay-audit-387ea297-postgres-1 Healthy 
+ Container relay-audit-387ea297-relay-1 Healthy 
+ready
+# TYPE relay_claim_total counter
+relay_claim_total 0
+# TYPE relay_lease_expired_total counter
+relay_lease_expired_total 0
+# TYPE relay_stale_claim_rejected_total counter
+relay_stale_claim_rejected_total 0
+# TYPE relay_publish_total counter
+relay_publish_total 0
+# TYPE relay_publish_failure_total counter
+relay_publish_failure_total 0
+# TYPE relay_republish_attempt_total counter
+relay_republish_attempt_total 0
+# TYPE relay_publish_latency_seconds histogram
+relay_publish_latency_seconds_bucket{le="0.1"} 0
+relay_publish_latency_seconds_bucket{le="0.25"} 0
+relay_publish_latency_seconds_bucket{le="0.5"} 0
+relay_publish_latency_seconds_bucket{le="1"} 0
+relay_publish_latency_seconds_bucket{le="2"} 0
+relay_publish_latency_seconds_bucket{le="5"} 0
+relay_publish_latency_seconds_bucket{le="+Inf"} 0
+relay_publish_latency_seconds_count 0
+relay_publish_latency_seconds_sum 0.0
+outbox_pending_count 0
+outbox_publishing_count 0
+outbox_published_count 0
+outbox_failed_count 0
+outbox_oldest_pending_age 0
+# TYPE relay_manual_requeue_total counter
+relay_manual_requeue_total 0
+
+OK
+ Container relay-audit-387ea297-redis-1 Restarting 
+ Container relay-audit-387ea297-redis-1 Started 
+ Container relay-audit-387ea297-redis-1 Running 
+ Container relay-audit-387ea297-relay-1 Running 
+ Container relay-audit-387ea297-postgres-1 Running 
+ Container relay-audit-387ea297-postgres-1 Waiting 
+ Container relay-audit-387ea297-postgres-1 Healthy 
+ Container relay-audit-387ea297-relay-role-bootstrap-1 Starting 
+ Container relay-audit-387ea297-relay-role-bootstrap-1 Started 
+ Container relay-audit-387ea297-relay-role-bootstrap-1 Waiting 
+ Container relay-audit-387ea297-relay-role-bootstrap-1 Exited 
+ Container relay-audit-387ea297-migrate-1 Starting 
+ Container relay-audit-387ea297-migrate-1 Started 
+ Container relay-audit-387ea297-redis-1 Waiting 
+ Container relay-audit-387ea297-migrate-1 Waiting 
+ Container relay-audit-387ea297-redis-1 Healthy 
+ Container relay-audit-387ea297-migrate-1 Exited 
+ Container relay-audit-387ea297-relay-role-bootstrap-1 Waiting 
+ Container relay-audit-387ea297-postgres-1 Waiting 
+ Container relay-audit-387ea297-migrate-1 Waiting 
+ Container relay-audit-387ea297-redis-1 Waiting 
+ Container relay-audit-387ea297-relay-1 Waiting 
+ Container relay-audit-387ea297-relay-1 Healthy 
+ Container relay-audit-387ea297-redis-1 Healthy 
+ Container relay-audit-387ea297-migrate-1 Exited 
+ Container relay-audit-387ea297-relay-role-bootstrap-1 Exited 
+ Container relay-audit-387ea297-postgres-1 Healthy 
+Isolated Redis restart retained the persistence fixture and Relay is ready.
+NAME                                          IMAGE                                                                                                  COMMAND                  SERVICE                CREATED              STATUS                        PORTS
+relay-audit-387ea297-migrate-1                relay-audit-387ea297:test                                                                              "python /app/docker-…"   migrate                About a minute ago   Exited (0) 3 seconds ago      
+relay-audit-387ea297-postgres-1               pgvector/pgvector:0.8.6-pg16@sha256:ccc6e83d6e35e931dc7c5def2022729d5a6c370318d099181995567ff1fb4d6b   "docker-entrypoint.s…"   postgres               About a minute ago   Up About a minute (healthy)   5432/tcp
+relay-audit-387ea297-redis-1                  redis:8.4.0-alpine@sha256:4eec4565e45aa0b3966554c866bc73211e281b0b3d89fe9a33c982e6faca809d             "docker-entrypoint.s…"   redis                  About a minute ago   Up 54 seconds (healthy)       6379/tcp
+relay-audit-387ea297-relay-1                  relay-audit-387ea297:test                                                                              "python /app/docker-…"   relay                  About a minute ago   Up About a minute (healthy)   
+relay-audit-387ea297-relay-role-bootstrap-1   pgvector/pgvector:0.8.6-pg16@sha256:ccc6e83d6e35e931dc7c5def2022729d5a6c370318d099181995567ff1fb4d6b   "psql -v ON_ERROR_ST…"   relay-role-bootstrap   About a minute ago   Exited (0) 48 seconds ago     
+migrate-1               | 20261203_11 (head)
+relay-role-bootstrap-1  | GRANT ROLE
+relay-role-bootstrap-1  | psql:/provision-relay-roles.sql:62: NOTICE:  role "app_migrator" has already been granted membership in role "relay_resolver_owner" by role "postgres"
+relay-role-bootstrap-1  | psql:/provision-relay-roles.sql:63: NOTICE:  schema "dispatch_api" already exists, skipping
+relay-1                 | {"timestamp": "2026-12-03T07:58:58.544+00:00", "level": "INFO", "module": "uvicorn.error", "request_id": "-", "message": "Started server process [7]"}
+relay-role-bootstrap-1  | CREATE SCHEMA
+relay-1                 | {"timestamp": "2026-12-03T07:58:58.544+00:00", "level": "INFO", "module": "uvicorn.error", "request_id": "-", "message": "Waiting for application startup."}
+relay-role-bootstrap-1  | REVOKE
+relay-1                 | {"timestamp": "2026-12-03T07:58:58.546+00:00", "level": "INFO", "module": "uvicorn.error", "request_id": "-", "message": "Application startup complete."}
+migrate-1               | 20261203_11 (head)
+relay-1                 | {"timestamp": "2026-12-03T07:58:58.547+00:00", "level": "INFO", "module": "uvicorn.error", "request_id": "-", "message": "Uvicorn running on http://0.0.0.0:9091 (Press CTRL+C to quit)"}
+relay-role-bootstrap-1  | GRANT
+relay-role-bootstrap-1  | GRANT
+relay-1                 | {"timestamp": "2026-12-03T07:59:13.774+00:00", "level": "WARNING", "module": "app.harness.relay_runner", "request_id": "-", "message": "relay_probe_failed", "error_code": "BROKER_PROBE_FAILED"}
+relay-role-bootstrap-1  | COMMIT
+ Container relay-audit-387ea297-relay-1 Stopping 
+ Container relay-audit-387ea297-relay-1 Stopped 
+ Container relay-audit-387ea297-relay-1 Removing 
+ Container relay-audit-387ea297-relay-1 Removed 
+ Container relay-audit-387ea297-redis-1 Stopping 
+ Container relay-audit-387ea297-migrate-1 Stopping 
+ Container relay-audit-387ea297-migrate-1 Stopped 
+ Container relay-audit-387ea297-migrate-1 Removing 
+ Container relay-audit-387ea297-migrate-1 Removed 
+ Container relay-audit-387ea297-relay-role-bootstrap-1 Stopping 
+ Container relay-audit-387ea297-relay-role-bootstrap-1 Stopped 
+ Container relay-audit-387ea297-relay-role-bootstrap-1 Removing 
+ Container relay-audit-387ea297-relay-role-bootstrap-1 Removed 
+ Container relay-audit-387ea297-postgres-1 Stopping 
+ Container relay-audit-387ea297-redis-1 Stopped 
+ Container relay-audit-387ea297-redis-1 Removing 
+ Container relay-audit-387ea297-redis-1 Removed 
+ Container relay-audit-387ea297-postgres-1 Stopped 
+ Container relay-audit-387ea297-postgres-1 Removing 
+ Container relay-audit-387ea297-postgres-1 Removed 
+ Network relay-audit-387ea297_database Removing 
+ Network relay-audit-387ea297_queue Removing 
+ Network relay-audit-387ea297_queue Removed 
+ Network relay-audit-387ea297_database Removed 

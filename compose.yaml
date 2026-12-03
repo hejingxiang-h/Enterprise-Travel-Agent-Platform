@@ -123,6 +123,47 @@ services:
       interval: 5s
       timeout: 5s
       retries: 12
+  relay-role-bootstrap:
+    image: pgvector/pgvector:0.8.6-pg16@sha256:ccc6e83d6e35e931dc7c5def2022729d5a6c370318d099181995567ff1fb4d6b
+    environment:
+      PGHOST: postgres
+      PGUSER: postgres
+      PGDATABASE: ${COMPOSE_DB_NAME:-travel}
+      PGPASSWORD: ${COMPOSE_POSTGRES_PASSWORD:?Set COMPOSE_POSTGRES_PASSWORD in .env}
+      COMPOSE_RELAY_DB_PASSWORD: ${COMPOSE_RELAY_DB_PASSWORD:-}
+    entrypoint: ["psql", "-v", "ON_ERROR_STOP=1", "-f", "/provision-relay-roles.sql"]
+    command: []
+    volumes:
+      - ./deploy/compose/provision-relay-roles.sql:/provision-relay-roles.sql:ro
+    networks: [database]
+    depends_on:
+      postgres: {condition: service_healthy}
+    restart: "no"
+  relay:
+    <<: *backend-image
+    profiles: [relay-test]
+    environment:
+      <<: *redis-environment
+      COMPOSE_DB_NAME: ${COMPOSE_DB_NAME:-travel}
+      COMPOSE_RELAY_DB_PASSWORD: ${COMPOSE_RELAY_DB_PASSWORD:-}
+      RELAY_ISOLATED_TEST: "true"
+      RELAY_BACKLOG_ROWS: ${RELAY_BACKLOG_ROWS:-}
+      RELAY_BACKLOG_SECONDS: ${RELAY_BACKLOG_SECONDS:-}
+    command: ["python", "-m", "app.harness.relay_main"]
+    stop_grace_period: 35s
+    networks: [database, queue]
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+      redis: {condition: service_healthy}
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "from urllib.request import urlopen; urlopen('http://127.0.0.1:9091/ready', timeout=2).close()"
+      interval: 5s
+      timeout: 3s
+      retries: 10
   migrate:
     <<: *backend-image
     environment:
@@ -131,7 +172,7 @@ services:
     command: ["sh", "-ec", "alembic upgrade head && alembic current"]
     networks: [database]
     depends_on:
-      postgres: {condition: service_healthy}
+      relay-role-bootstrap: {condition: service_completed_successfully}
     restart: "no"
 
 networks:

@@ -1,0 +1,67 @@
+-- 由部署管理员在目标 PostgreSQL 数据库执行。未设置密码时只预建角色，不启用新凭据。
+-- psql -v ON_ERROR_STOP=1 -f deploy/compose/provision-relay-roles.sql
+\getenv relay_password COMPOSE_RELAY_DB_PASSWORD
+\if :{?relay_password}
+\else
+\set relay_password ''
+\endif
+
+BEGIN;
+DO $roles$
+BEGIN
+    IF NOT EXISTS (SELECT 1 FROM pg_catalog.pg_roles WHERE rolname = 'relay_function_owner') THEN
+        CREATE ROLE relay_function_owner NOLOGIN NOSUPERUSER NOBYPASSRLS NOCREATEROLE
+            NOCREATEDB NOREPLICATION;
+    END IF;
+    IF NOT EXISTS (SELECT 1 FROM pg_catalog.pg_roles WHERE rolname = 'relay_service') THEN
+        CREATE ROLE relay_service LOGIN NOSUPERUSER NOBYPASSRLS NOCREATEROLE
+            NOCREATEDB NOREPLICATION NOINHERIT;
+    END IF;
+    IF NOT EXISTS (SELECT 1 FROM pg_catalog.pg_roles WHERE rolname = 'relay_resolver_owner') THEN
+        CREATE ROLE relay_resolver_owner NOLOGIN NOSUPERUSER NOBYPASSRLS NOCREATEROLE
+            NOCREATEDB NOREPLICATION;
+    END IF;
+    IF NOT EXISTS (SELECT 1 FROM pg_catalog.pg_roles WHERE rolname = 'worker_dispatch_service') THEN
+        CREATE ROLE worker_dispatch_service LOGIN NOSUPERUSER NOBYPASSRLS NOCREATEROLE
+            NOCREATEDB NOREPLICATION NOINHERIT;
+    END IF;
+    IF NOT EXISTS (SELECT 1 FROM pg_catalog.pg_roles WHERE rolname = 'dispatch_operator') THEN
+        CREATE ROLE dispatch_operator NOLOGIN NOSUPERUSER NOBYPASSRLS NOCREATEROLE
+            NOCREATEDB NOREPLICATION;
+    END IF;
+    IF EXISTS (
+        SELECT 1 FROM pg_catalog.pg_roles
+        WHERE rolname IN (
+            'relay_function_owner', 'relay_service', 'relay_resolver_owner',
+            'worker_dispatch_service', 'dispatch_operator')
+          AND (rolsuper OR rolbypassrls OR rolcreaterole OR rolcreatedb OR rolreplication
+              OR rolcanlogin <> (rolname IN ('relay_service', 'worker_dispatch_service')))
+    ) THEN
+        RAISE EXCEPTION 'Existing roles do not meet Relay privilege requirements';
+    END IF;
+    IF EXISTS (
+        SELECT 1 FROM pg_catalog.pg_namespace
+        WHERE (nspname = 'relay_api' AND nspowner <> 'relay_function_owner'::regrole)
+           OR (nspname = 'dispatch_api' AND nspowner <> 'relay_resolver_owner'::regrole)
+    ) THEN
+        RAISE EXCEPTION 'Unexpected relay_api schema owner';
+    END IF;
+END;
+$roles$;
+SELECT nullif(:'relay_password', '') IS NOT NULL AS set_relay_password \gset
+\if :set_relay_password
+ALTER ROLE relay_service PASSWORD :'relay_password';
+\endif
+GRANT USAGE ON SCHEMA public TO relay_function_owner;
+-- 迁移角色只需 SET ROLE 管理专用函数。禁止无意继承跨租户策略。
+GRANT relay_function_owner TO app_migrator WITH INHERIT FALSE, SET TRUE;
+CREATE SCHEMA IF NOT EXISTS relay_api AUTHORIZATION relay_function_owner;
+REVOKE ALL ON SCHEMA relay_api FROM PUBLIC;
+GRANT USAGE ON SCHEMA relay_api TO relay_service;
+GRANT USAGE ON SCHEMA public TO relay_resolver_owner;
+GRANT relay_resolver_owner TO app_migrator WITH INHERIT FALSE, SET TRUE;
+CREATE SCHEMA IF NOT EXISTS dispatch_api AUTHORIZATION relay_resolver_owner;
+REVOKE ALL ON SCHEMA dispatch_api FROM PUBLIC;
+GRANT USAGE ON SCHEMA dispatch_api TO worker_dispatch_service;
+GRANT USAGE ON SCHEMA dispatch_api TO dispatch_operator;
+COMMIT;

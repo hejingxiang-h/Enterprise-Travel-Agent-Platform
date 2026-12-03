@@ -24,6 +24,15 @@ def main() -> None:
         ):
             os.environ[variable] = f"redis://:{quote(password, safe='')}@redis:6379/{index}"
 
+    # Relay 使用独立登录身份。缺少专用密码时保持未配置，不回退到其他连接串。
+    if password := os.environ.pop("COMPOSE_RELAY_DB_PASSWORD", None):
+        database = quote(os.environ["COMPOSE_DB_NAME"], safe="")
+        os.environ["RELAY_DATABASE_URL"] = (
+            f"postgresql+asyncpg://relay_service:{quote(password, safe='')}@postgres/{database}"
+        )
+        if broker := os.environ.pop("CELERY_BROKER_URL", None):
+            os.environ["RELAY_BROKER_URL"] = broker
+
     os.execvp(sys.argv[1], sys.argv[1:])
 
 
