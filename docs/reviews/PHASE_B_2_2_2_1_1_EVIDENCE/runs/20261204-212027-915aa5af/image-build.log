@@ -1,0 +1,47 @@
+#0 building with "desktop-linux" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 30B 0.1s
+#1 transferring dockerfile: 169B 0.1s done
+#1 DONE 0.2s
+
+#2 [internal] load metadata for docker.io/library/enterprise-travel-backend:2.6
+#2 DONE 0.5s
+
+#3 [internal] load .dockerignore
+#3 transferring context: 178B 0.0s done
+#3 DONE 0.1s
+
+#4 [internal] load build context
+#4 transferring context: 200.54kB 0.4s done
+#4 DONE 0.5s
+
+#5 [1/4] FROM docker.io/library/enterprise-travel-backend:2.6@sha256:3811f6265f6ce8772f1ff1894240196db85c6a3a531f32ceef814351105d5434
+#5 resolve docker.io/library/enterprise-travel-backend:2.6@sha256:3811f6265f6ce8772f1ff1894240196db85c6a3a531f32ceef814351105d5434 0.2s done
+#5 DONE 0.5s
+
+#6 [2/4] COPY app /app/app
+#6 DONE 0.5s
+
+#7 [3/4] COPY migrations /app/migrations
+#7 DONE 0.3s
+
+#8 [4/4] COPY alembic.ini docker-entrypoint.py /app/
+#8 DONE 0.2s
+
+#9 exporting to image
+#9 exporting layers
+#9 exporting layers 0.7s done
+#9 exporting manifest sha256:66b012f82e4091640785d787678b4e8096157738b2f143252cbbca060b005855
+#9 exporting manifest sha256:66b012f82e4091640785d787678b4e8096157738b2f143252cbbca060b005855 0.2s done
+#9 exporting config sha256:a8748726d87697c03b664451c1cf7923ae7028b0cc76b4ef53313363cfddfc9a
+#9 exporting config sha256:a8748726d87697c03b664451c1cf7923ae7028b0cc76b4ef53313363cfddfc9a 0.2s done
+#9 exporting attestation manifest sha256:308af0af22a28a4f1d1aa2928d40b386a9358b51e5c121898a541bc72c327184
+#9 exporting attestation manifest sha256:308af0af22a28a4f1d1aa2928d40b386a9358b51e5c121898a541bc72c327184 0.1s done
+#9 exporting manifest list sha256:72917766c59e7af756f8ac3846fb398686716ae895b3058880df0806a6b16f55
+#9 exporting manifest list sha256:72917766c59e7af756f8ac3846fb398686716ae895b3058880df0806a6b16f55 0.1s done
+#9 naming to docker.io/library/enterprise-travel-runtime-audit:20261204-212027-915aa5af
+#9 naming to docker.io/library/enterprise-travel-runtime-audit:20261204-212027-915aa5af 0.0s done
+#9 unpacking to docker.io/library/enterprise-travel-runtime-audit:20261204-212027-915aa5af
+#9 unpacking to docker.io/library/enterprise-travel-runtime-audit:20261204-212027-915aa5af 0.8s done
+#9 DONE 2.7s

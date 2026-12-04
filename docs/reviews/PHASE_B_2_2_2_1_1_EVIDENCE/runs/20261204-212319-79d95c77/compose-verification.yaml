@@ -1,0 +1,13 @@
+services:
+  backend:
+    image: enterprise-travel-runtime-audit:20261204-212319-79d95c77
+  worker:
+    image: enterprise-travel-runtime-audit:20261204-212319-79d95c77
+  beat:
+    image: enterprise-travel-runtime-audit:20261204-212319-79d95c77
+    environment:
+      CELERY_HEALTH_INTERVAL: "3"
+  relay:
+    image: enterprise-travel-runtime-audit:20261204-212319-79d95c77
+  migrate:
+    image: enterprise-travel-runtime-audit:20261204-212319-79d95c77

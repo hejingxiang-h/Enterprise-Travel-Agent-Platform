@@ -28,6 +28,8 @@ def worker_app() -> Celery:
         Settings(
             _env_file=None,
             app_env="test",
+            database_url=None,
+            database_migration_url=None,
             redis_url=SecretStr("redis://:test-password@127.0.0.1:56379/0"),
             celery_broker_url=SecretStr("redis://127.0.0.1:56379/1"),
             celery_result_backend=SecretStr("redis://127.0.0.1:56379/2"),

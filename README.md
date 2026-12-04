@@ -4,7 +4,7 @@
 
 ## 当前状态
 
-**阶段 3.3-C.3.2-B.2.2.2 Attempt 只读接口及 Migration 18 已通过人工验收。** 全量 Pytest 172 项通过，真实 PostgreSQL Attempt 专项 1 项通过。V3 FINAL 写入设计评审有条件通过，写入实施待审批。 [只读验收报告](docs/reviews/PHASE3_3_C_3_2_B_2_2_2_ATTEMPT_READ_REVIEW.md) · [V3 FINAL](docs/reviews/PHASE3_3_C_3_2_B_2_2_2_WRITE_CONTRACT_V3_FINAL.md)
+**阶段 B.2.2.2-1.1 普通 Worker 凭据隔离已通过独立部署验证。** PostgreSQL 专项 16 项通过，后端回归 182 项通过，16 项因禁止降级标记为 NOT_RUN。生产认证与成员关系仍待接入，旧部署凭据轮换待审批。 [安全评审](docs/reviews/PHASE_B_2_2_2_1_1_RUNTIME_SECURITY_REVIEW.md)
 
 ## Docker Compose 本地启动
 
@@ -102,6 +102,16 @@ Beat 默认每 60 秒投递一次只读 `system.health_check`，结果默认保�
 ## 阶段更新日志
 
 按阶段从新到旧记录已交付的内容。后续计划见[开发路线图](docs/DEVELOPMENT_ROADMAP.md)。
+
+### 阶段 B.2.2.2-1.1 · Worker 运行时安全加固
+
+- 普通 Celery Worker 移除 app_runtime 和迁移凭据，网络仅连接 Redis 队列；FastAPI 与 Relay 保留各自的数据库身份。
+- 独立 Compose 验证 Worker、FastAPI、Relay 和 Beat，后端回归 182 项通过，16 项降级相关用例保留为 NOT_RUN。 [安全评审](docs/reviews/PHASE_B_2_2_2_1_1_RUNTIME_SECURITY_REVIEW.md) · [评审 ZIP](PHASE_B_2_2_2_1_1_RUNTIME_SECURITY_REVIEW_PACKAGE.zip)
+
+
+### 阶段 B.2.2.2-1 · PostgreSQL 工程基线
+
+- 在隔离 PostgreSQL 验证 Migration 18、真实角色、RLS、三个 Attempt 读接口、双连接锁和连接池租户上下文。最终专项 15 项通过，后端回归 171 项通过，16 项 NOT_RUN。 [基线报告](docs/reviews/PHASE_B_2_2_2_1_POSTGRESQL_BASELINE_REVIEW.md) · [评审 ZIP](PHASE_B_2_2_2_1_POSTGRESQL_BASELINE_FINAL_PACKAGE.zip)
 
 ### 阶段 3.3-C.3.2-B.2.2.2 · Attempt 只读仓储与写入契约
 

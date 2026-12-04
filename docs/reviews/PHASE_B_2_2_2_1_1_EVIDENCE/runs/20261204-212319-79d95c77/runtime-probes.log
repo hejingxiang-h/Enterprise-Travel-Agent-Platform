@@ -1,0 +1,17 @@
+worker Docker Env: database_absent=true; queue_only=true; approved_mounts_only=true
+beat Docker Env: database_absent=true; queue_only=true; approved_mounts_only=true
+ALTER ROLE
+INSERT 0 1
+INSERT 0 1
+INSERT 0 1
+INSERT 0 1
+INSERT 0 1
+PROCESS role=worker matching_processes=3 db_env_absent
+WORKER postgres_service_dns_unavailable
+WORKER defaults_have_no_database; redis_task=SUCCESS; legacy_probe_flag_enabled
+PROCESS role=beat matching_processes=1 db_env_absent
+BEAT running; Redis available; database config absent
+RELAY configured_role=relay_service ready=200
+BACKEND ready=200 unauthenticated_tasks=401 actual_role=app_runtime trusted_task=read
+DISPATCH actual_role=worker_dispatch_service task_select_and_set_role_denied=42501
+POSTGRES actual relay_service session present

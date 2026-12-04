@@ -1,0 +1,41 @@
+#0 building with "desktop-linux" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 169B 0.1s done
+#1 DONE 0.1s
+
+#2 [internal] load metadata for docker.io/library/enterprise-travel-backend:2.6
+#2 DONE 0.2s
+
+#3 [internal] load .dockerignore
+#3 transferring context: 178B 0.0s done
+#3 DONE 0.1s
+
+#4 [internal] load build context
+#4 transferring context: 5.55kB 0.1s done
+#4 DONE 0.1s
+
+#5 [1/4] FROM docker.io/library/enterprise-travel-backend:2.6@sha256:3811f6265f6ce8772f1ff1894240196db85c6a3a531f32ceef814351105d5434
+#5 resolve docker.io/library/enterprise-travel-backend:2.6@sha256:3811f6265f6ce8772f1ff1894240196db85c6a3a531f32ceef814351105d5434
+#5 resolve docker.io/library/enterprise-travel-backend:2.6@sha256:3811f6265f6ce8772f1ff1894240196db85c6a3a531f32ceef814351105d5434 0.1s done
+#5 DONE 0.1s
+
+#6 [2/4] COPY app /app/app
+#6 CACHED
+
+#7 [3/4] COPY migrations /app/migrations
+#7 CACHED
+
+#8 [4/4] COPY alembic.ini docker-entrypoint.py /app/
+#8 CACHED
+
+#9 exporting to image
+#9 exporting layers 0.0s done
+#9 exporting manifest sha256:66b012f82e4091640785d787678b4e8096157738b2f143252cbbca060b005855 0.0s done
+#9 exporting config sha256:a8748726d87697c03b664451c1cf7923ae7028b0cc76b4ef53313363cfddfc9a 0.0s done
+#9 exporting attestation manifest sha256:fecda10b632f86d3ddc41f493a4388ceece8186cd8e0807a4a33e0ba8b9690d4 0.1s done
+#9 exporting manifest list sha256:26c69422893f45bf93db7b4c2016cb582301284abffcc1dc8a979d18cb0b4660
+#9 exporting manifest list sha256:26c69422893f45bf93db7b4c2016cb582301284abffcc1dc8a979d18cb0b4660 0.1s done
+#9 naming to docker.io/library/enterprise-travel-runtime-audit:20261204-212319-79d95c77 0.0s done
+#9 unpacking to docker.io/library/enterprise-travel-runtime-audit:20261204-212319-79d95c77 0.1s done
+#9 DONE 0.7s

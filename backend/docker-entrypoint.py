@@ -4,9 +4,41 @@ import os
 import sys
 from urllib.parse import quote
 
+_DATABASE_ENV = frozenset(
+    {
+        "DATABASE_URL",
+        "DATABASE_MIGRATION_URL",
+        "RELAY_DATABASE_URL",
+        "WORKER_ENTRY_DATABASE_URL",
+        "COMPOSE_APP_RUNTIME_PASSWORD",
+        "COMPOSE_APP_MIGRATOR_PASSWORD",
+        "COMPOSE_POSTGRES_PASSWORD",
+        "COMPOSE_RELAY_DB_PASSWORD",
+        "POSTGRES_PASSWORD",
+        "POSTGRES_PASSWORD_FILE",
+        "PGPASSWORD",
+        "PGPASSFILE",
+        "PGSERVICE",
+        "PGSERVICEFILE",
+    }
+)
+
 
 def main() -> None:
     """仅在提供对应容器凭据时设置连接串。"""
+    args = sys.argv[1:]
+    worker_command = args[:3] in (
+        ["python", "-m", "app.workers"],
+        ["python", "-m", "app.workers.deployment_health"],
+    )
+    if worker_command or os.environ.get("COMPOSE_DATABASE_DISABLED") == "true":
+        # 配置错误时拒绝启动，避免只清理子进程而容器仍保存数据库凭据。
+        if any(
+            name.upper() in _DATABASE_ENV
+            or (name.upper().endswith("_FILE") and name.upper()[:-5] in _DATABASE_ENV)
+            for name in os.environ
+        ):
+            raise SystemExit("Database credentials are forbidden in the Redis-only service")
     for role, variable in (
         ("app_runtime", "DATABASE_URL"),
         ("app_migrator", "DATABASE_MIGRATION_URL"),

@@ -11,7 +11,9 @@ HEALTH_TASK = "system.health_check"
 
 def create_celery_app(settings: Settings | None = None) -> Celery:
     """创建使用 Redis 的 Celery 应用，导入 FastAPI 时不会启动后台进程。"""
-    settings = settings if settings is not None else Settings()
+    settings = settings if settings is not None else Settings(_env_file=None)
+    if settings.database_url is not None or settings.database_migration_url is not None:
+        raise ValueError("Redis-only Celery requires no PostgreSQL credentials")
     if settings.redis_url is None:
         raise ValueError("REDIS_URL is required by system.health_check")
     if settings.celery_broker_url is None or settings.celery_result_backend is None:

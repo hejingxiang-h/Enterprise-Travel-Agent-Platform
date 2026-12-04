@@ -16,7 +16,8 @@ def main() -> None:
         raise SystemExit("Usage: python -m app.workers {worker|beat} [options]")
     if arguments[0] == "beat":
         Path(".celery").mkdir(exist_ok=True)
-    settings = Settings()
+    # 普通 Worker 与 Beat 只接受进程的 Redis 配置，不自动加载共享 .env。
+    settings = Settings(_env_file=None)
 
     @setup_logging.connect(weak=False)
     def setup_worker_logging(**_: object) -> None:

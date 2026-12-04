@@ -1,0 +1,15 @@
+worker Docker Env: database_absent=true; queue_only=true; approved_mounts_only=true
+beat Docker Env: database_absent=true; queue_only=true; approved_mounts_only=true
+ALTER ROLE
+INSERT 0 1
+INSERT 0 1
+INSERT 0 1
+INSERT 0 1
+INSERT 0 1
+PROCESS role=worker matching_processes=4 db_env_absent
+Traceback (most recent call last):
+  File "<stdin>", line 177, in <module>
+  File "<stdin>", line 75, in check_redis_service
+  File "/app/app/workers/celery_app.py", line 18, in create_celery_app
+    raise ValueError("REDIS_URL is required by system.health_check")
+ValueError: REDIS_URL is required by system.health_check

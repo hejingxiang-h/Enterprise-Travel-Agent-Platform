@@ -1,0 +1,17 @@
+docker build audited repository sources over cached runtime dependencies | exit=0
+docker compose config --quiet | exit=0
+docker compose up --wait backend worker beat relay plus dependencies | exit=0
+docker compose ps -a | exit=0
+docker compose ps -q worker | exit=0
+docker inspect worker keys only | exit=0
+docker inspect worker network names | exit=0
+docker inspect worker mount destinations | exit=0
+docker compose ps -q beat | exit=0
+docker inspect beat keys only | exit=0
+docker inspect beat network names | exit=0
+docker inspect beat mount destinations | exit=0
+isolated fixtures and existing dispatch LOGIN ephemeral password | exit=0
+docker compose exec worker live probe | exit=1
+docker compose down --volumes (unique isolated project only) | exit=0
+Docker container cleanup verification | exit=0
+Docker volume cleanup verification | exit=0

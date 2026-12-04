@@ -1,0 +1,87 @@
+ Network travel-runtime-audit-20261204-212319-79d95c77_web Creating 
+ Network travel-runtime-audit-20261204-212319-79d95c77_web Created 
+ Network travel-runtime-audit-20261204-212319-79d95c77_queue Creating 
+ Network travel-runtime-audit-20261204-212319-79d95c77_queue Created 
+ Network travel-runtime-audit-20261204-212319-79d95c77_database Creating 
+ Network travel-runtime-audit-20261204-212319-79d95c77_database Created 
+ Volume travel-runtime-audit-20261204-212319-79d95c77_beat-data Creating 
+ Volume travel-runtime-audit-20261204-212319-79d95c77_beat-data Created 
+ Volume travel-runtime-audit-20261204-212319-79d95c77_redis-data Creating 
+ Volume travel-runtime-audit-20261204-212319-79d95c77_redis-data Created 
+ Volume travel-runtime-audit-20261204-212319-79d95c77_postgres-data Creating 
+ Volume travel-runtime-audit-20261204-212319-79d95c77_postgres-data Created 
+ Container travel-runtime-audit-20261204-212319-79d95c77-postgres-1 Creating 
+ Container travel-runtime-audit-20261204-212319-79d95c77-redis-1 Creating 
+ Container travel-runtime-audit-20261204-212319-79d95c77-postgres-1 Created 
+ Container travel-runtime-audit-20261204-212319-79d95c77-relay-role-bootstrap-1 Creating 
+ Container travel-runtime-audit-20261204-212319-79d95c77-redis-1 Created 
+ Container travel-runtime-audit-20261204-212319-79d95c77-worker-1 Creating 
+ Container travel-runtime-audit-20261204-212319-79d95c77-relay-role-bootstrap-1 Created 
+ Container travel-runtime-audit-20261204-212319-79d95c77-migrate-1 Creating 
+ Container travel-runtime-audit-20261204-212319-79d95c77-worker-1 Created 
+ Container travel-runtime-audit-20261204-212319-79d95c77-beat-1 Creating 
+ Container travel-runtime-audit-20261204-212319-79d95c77-migrate-1 Created 
+ Container travel-runtime-audit-20261204-212319-79d95c77-relay-1 Creating 
+ Container travel-runtime-audit-20261204-212319-79d95c77-backend-1 Creating 
+ Container travel-runtime-audit-20261204-212319-79d95c77-beat-1 Created 
+ Container travel-runtime-audit-20261204-212319-79d95c77-backend-1 Created 
+ Container travel-runtime-audit-20261204-212319-79d95c77-relay-1 Created 
+ Container travel-runtime-audit-20261204-212319-79d95c77-postgres-1 Starting 
+ Container travel-runtime-audit-20261204-212319-79d95c77-redis-1 Starting 
+ Container travel-runtime-audit-20261204-212319-79d95c77-redis-1 Started 
+ Container travel-runtime-audit-20261204-212319-79d95c77-redis-1 Waiting 
+ Container travel-runtime-audit-20261204-212319-79d95c77-postgres-1 Started 
+ Container travel-runtime-audit-20261204-212319-79d95c77-postgres-1 Waiting 
+ Container travel-runtime-audit-20261204-212319-79d95c77-redis-1 Healthy 
+ Container travel-runtime-audit-20261204-212319-79d95c77-worker-1 Starting 
+ Container travel-runtime-audit-20261204-212319-79d95c77-worker-1 Started 
+ Container travel-runtime-audit-20261204-212319-79d95c77-redis-1 Waiting 
+ Container travel-runtime-audit-20261204-212319-79d95c77-worker-1 Waiting 
+ Container travel-runtime-audit-20261204-212319-79d95c77-redis-1 Healthy 
+ Container travel-runtime-audit-20261204-212319-79d95c77-postgres-1 Healthy 
+ Container travel-runtime-audit-20261204-212319-79d95c77-relay-role-bootstrap-1 Starting 
+ Container travel-runtime-audit-20261204-212319-79d95c77-relay-role-bootstrap-1 Started 
+ Container travel-runtime-audit-20261204-212319-79d95c77-relay-role-bootstrap-1 Waiting 
+ Container travel-runtime-audit-20261204-212319-79d95c77-relay-role-bootstrap-1 Exited 
+ Container travel-runtime-audit-20261204-212319-79d95c77-migrate-1 Starting 
+ Container travel-runtime-audit-20261204-212319-79d95c77-migrate-1 Started 
+ Container travel-runtime-audit-20261204-212319-79d95c77-migrate-1 Waiting 
+ Container travel-runtime-audit-20261204-212319-79d95c77-redis-1 Waiting 
+ Container travel-runtime-audit-20261204-212319-79d95c77-redis-1 Waiting 
+ Container travel-runtime-audit-20261204-212319-79d95c77-migrate-1 Waiting 
+ Container travel-runtime-audit-20261204-212319-79d95c77-redis-1 Healthy 
+ Container travel-runtime-audit-20261204-212319-79d95c77-redis-1 Healthy 
+ Container travel-runtime-audit-20261204-212319-79d95c77-worker-1 Healthy 
+ Container travel-runtime-audit-20261204-212319-79d95c77-beat-1 Starting 
+ Container travel-runtime-audit-20261204-212319-79d95c77-beat-1 Started 
+ Container travel-runtime-audit-20261204-212319-79d95c77-migrate-1 Exited 
+ Container travel-runtime-audit-20261204-212319-79d95c77-relay-1 Starting 
+ Container travel-runtime-audit-20261204-212319-79d95c77-migrate-1 Exited 
+ Container travel-runtime-audit-20261204-212319-79d95c77-backend-1 Starting 
+ Container travel-runtime-audit-20261204-212319-79d95c77-relay-1 Started 
+ Container travel-runtime-audit-20261204-212319-79d95c77-backend-1 Started 
+ Container travel-runtime-audit-20261204-212319-79d95c77-backend-1 Waiting 
+ Container travel-runtime-audit-20261204-212319-79d95c77-relay-role-bootstrap-1 Waiting 
+ Container travel-runtime-audit-20261204-212319-79d95c77-worker-1 Waiting 
+ Container travel-runtime-audit-20261204-212319-79d95c77-beat-1 Waiting 
+ Container travel-runtime-audit-20261204-212319-79d95c77-redis-1 Waiting 
+ Container travel-runtime-audit-20261204-212319-79d95c77-postgres-1 Waiting 
+ Container travel-runtime-audit-20261204-212319-79d95c77-relay-1 Waiting 
+ Container travel-runtime-audit-20261204-212319-79d95c77-migrate-1 Waiting 
+ Container travel-runtime-audit-20261204-212319-79d95c77-postgres-1 Healthy 
+ Container travel-runtime-audit-20261204-212319-79d95c77-worker-1 Healthy 
+ Container travel-runtime-audit-20261204-212319-79d95c77-migrate-1 Exited 
+ Container travel-runtime-audit-20261204-212319-79d95c77-relay-role-bootstrap-1 Exited 
+ Container travel-runtime-audit-20261204-212319-79d95c77-redis-1 Healthy 
+ Container travel-runtime-audit-20261204-212319-79d95c77-beat-1 Healthy 
+ Container travel-runtime-audit-20261204-212319-79d95c77-backend-1 Healthy 
+ Container travel-runtime-audit-20261204-212319-79d95c77-relay-1 Healthy 
+NAME                                                                   IMAGE                                                                                                  COMMAND                  SERVICE                CREATED          STATUS                      PORTS
+travel-runtime-audit-20261204-212319-79d95c77-backend-1                enterprise-travel-runtime-audit:20261204-212319-79d95c77                                               "python /app/docker-…"   backend                57 seconds ago   Up 21 seconds (healthy)     
+travel-runtime-audit-20261204-212319-79d95c77-beat-1                   enterprise-travel-runtime-audit:20261204-212319-79d95c77                                               "python /app/docker-…"   beat                   58 seconds ago   Up 31 seconds (healthy)     
+travel-runtime-audit-20261204-212319-79d95c77-migrate-1                enterprise-travel-runtime-audit:20261204-212319-79d95c77                                               "python /app/docker-…"   migrate                58 seconds ago   Exited (0) 22 seconds ago   
+travel-runtime-audit-20261204-212319-79d95c77-postgres-1               pgvector/pgvector:0.8.6-pg16@sha256:ccc6e83d6e35e931dc7c5def2022729d5a6c370318d099181995567ff1fb4d6b   "docker-entrypoint.s…"   postgres               59 seconds ago   Up 54 seconds (healthy)     5432/tcp
+travel-runtime-audit-20261204-212319-79d95c77-redis-1                  redis:8.4.0-alpine@sha256:4eec4565e45aa0b3966554c866bc73211e281b0b3d89fe9a33c982e6faca809d             "docker-entrypoint.s…"   redis                  59 seconds ago   Up 54 seconds (healthy)     6379/tcp
+travel-runtime-audit-20261204-212319-79d95c77-relay-1                  enterprise-travel-runtime-audit:20261204-212319-79d95c77                                               "python /app/docker-…"   relay                  55 seconds ago   Up 21 seconds (healthy)     
+travel-runtime-audit-20261204-212319-79d95c77-relay-role-bootstrap-1   pgvector/pgvector:0.8.6-pg16@sha256:ccc6e83d6e35e931dc7c5def2022729d5a6c370318d099181995567ff1fb4d6b   "psql -v ON_ERROR_ST…"   relay-role-bootstrap   59 seconds ago   Exited (0) 42 seconds ago   
+travel-runtime-audit-20261204-212319-79d95c77-worker-1                 enterprise-travel-runtime-audit:20261204-212319-79d95c77                                               "python /app/docker-…"   worker                 59 seconds ago   Up 50 seconds (healthy)     

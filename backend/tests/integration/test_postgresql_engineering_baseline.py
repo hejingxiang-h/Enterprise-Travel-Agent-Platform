@@ -762,3 +762,12 @@ async def test_http_identity_and_single_connection_rollback_isolation(baseline_t
         print(
             f"HTTP_POOL pid={pid} reused after unauthorized, success and rollback; no tenant leak"
         )
+
+
+async def test_worker_dispatch_login_cannot_read_tasks_or_assume_runtime_roles(baseline_tasks):
+    """以现有专用 LOGIN 实测 ACL，保留 app_runtime 信任边界原断言。"""
+    tenant, task = baseline_tasks[0]
+    async with connect_as("worker_dispatch_service") as worker:
+        await expect_denied(worker, tenant, "SELECT id FROM public.agent_tasks WHERE id=$1", task)
+        for sql in ("SET ROLE app_runtime", "SET ROLE app_migrator"):
+            await expect_denied(worker, tenant, sql)
