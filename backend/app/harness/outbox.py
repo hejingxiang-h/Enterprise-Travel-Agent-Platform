@@ -39,6 +39,7 @@ class OutboxEvent(TenantRow, Base):
         ForeignKeyConstraint(("tenant_id", "task_id"), ("agent_tasks.tenant_id", "agent_tasks.id")),
         UniqueConstraint("tenant_id", "event_key"),
         UniqueConstraint("id"),
+        UniqueConstraint("tenant_id", "task_id", "id", name="uq_outbox_events_tenant_task_id"),
         CheckConstraint("schema_version >= 1 AND publish_attempts >= 0", name="counters"),
         CheckConstraint(
             "aggregate_type <> 'TASK' OR (task_id IS NOT NULL AND task_id = aggregate_id)",

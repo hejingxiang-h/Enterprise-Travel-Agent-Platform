@@ -4,7 +4,7 @@
 
 ## 当前状态
 
-**阶段 3.3-C.3.2-A 业务副作用台账设计已完成第四轮修订。** 约束、权限和故障测试均已纳入设计，等待最终人工技术验收。工程实现和数据库验证留待后续阶段。 [设计评审](docs/reviews/PHASE3_3_C_3_2_A_DESIGN_REVIEW.md)
+**阶段 3.3-C.3.2-B.1 业务副作用台账数据库基础已完成隔离验证。** 全量 Pytest 156 项、真实 PostgreSQL 专项 3 项通过。Gateway 执行授权和正式业务队列留待后续阶段。 [验收报告](docs/reviews/PHASE3_3_C_3_2_B_1_FOUNDATION_REVIEW.md)
 
 ## Docker Compose 本地启动
 
@@ -102,6 +102,12 @@ Beat 默认每 60 秒投递一次只读 `system.health_check`，结果默认保�
 ## 阶段更新日志
 
 按阶段从新到旧记录已交付的内容。后续计划见[开发路线图](docs/DEVELOPMENT_ROADMAP.md)。
+
+### 阶段 3.3-C.3.2-B.1 · 业务副作用台账数据库基础
+
+- 交付 Operation Intent、Side Effect、Attempt、Event、Gateway Principal 和 Gateway Lease 六个 ORM，以及 Migration 15。落实复合外键、RLS 和最小角色权限。
+- 在数据库中强制 Intent、Registry 和 Side Effect 的源 Event 一致。验证历史错配拒绝升级、非空台账拒绝降级及空表迁移往返。
+- 全量 Pytest 156 项、真实 PostgreSQL 专项 3 项通过。保留复验日志和 B.2 执行授权交接。 [验收报告](docs/reviews/PHASE3_3_C_3_2_B_1_FOUNDATION_REVIEW.md) · [评审 ZIP](PHASE3_3_C_3_2_B_1_REVIEW_PACKAGE.zip)
 
 ### 阶段 3.3-C.3.2-A · 业务副作用台账设计
 

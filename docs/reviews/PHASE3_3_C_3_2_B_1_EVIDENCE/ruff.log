@@ -1,0 +1,20 @@
+All checks passed!
+101 files already formatted
+All checks passed!
+101 files already formatted
+E501 Line too long (104 > 100)
+   --> tests\integration\test_side_effect_foundation_postgres.py:438:101
+    |
+436 |             )
+437 |         print(
+438 |             "Source-event FK: wrong intent/ledger event rejected, null binding and valid chain verified"
+    |                                                                                                     ^^^^
+439 |         )
+440 |     finally:
+    |
+
+Found 1 error.
+All checks passed!
+101 files already formatted
+All checks passed!
+101 files already formatted

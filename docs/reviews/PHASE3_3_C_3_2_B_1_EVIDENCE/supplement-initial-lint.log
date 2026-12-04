@@ -1,0 +1,66 @@
+CREATE ROLE
+CREATE ROLE
+REVOKE
+GRANT
+CREATE EXTENSION
+                                                           version                                                            
+------------------------------------------------------------------------------------------------------------------------------
+ PostgreSQL 16.15 (Debian 16.15-1.pgdg12+2) on x86_64-pc-linux-gnu, compiled by gcc (Debian 12.2.0-14+deb12u1) 12.2.0, 64-bit
+(1 row)
+
+ extversion 
+------------
+ 0.8.6
+(1 row)
+
+BEGIN
+DO
+ALTER ROLE
+GRANT
+GRANT ROLE
+CREATE SCHEMA
+REVOKE
+GRANT
+GRANT
+GRANT ROLE
+CREATE SCHEMA
+REVOKE
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT ROLE
+CREATE SCHEMA
+REVOKE
+GRANT
+COMMIT
+ALTER ROLE
+CREATE ROLE
+GRANT ROLE
+CREATE ROLE
+CREATE ROLE
+GRANT ROLE
+CREATE ROLE
+CREATE ROLE
+GRANT ROLE
+CREATE ROLE
+CREATE ROLE
+GRANT ROLE
+GRANT ROLE
+E501 Line too long (104 > 100)
+   --> tests\integration\test_side_effect_foundation_postgres.py:438:101
+    |
+436 |             )
+437 |         print(
+438 |             "Source-event FK: wrong intent/ledger event rejected, null binding and valid chain verified"
+    |                                                                                                     ^^^^
+439 |         )
+440 |     finally:
+    |
+
+Found 1 error.
+Exception: E:\Enterprise-Travel-Agent-Platform\tests\verify-phase3-3-b.ps1:96
+Line |
+  96 |   if ($LASTEXITCODE) { throw 'Ruff checks failed' }
+     |                        ~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Ruff checks failed

@@ -46,6 +46,19 @@ class WorkerReceipt(TenantRow, Base):
     __tablename__ = "worker_receipts"
     __table_args__ = (
         UniqueConstraint("event_id"),
+        UniqueConstraint(
+            "tenant_id",
+            "task_id",
+            "event_id",
+            "id",
+            name="uq_worker_receipts_tenant_task_event_id",
+        ),
+        ForeignKeyConstraint(
+            ("tenant_id", "task_id", "event_id"),
+            ("outbox_events.tenant_id", "outbox_events.task_id", "outbox_events.id"),
+            name="fk_worker_receipts_outbox_task",
+            ondelete="RESTRICT",
+        ),
         ForeignKeyConstraint(
             ("tenant_id", "event_id"), ("outbox_events.tenant_id", "outbox_events.id")
         ),

@@ -1,9 +1,14 @@
 # 使用 PowerShell 7，从任意目录启动独立的 PostgreSQL 和 Redis 验收。
 # 需要 Docker 和已安装后端开发依赖的 backend/.venv。
-param([switch]$WorkerEntry, [switch]$WorkerReceipt, [switch]$IdempotencyRegistry)
+param([switch]$WorkerEntry, [switch]$WorkerReceipt, [switch]$IdempotencyRegistry, [switch]$SideEffectFoundation)
 
 $root = Split-Path -Parent $PSScriptRoot
-$stage = if ($IdempotencyRegistry) { 'PHASE3_3_C_3_1' } elseif ($WorkerReceipt) { 'PHASE3_3_C_2' } elseif ($WorkerEntry) { 'PHASE3_3_C_1' } else { 'PHASE3_3_B' }
+if ($SideEffectFoundation) {
+ $WorkerEntry = $true
+ $WorkerReceipt = $true
+ $IdempotencyRegistry = $true
+}
+$stage = if ($SideEffectFoundation) { 'PHASE3_3_C_3_2_B_1' } elseif ($IdempotencyRegistry) { 'PHASE3_3_C_3_1' } elseif ($WorkerReceipt) { 'PHASE3_3_C_2' } elseif ($WorkerEntry) { 'PHASE3_3_C_1' } else { 'PHASE3_3_B' }
 $evidence = Join-Path $root "docs/reviews/${stage}_EVIDENCE"
 $null = New-Item -ItemType Directory -Path $evidence -Force
 $pytestTemp = Join-Path ([IO.Path]::GetTempPath()) ('relay-pytest-'+[guid]::NewGuid().ToString('N'))
@@ -74,6 +79,17 @@ try {
   if ($LASTEXITCODE) { throw 'Registry role provisioning failed' }
   $env:TASK_KERNEL_TEST_IDEM_A_URL="postgresql+asyncpg://idem_test_a:${pw}@127.0.0.1:${port}/relay_test_verify"
   $env:TASK_KERNEL_TEST_IDEM_B_URL="postgresql+asyncpg://idem_test_b:${pw}@127.0.0.1:${port}/relay_test_verify"
+ }
+ if ($SideEffectFoundation) {
+  @"
+  CREATE ROLE ledger_config_test LOGIN PASSWORD '$pw';
+  CREATE ROLE ledger_gateway_test LOGIN PASSWORD '$pw';
+  GRANT gateway_principal_admin TO ledger_config_test;
+  GRANT worker_gateway_executor TO ledger_gateway_test;
+"@ | docker exec -i $name psql -U postgres -d relay_test_verify -v ON_ERROR_STOP=1
+  if ($LASTEXITCODE) { throw 'Ledger roles bootstrap failed' }
+  $env:TASK_KERNEL_TEST_LEDGER_ADMIN_URL="postgresql+asyncpg://ledger_config_test:${pw}@127.0.0.1:${port}/relay_test_verify"
+  $env:TASK_KERNEL_TEST_LEDGER_GATEWAY_URL="postgresql+asyncpg://ledger_gateway_test:${pw}@127.0.0.1:${port}/relay_test_verify"
  }
  Set-Location backend
  .venv/Scripts/ruff.exe check 2>&1 | Tee-Object -FilePath (Join-Path $evidence 'ruff.log') -Append
@@ -165,6 +181,12 @@ try {
       ForEach-Object { ([string]$_).Replace($pw, '[redacted]') } |
       Tee-Object -FilePath (Join-Path $evidence 'idempotency-postgresql.log') -Append
   if ($LASTEXITCODE) { throw 'Registry PostgreSQL evidence run failed' }
+ }
+ if ($SideEffectFoundation) {
+  .venv/Scripts/python.exe -m pytest -p no:cacheprovider -vv -s --basetemp "${pytestTemp}-ledger" tests/integration/test_side_effect_foundation_postgres.py 2>&1 |
+      ForEach-Object { ([string]$_).Replace($pw, '[redacted]') } |
+      Tee-Object -FilePath (Join-Path $evidence 'side-effect-postgresql.log') -Append
+  if ($LASTEXITCODE) { throw 'Ledger PostgreSQL evidence run failed' }
  }
  if ($WorkerEntry) {
   .venv/Scripts/python.exe -m pytest -p no:cacheprovider -vv -s --basetemp "${pytestTemp}-locator" tests/integration/test_worker_entry_postgres.py -k locator_roles 2>&1 |

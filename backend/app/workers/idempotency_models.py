@@ -24,6 +24,22 @@ class WorkerIdempotencyKey(TenantRow, Base):
     __table_args__ = (
         UniqueConstraint(
             "tenant_id",
+            "owner_task_id",
+            "owner_event_id",
+            "id",
+            name="uq_worker_idem_tenant_owner_task_event_id",
+        ),
+        UniqueConstraint(
+            "tenant_id", "owner_task_id", "id", name="uq_worker_idem_tenant_owner_task_id"
+        ),
+        ForeignKeyConstraint(
+            ("tenant_id", "owner_task_id", "owner_event_id"),
+            ("outbox_events.tenant_id", "outbox_events.task_id", "outbox_events.id"),
+            name="fk_worker_idem_outbox_task",
+            ondelete="RESTRICT",
+        ),
+        UniqueConstraint(
+            "tenant_id",
             "operation_type",
             "operation_scope",
             "key_digest",

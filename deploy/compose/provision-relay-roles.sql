@@ -41,12 +41,22 @@ BEGIN
         CREATE ROLE worker_idempotency_writer NOLOGIN NOSUPERUSER NOBYPASSRLS
             NOCREATEROLE NOCREATEDB NOREPLICATION;
     END IF;
+    -- 独立配置管理员只管理主体，执行组在后续阶段才开放函数。
+    IF NOT EXISTS (SELECT 1 FROM pg_catalog.pg_roles WHERE rolname = 'gateway_principal_admin') THEN
+        CREATE ROLE gateway_principal_admin NOLOGIN NOINHERIT NOSUPERUSER NOBYPASSRLS
+            NOCREATEROLE NOCREATEDB NOREPLICATION;
+    END IF;
+    IF NOT EXISTS (SELECT 1 FROM pg_catalog.pg_roles WHERE rolname = 'worker_gateway_executor') THEN
+        CREATE ROLE worker_gateway_executor NOLOGIN NOINHERIT NOSUPERUSER NOBYPASSRLS
+            NOCREATEROLE NOCREATEDB NOREPLICATION;
+    END IF;
     IF EXISTS (
         SELECT 1 FROM pg_catalog.pg_roles
         WHERE rolname IN (
             'relay_function_owner', 'relay_service', 'relay_resolver_owner',
             'worker_dispatch_service', 'dispatch_operator', 'worker_receipt_writer',
-            'idempotency_function_owner', 'worker_idempotency_writer')
+            'idempotency_function_owner', 'worker_idempotency_writer',
+            'gateway_principal_admin', 'worker_gateway_executor')
           AND (rolsuper OR rolbypassrls OR rolcreaterole OR rolcreatedb OR rolreplication
               OR rolcanlogin <> (rolname IN ('relay_service', 'worker_dispatch_service')))
     ) THEN

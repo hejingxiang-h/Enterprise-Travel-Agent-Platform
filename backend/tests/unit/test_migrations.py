@@ -11,7 +11,11 @@ import app.harness.models  # noqa: F401
 import app.harness.outbox  # noqa: F401
 import app.harness.publish_attempt  # noqa: F401
 import app.workers.idempotency_models  # noqa: F401
+
+# Register all model sets without establishing a database connection.
+import app.workers.operation_intent_models  # noqa: F401
 import app.workers.receipt_models  # noqa: F401
+import app.workers.side_effect_models  # noqa: F401
 from app.infrastructure.database.base import Base
 from app.infrastructure.database.vectors import VECTOR
 
@@ -31,6 +35,12 @@ def test_metadata_naming_and_vector_type() -> None:
         "worker_receipts",
         "worker_idempotency_keys",
         "worker_receipt_evidence",
+        "worker_operation_intents",
+        "worker_side_effects",
+        "worker_gateway_principals",
+        "worker_gateway_leases",
+        "worker_side_effect_attempts",
+        "worker_side_effect_events",
     }
     metadata = MetaData(naming_convention=Base.metadata.naming_convention)
     table = Table(
@@ -49,7 +59,7 @@ def test_metadata_naming_and_vector_type() -> None:
 def test_alembic_revision_and_offline_upgrade_downgrade() -> None:
     output = StringIO()
     config = Config(str(BACKEND / "alembic.ini"), output_buffer=output)
-    assert ScriptDirectory.from_config(config).get_heads() == ["20261203_14"]
+    assert ScriptDirectory.from_config(config).get_heads() == ["20261203_15"]
     command.upgrade(config, "head", sql=True)
     upgrade = output.getvalue()
     assert "pg_available_extensions" in upgrade
@@ -69,6 +79,9 @@ def test_alembic_revision_and_offline_upgrade_downgrade() -> None:
     assert "fk_worker_receipts_completion_evidence" in upgrade
     assert "MATCH SIMPLE ON DELETE RESTRICT" in upgrade
     assert "worker_idempotency_keys FORCE ROW LEVEL SECURITY" in upgrade
+    assert "worker_gateway_leases FORCE ROW LEVEL SECURITY" in upgrade
+    assert "fk_side_effects_receipt_task" in upgrade
+    assert "uq_operation_intents_registry_target" in upgrade
     assert "uq_worker_idempotency_keys_scope" in upgrade
     assert "TO relay_function_owner" in upgrade
     assert "SKIP LOCKED" in upgrade
