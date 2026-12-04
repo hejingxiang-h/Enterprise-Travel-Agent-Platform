@@ -1,0 +1,22 @@
+docker run isolated PostgreSQL (secret injected) | exit=0
+docker run isolated Redis (secret injected) | exit=0
+docker exec pg_isready | exit=0
+docker exec psql role and pgvector bootstrap | exit=0
+docker exec psql provision-relay-roles.sql | exit=0
+docker exec psql isolated test logins | exit=0
+docker port isolated PostgreSQL | exit=0
+.venv/Scripts/python.exe -m alembic upgrade head | exit=0
+.venv/Scripts/python.exe -m alembic current | exit=0
+.venv/Scripts/python.exe -m alembic heads | exit=0
+.venv/Scripts/python.exe -m pytest -p no:cacheprovider -vv -s tests/integration/test_postgresql_engineering_baseline.py --basetemp <temp> --junitxml postgresql-tests.xml | exit=0
+postgresql-tests executed=15 passed=15 failed=0 skipped=0 xfailed=0 errors=0 NOT_RUN=0
+.venv/Scripts/python.exe tests/baseline_no_downgrade.py -p no:cacheprovider -vv --capture=tee-sys --basetemp <temp> --junitxml full-pytest.xml | exit=1
+full-pytest executed=171 passed=168 failed=1 skipped=0 xfailed=0 errors=2 NOT_RUN=15
+.venv/Scripts/ruff.exe check | exit=0
+.venv/Scripts/ruff.exe format --check | exit=0
+docker ps -a (pre-cleanup travel-pg-baseline-20261204-210238-9ea9bced3cae-redis) | exit=0
+docker rm -f -v travel-pg-baseline-20261204-210238-9ea9bced3cae-redis | exit=0
+docker ps -a (post-cleanup travel-pg-baseline-20261204-210238-9ea9bced3cae-redis) | exit=0
+docker ps -a (pre-cleanup travel-pg-baseline-20261204-210238-9ea9bced3cae) | exit=0
+docker rm -f -v travel-pg-baseline-20261204-210238-9ea9bced3cae | exit=0
+docker ps -a (post-cleanup travel-pg-baseline-20261204-210238-9ea9bced3cae) | exit=0

@@ -1,0 +1,518 @@
+============================= test session starts =============================
+platform win32 -- Python 3.13.12, pytest-9.0.2, pluggy-1.7.0 -- E:\Enterprise-Travel-Agent-Platform\backend\.venv\Scripts\python.exe
+rootdir: E:\Enterprise-Travel-Agent-Platform\backend
+configfile: pyproject.toml
+plugins: anyio-4.16.0
+collecting ... collected 11 items
+
+tests/integration/test_postgresql_engineering_baseline.py::test_catalog_and_migration_head SERVER PostgreSQL 16.15 (Debian 16.15-1.pgdg12+2) on x86_64-pc-linux-gnu, compiled by gcc (Debian 12.2.0-14+deb12u1) 12.2.0, 64-bit ALEMBIC 20261203_18
+TABLE {'relname': 'agent_tasks', 'relrowsecurity': True, 'relforcerowsecurity': True, 'owner': 'app_migrator'}
+TABLE {'relname': 'worker_gateway_leases', 'relrowsecurity': True, 'relforcerowsecurity': True, 'owner': 'app_migrator'}
+TABLE {'relname': 'worker_gateway_principals', 'relrowsecurity': True, 'relforcerowsecurity': True, 'owner': 'app_migrator'}
+TABLE {'relname': 'worker_intent_task_grants', 'relrowsecurity': True, 'relforcerowsecurity': True, 'owner': 'app_migrator'}
+TABLE {'relname': 'worker_operation_intents', 'relrowsecurity': True, 'relforcerowsecurity': True, 'owner': 'app_migrator'}
+TABLE {'relname': 'worker_side_effect_attempts', 'relrowsecurity': True, 'relforcerowsecurity': True, 'owner': 'app_migrator'}
+TABLE {'relname': 'worker_side_effect_events', 'relrowsecurity': True, 'relforcerowsecurity': True, 'owner': 'app_migrator'}
+TABLE {'relname': 'worker_side_effects', 'relrowsecurity': True, 'relforcerowsecurity': True, 'owner': 'app_migrator'}
+ROLE {'rolname': 'app_migrator', 'rolcanlogin': True, 'rolsuper': False, 'rolbypassrls': False, 'rolinherit': True}
+ROLE {'rolname': 'app_runtime', 'rolcanlogin': True, 'rolsuper': False, 'rolbypassrls': False, 'rolinherit': True}
+ROLE {'rolname': 'attempt_function_owner', 'rolcanlogin': False, 'rolsuper': False, 'rolbypassrls': False, 'rolinherit': True}
+ROLE {'rolname': 'baseline_reader', 'rolcanlogin': True, 'rolsuper': False, 'rolbypassrls': False, 'rolinherit': True}
+ROLE {'rolname': 'baseline_worker', 'rolcanlogin': True, 'rolsuper': False, 'rolbypassrls': False, 'rolinherit': True}
+ROLE {'rolname': 'dispatch_operator', 'rolcanlogin': False, 'rolsuper': False, 'rolbypassrls': False, 'rolinherit': True}
+ROLE {'rolname': 'gateway_principal_admin', 'rolcanlogin': False, 'rolsuper': False, 'rolbypassrls': False, 'rolinherit': False}
+ROLE {'rolname': 'idempotency_function_owner', 'rolcanlogin': False, 'rolsuper': False, 'rolbypassrls': False, 'rolinherit': True}
+ROLE {'rolname': 'intent_function_owner', 'rolcanlogin': False, 'rolsuper': False, 'rolbypassrls': False, 'rolinherit': True}
+ROLE {'rolname': 'ledger_function_owner', 'rolcanlogin': False, 'rolsuper': False, 'rolbypassrls': False, 'rolinherit': True}
+ROLE {'rolname': 'postgres', 'rolcanlogin': True, 'rolsuper': True, 'rolbypassrls': True, 'rolinherit': True}
+ROLE {'rolname': 'relay_function_owner', 'rolcanlogin': False, 'rolsuper': False, 'rolbypassrls': False, 'rolinherit': True}
+ROLE {'rolname': 'relay_resolver_owner', 'rolcanlogin': False, 'rolsuper': False, 'rolbypassrls': False, 'rolinherit': True}
+ROLE {'rolname': 'relay_service', 'rolcanlogin': True, 'rolsuper': False, 'rolbypassrls': False, 'rolinherit': False}
+ROLE {'rolname': 'worker_attempt_reader', 'rolcanlogin': False, 'rolsuper': False, 'rolbypassrls': False, 'rolinherit': True}
+ROLE {'rolname': 'worker_dispatch_service', 'rolcanlogin': True, 'rolsuper': False, 'rolbypassrls': False, 'rolinherit': False}
+ROLE {'rolname': 'worker_gateway_executor', 'rolcanlogin': False, 'rolsuper': False, 'rolbypassrls': False, 'rolinherit': False}
+ROLE {'rolname': 'worker_idempotency_writer', 'rolcanlogin': False, 'rolsuper': False, 'rolbypassrls': False, 'rolinherit': True}
+ROLE {'rolname': 'worker_intent_writer', 'rolcanlogin': False, 'rolsuper': False, 'rolbypassrls': False, 'rolinherit': True}
+ROLE {'rolname': 'worker_ledger_writer', 'rolcanlogin': False, 'rolsuper': False, 'rolbypassrls': False, 'rolinherit': True}
+ROLE {'rolname': 'worker_receipt_writer', 'rolcanlogin': False, 'rolsuper': False, 'rolbypassrls': False, 'rolinherit': True}
+MEMBER {'member': 'app_migrator', 'granted': 'attempt_function_owner', 'admin_option': False, 'inherit_option': False, 'set_option': True}
+MEMBER {'member': 'app_migrator', 'granted': 'idempotency_function_owner', 'admin_option': False, 'inherit_option': False, 'set_option': True}
+MEMBER {'member': 'app_migrator', 'granted': 'intent_function_owner', 'admin_option': False, 'inherit_option': False, 'set_option': True}
+MEMBER {'member': 'app_migrator', 'granted': 'ledger_function_owner', 'admin_option': False, 'inherit_option': False, 'set_option': True}
+MEMBER {'member': 'app_migrator', 'granted': 'relay_function_owner', 'admin_option': False, 'inherit_option': False, 'set_option': True}
+MEMBER {'member': 'app_migrator', 'granted': 'relay_resolver_owner', 'admin_option': False, 'inherit_option': False, 'set_option': True}
+MEMBER {'member': 'baseline_reader', 'granted': 'worker_attempt_reader', 'admin_option': False, 'inherit_option': True, 'set_option': True}
+POLICY {'tablename': 'agent_tasks', 'policyname': 'intent_parent_lock', 'roles': ['intent_function_owner'], 'cmd': 'UPDATE', 'qual': "(tenant_id = (NULLIF(current_setting('app.tenant_id'::text, true), ''::text))::uuid)", 'with_check': 'false'}
+POLICY {'tablename': 'agent_tasks', 'policyname': 'intent_parent_read', 'roles': ['intent_function_owner'], 'cmd': 'SELECT', 'qual': "(tenant_id = (NULLIF(current_setting('app.tenant_id'::text, true), ''::text))::uuid)", 'with_check': None}
+POLICY {'tablename': 'agent_tasks', 'policyname': 'ledger_parent_lock', 'roles': ['ledger_function_owner'], 'cmd': 'UPDATE', 'qual': "(tenant_id = (NULLIF(current_setting('app.tenant_id'::text, true), ''::text))::uuid)", 'with_check': 'false'}
+POLICY {'tablename': 'agent_tasks', 'policyname': 'ledger_parent_read', 'roles': ['ledger_function_owner'], 'cmd': 'SELECT', 'qual': "(tenant_id = (NULLIF(current_setting('app.tenant_id'::text, true), ''::text))::uuid)", 'with_check': None}
+POLICY {'tablename': 'agent_tasks', 'policyname': 'relay_requeue_task_read', 'roles': ['relay_function_owner'], 'cmd': 'SELECT', 'qual': 'true', 'with_check': None}
+POLICY {'tablename': 'agent_tasks', 'policyname': 'tenant_scope', 'roles': ['public'], 'cmd': 'ALL', 'qual': "(tenant_id = (NULLIF(current_setting('app.tenant_id'::text, true), ''::text))::uuid)", 'with_check': "(tenant_id = (NULLIF(current_setting('app.tenant_id'::text, true), ''::text))::uuid)"}
+POLICY {'tablename': 'worker_gateway_principals', 'policyname': 'gateway_principal_admin_issue', 'roles': ['gateway_principal_admin'], 'cmd': 'INSERT', 'qual': None, 'with_check': "((status = 'ACTIVE'::text) AND (revoked_at IS NULL))"}
+POLICY {'tablename': 'worker_gateway_principals', 'policyname': 'gateway_principal_admin_read', 'roles': ['gateway_principal_admin'], 'cmd': 'SELECT', 'qual': 'true', 'with_check': None}
+POLICY {'tablename': 'worker_gateway_principals', 'policyname': 'gateway_principal_admin_revoke', 'roles': ['gateway_principal_admin'], 'cmd': 'UPDATE', 'qual': "(status = 'ACTIVE'::text)", 'with_check': "((status = 'REVOKED'::text) AND (revoked_at IS NOT NULL))"}
+POLICY {'tablename': 'worker_intent_task_grants', 'policyname': 'attempt_api_read', 'roles': ['attempt_function_owner'], 'cmd': 'SELECT', 'qual': "(((tenant_id)::text = current_setting('app.tenant_id'::text, true)) AND (login_name = SESSION_USER))", 'with_check': None}
+POLICY {'tablename': 'worker_intent_task_grants', 'policyname': 'intent_actor_grant', 'roles': ['intent_function_owner'], 'cmd': 'SELECT', 'qual': "((login_name = SESSION_USER) AND (tenant_id = (NULLIF(current_setting('app.tenant_id'::text, true), ''::text))::uuid))", 'with_check': None}
+POLICY {'tablename': 'worker_intent_task_grants', 'policyname': 'ledger_task_binding', 'roles': ['ledger_function_owner'], 'cmd': 'SELECT', 'qual': "((login_name = SESSION_USER) AND (tenant_id = (NULLIF(current_setting('app.tenant_id'::text, true), ''::text))::uuid))", 'with_check': None}
+POLICY {'tablename': 'worker_operation_intents', 'policyname': 'intent_repository_scope', 'roles': ['intent_function_owner'], 'cmd': 'ALL', 'qual': "(tenant_id = (NULLIF(current_setting('app.tenant_id'::text, true), ''::text))::uuid)", 'with_check': "(tenant_id = (NULLIF(current_setting('app.tenant_id'::text, true), ''::text))::uuid)"}
+POLICY {'tablename': 'worker_operation_intents', 'policyname': 'ledger_parent_lock', 'roles': ['ledger_function_owner'], 'cmd': 'UPDATE', 'qual': "(tenant_id = (NULLIF(current_setting('app.tenant_id'::text, true), ''::text))::uuid)", 'with_check': 'false'}
+POLICY {'tablename': 'worker_operation_intents', 'policyname': 'ledger_parent_read', 'roles': ['ledger_function_owner'], 'cmd': 'SELECT', 'qual': "(tenant_id = (NULLIF(current_setting('app.tenant_id'::text, true), ''::text))::uuid)", 'with_check': None}
+POLICY {'tablename': 'worker_side_effect_attempts', 'policyname': 'attempt_api_read', 'roles': ['attempt_function_owner'], 'cmd': 'SELECT', 'qual': "((tenant_id)::text = current_setting('app.tenant_id'::text, true))", 'with_check': None}
+POLICY {'tablename': 'worker_side_effect_events', 'policyname': 'ledger_initial_audit', 'roles': ['ledger_function_owner'], 'cmd': 'INSERT', 'qual': None, 'with_check': "((tenant_id = (NULLIF(current_setting('app.tenant_id'::text, true), ''::text))::uuid) AND (sequence = 1) AND (generation IS NULL) AND (previous_status IS NULL) AND (new_status = 'PENDING'::text) AND (event_type = 'CREATED'::text))"}
+POLICY {'tablename': 'worker_side_effects', 'policyname': 'attempt_api_read', 'roles': ['attempt_function_owner'], 'cmd': 'SELECT', 'qual': "((tenant_id)::text = current_setting('app.tenant_id'::text, true))", 'with_check': None}
+POLICY {'tablename': 'worker_side_effects', 'policyname': 'ledger_row_create', 'roles': ['ledger_function_owner'], 'cmd': 'INSERT', 'qual': None, 'with_check': "((tenant_id = (NULLIF(current_setting('app.tenant_id'::text, true), ''::text))::uuid) AND (effect_status = 'PENDING'::text) AND (version = 1) AND (current_generation = 0))"}
+POLICY {'tablename': 'worker_side_effects', 'policyname': 'ledger_row_read', 'roles': ['ledger_function_owner'], 'cmd': 'SELECT', 'qual': "(tenant_id = (NULLIF(current_setting('app.tenant_id'::text, true), ''::text))::uuid)", 'with_check': None}
+TABLE_ACL {'rolname': 'app_migrator', 'relname': 'agent_tasks', 'schema_usage': True, 'sel': True, 'ins': True, 'upd': True, 'del': True, 'update_columns': ['session_id', 'agent_id', 'actor_id', 'previous_task_id', 'thread_id', 'status', 'version', 'deadline', 'input_ref', 'result_ref', 'version_snapshot', 'counters', 'cancel_requested', 'fence', 'lease_until', 'tenant_id', 'id', 'updated_at', 'created_at']}
+TABLE_ACL {'rolname': 'app_migrator', 'relname': 'worker_gateway_leases', 'schema_usage': True, 'sel': True, 'ins': True, 'upd': True, 'del': True, 'update_columns': ['tenant_id', 'ledger_id', 'gateway_id', 'gateway_fence', 'acquired_at', 'renewed_at', 'lease_until', 'released_at']}
+TABLE_ACL {'rolname': 'app_migrator', 'relname': 'worker_gateway_principals', 'schema_usage': True, 'sel': True, 'ins': True, 'upd': True, 'del': True, 'update_columns': ['login_name', 'tenant_id', 'gateway_id', 'status', 'credential_version', 'created_at', 'expires_at', 'revoked_at']}
+TABLE_ACL {'rolname': 'app_migrator', 'relname': 'worker_intent_task_grants', 'schema_usage': True, 'sel': True, 'ins': True, 'upd': True, 'del': True, 'update_columns': ['login_name', 'tenant_id', 'task_id']}
+TABLE_ACL {'rolname': 'app_migrator', 'relname': 'worker_operation_intents', 'schema_usage': True, 'sel': True, 'ins': True, 'upd': True, 'del': True, 'update_columns': ['tenant_id', 'operation_id', 'task_id', 'origin_event_id', 'action_slot', 'operation_type', 'operation_scope', 'key_version', 'parameter_contract_version', 'parameter_snapshot_ref', 'authorization_ref', 'request_fingerprint', 'fingerprint_version', 'fingerprint_key_version', 'parameter_snapshot_version', 'intent_revision', 'registry_id', 'supersedes_operation_id', 'created_at']}
+TABLE_ACL {'rolname': 'app_migrator', 'relname': 'worker_side_effect_attempts', 'schema_usage': True, 'sel': True, 'ins': True, 'upd': True, 'del': True, 'update_columns': ['tenant_id', 'ledger_id', 'generation', 'permit_id', 'gateway_id', 'task_fence', 'gateway_fence', 'permit_state', 'reserved_at', 'lease_until', 'dispatch_authorized_at', 'closed_at', 'close_reason', 'provider_request_id', 'provider_key_ref', 'provider_key_epoch']}
+TABLE_ACL {'rolname': 'app_migrator', 'relname': 'worker_side_effect_events', 'schema_usage': True, 'sel': True, 'ins': True, 'upd': True, 'del': True, 'update_columns': ['tenant_id', 'ledger_id', 'sequence', 'generation', 'previous_status', 'new_status', 'event_type', 'actor_id', 'actor_role', 'trace_id', 'observed_at', 'recorded_at', 'evidence_kind', 'evidence_ref', 'reason_code', 'observation_id']}
+TABLE_ACL {'rolname': 'app_migrator', 'relname': 'worker_side_effects', 'schema_usage': True, 'sel': True, 'ins': True, 'upd': True, 'del': True, 'update_columns': ['tenant_id', 'id', 'task_id', 'event_id', 'receipt_id', 'idempotency_key_id', 'operation_id', 'parent_id', 'effect_type', 'provider', 'provider_account_ref', 'connector_version', 'provider_contract_version', 'effect_status', 'version', 'current_generation', 'external_reference', 'external_status', 'last_error_code', 'created_at', 'updated_at', 'started_at', 'completed_at', 'next_reconcile_at']}
+TABLE_ACL {'rolname': 'app_runtime', 'relname': 'agent_tasks', 'schema_usage': True, 'sel': True, 'ins': True, 'upd': True, 'del': False, 'update_columns': ['session_id', 'agent_id', 'actor_id', 'previous_task_id', 'thread_id', 'status', 'version', 'deadline', 'input_ref', 'result_ref', 'version_snapshot', 'counters', 'cancel_requested', 'fence', 'lease_until', 'tenant_id', 'id', 'updated_at', 'created_at']}
+TABLE_ACL {'rolname': 'app_runtime', 'relname': 'worker_gateway_leases', 'schema_usage': True, 'sel': False, 'ins': False, 'upd': False, 'del': False, 'update_columns': []}
+TABLE_ACL {'rolname': 'app_runtime', 'relname': 'worker_gateway_principals', 'schema_usage': True, 'sel': False, 'ins': False, 'upd': False, 'del': False, 'update_columns': []}
+TABLE_ACL {'rolname': 'app_runtime', 'relname': 'worker_intent_task_grants', 'schema_usage': True, 'sel': False, 'ins': False, 'upd': False, 'del': False, 'update_columns': []}
+TABLE_ACL {'rolname': 'app_runtime', 'relname': 'worker_operation_intents', 'schema_usage': True, 'sel': False, 'ins': False, 'upd': False, 'del': False, 'update_columns': []}
+TABLE_ACL {'rolname': 'app_runtime', 'relname': 'worker_side_effect_attempts', 'schema_usage': True, 'sel': False, 'ins': False, 'upd': False, 'del': False, 'update_columns': []}
+TABLE_ACL {'rolname': 'app_runtime', 'relname': 'worker_side_effect_events', 'schema_usage': True, 'sel': False, 'ins': False, 'upd': False, 'del': False, 'update_columns': []}
+TABLE_ACL {'rolname': 'app_runtime', 'relname': 'worker_side_effects', 'schema_usage': True, 'sel': False, 'ins': False, 'upd': False, 'del': False, 'update_columns': []}
+TABLE_ACL {'rolname': 'attempt_function_owner', 'relname': 'agent_tasks', 'schema_usage': True, 'sel': False, 'ins': False, 'upd': False, 'del': False, 'update_columns': []}
+TABLE_ACL {'rolname': 'attempt_function_owner', 'relname': 'worker_gateway_leases', 'schema_usage': True, 'sel': False, 'ins': False, 'upd': False, 'del': False, 'update_columns': []}
+TABLE_ACL {'rolname': 'attempt_function_owner', 'relname': 'worker_gateway_principals', 'schema_usage': True, 'sel': False, 'ins': False, 'upd': False, 'del': False, 'update_columns': []}
+TABLE_ACL {'rolname': 'attempt_function_owner', 'relname': 'worker_intent_task_grants', 'schema_usage': True, 'sel': False, 'ins': False, 'upd': False, 'del': False, 'update_columns': []}
+TABLE_ACL {'rolname': 'attempt_function_owner', 'relname': 'worker_operation_intents', 'schema_usage': True, 'sel': False, 'ins': False, 'upd': False, 'del': False, 'update_columns': []}
+TABLE_ACL {'rolname': 'attempt_function_owner', 'relname': 'worker_side_effect_attempts', 'schema_usage': True, 'sel': False, 'ins': False, 'upd': False, 'del': False, 'update_columns': []}
+TABLE_ACL {'rolname': 'attempt_function_owner', 'relname': 'worker_side_effect_events', 'schema_usage': True, 'sel': False, 'ins': False, 'upd': False, 'del': False, 'update_columns': []}
+TABLE_ACL {'rolname': 'attempt_function_owner', 'relname': 'worker_side_effects', 'schema_usage': True, 'sel': False, 'ins': False, 'upd': False, 'del': False, 'update_columns': []}
+TABLE_ACL {'rolname': 'baseline_reader', 'relname': 'agent_tasks', 'schema_usage': True, 'sel': False, 'ins': False, 'upd': False, 'del': False, 'update_columns': []}
+TABLE_ACL {'rolname': 'baseline_reader', 'relname': 'worker_gateway_leases', 'schema_usage': True, 'sel': False, 'ins': False, 'upd': False, 'del': False, 'update_columns': []}
+TABLE_ACL {'rolname': 'baseline_reader', 'relname': 'worker_gateway_principals', 'schema_usage': True, 'sel': False, 'ins': False, 'upd': False, 'del': False, 'update_columns': []}
+TABLE_ACL {'rolname': 'baseline_reader', 'relname': 'worker_intent_task_grants', 'schema_usage': True, 'sel': False, 'ins': False, 'upd': False, 'del': False, 'update_columns': []}
+TABLE_ACL {'rolname': 'baseline_reader', 'relname': 'worker_operation_intents', 'schema_usage': True, 'sel': False, 'ins': False, 'upd': False, 'del': False, 'update_columns': []}
+TABLE_ACL {'rolname': 'baseline_reader', 'relname': 'worker_side_effect_attempts', 'schema_usage': True, 'sel': False, 'ins': False, 'upd': False, 'del': False, 'update_columns': []}
+TABLE_ACL {'rolname': 'baseline_reader', 'relname': 'worker_side_effect_events', 'schema_usage': True, 'sel': False, 'ins': False, 'upd': False, 'del': False, 'update_columns': []}
+TABLE_ACL {'rolname': 'baseline_reader', 'relname': 'worker_side_effects', 'schema_usage': True, 'sel': False, 'ins': False, 'upd': False, 'del': False, 'update_columns': []}
+TABLE_ACL {'rolname': 'baseline_worker', 'relname': 'agent_tasks', 'schema_usage': True, 'sel': False, 'ins': False, 'upd': False, 'del': False, 'update_columns': []}
+TABLE_ACL {'rolname': 'baseline_worker', 'relname': 'worker_gateway_leases', 'schema_usage': True, 'sel': False, 'ins': False, 'upd': False, 'del': False, 'update_columns': []}
+TABLE_ACL {'rolname': 'baseline_worker', 'relname': 'worker_gateway_principals', 'schema_usage': True, 'sel': False, 'ins': False, 'upd': False, 'del': False, 'update_columns': []}
+TABLE_ACL {'rolname': 'baseline_worker', 'relname': 'worker_intent_task_grants', 'schema_usage': True, 'sel': False, 'ins': False, 'upd': False, 'del': False, 'update_columns': []}
+TABLE_ACL {'rolname': 'baseline_worker', 'relname': 'worker_operation_intents', 'schema_usage': True, 'sel': False, 'ins': False, 'upd': False, 'del': False, 'update_columns': []}
+TABLE_ACL {'rolname': 'baseline_worker', 'relname': 'worker_side_effect_attempts', 'schema_usage': True, 'sel': False, 'ins': False, 'upd': False, 'del': False, 'update_columns': []}
+TABLE_ACL {'rolname': 'baseline_worker', 'relname': 'worker_side_effect_events', 'schema_usage': True, 'sel': False, 'ins': False, 'upd': False, 'del': False, 'update_columns': []}
+TABLE_ACL {'rolname': 'baseline_worker', 'relname': 'worker_side_effects', 'schema_usage': True, 'sel': False, 'ins': False, 'upd': False, 'del': False, 'update_columns': []}
+TABLE_ACL {'rolname': 'dispatch_operator', 'relname': 'agent_tasks', 'schema_usage': True, 'sel': False, 'ins': False, 'upd': False, 'del': False, 'update_columns': []}
+TABLE_ACL {'rolname': 'dispatch_operator', 'relname': 'worker_gateway_leases', 'schema_usage': True, 'sel': False, 'ins': False, 'upd': False, 'del': False, 'update_columns': []}
+TABLE_ACL {'rolname': 'dispatch_operator', 'relname': 'worker_gateway_principals', 'schema_usage': True, 'sel': False, 'ins': False, 'upd': False, 'del': False, 'update_columns': []}
+TABLE_ACL {'rolname': 'dispatch_operator', 'relname': 'worker_intent_task_grants', 'schema_usage': True, 'sel': False, 'ins': False, 'upd': False, 'del': False, 'update_columns': []}
+TABLE_ACL {'rolname': 'dispatch_operator', 'relname': 'worker_operation_intents', 'schema_usage': True, 'sel': False, 'ins': False, 'upd': False, 'del': False, 'update_columns': []}
+TABLE_ACL {'rolname': 'dispatch_operator', 'relname': 'worker_side_effect_attempts', 'schema_usage': True, 'sel': False, 'ins': False, 'upd': False, 'del': False, 'update_columns': []}
+TABLE_ACL {'rolname': 'dispatch_operator', 'relname': 'worker_side_effect_events', 'schema_usage': True, 'sel': False, 'ins': False, 'upd': False, 'del': False, 'update_columns': []}
+TABLE_ACL {'rolname': 'dispatch_operator', 'relname': 'worker_side_effects', 'schema_usage': True, 'sel': False, 'ins': False, 'upd': False, 'del': False, 'update_columns': []}
+TABLE_ACL {'rolname': 'gateway_principal_admin', 'relname': 'agent_tasks', 'schema_usage': True, 'sel': False, 'ins': False, 'upd': False, 'del': False, 'update_columns': []}
+TABLE_ACL {'rolname': 'gateway_principal_admin', 'relname': 'worker_gateway_leases', 'schema_usage': True, 'sel': False, 'ins': False, 'upd': False, 'del': False, 'update_columns': []}
+TABLE_ACL {'rolname': 'gateway_principal_admin', 'relname': 'worker_gateway_principals', 'schema_usage': True, 'sel': True, 'ins': True, 'upd': False, 'del': False, 'update_columns': ['status', 'revoked_at']}
+TABLE_ACL {'rolname': 'gateway_principal_admin', 'relname': 'worker_intent_task_grants', 'schema_usage': True, 'sel': False, 'ins': False, 'upd': False, 'del': False, 'update_columns': []}
+TABLE_ACL {'rolname': 'gateway_principal_admin', 'relname': 'worker_operation_intents', 'schema_usage': True, 'sel': False, 'ins': False, 'upd': False, 'del': False, 'update_columns': []}
+TABLE_ACL {'rolname': 'gateway_principal_admin', 'relname': 'worker_side_effect_attempts', 'schema_usage': True, 'sel': False, 'ins': False, 'upd': False, 'del': False, 'update_columns': []}
+TABLE_ACL {'rolname': 'gateway_principal_admin', 'relname': 'worker_side_effect_events', 'schema_usage': True, 'sel': False, 'ins': False, 'upd': False, 'del': False, 'update_columns': []}
+TABLE_ACL {'rolname': 'gateway_principal_admin', 'relname': 'worker_side_effects', 'schema_usage': True, 'sel': False, 'ins': False, 'upd': False, 'del': False, 'update_columns': []}
+TABLE_ACL {'rolname': 'idempotency_function_owner', 'relname': 'agent_tasks', 'schema_usage': True, 'sel': False, 'ins': False, 'upd': False, 'del': False, 'update_columns': []}
+TABLE_ACL {'rolname': 'idempotency_function_owner', 'relname': 'worker_gateway_leases', 'schema_usage': True, 'sel': False, 'ins': False, 'upd': False, 'del': False, 'update_columns': []}
+TABLE_ACL {'rolname': 'idempotency_function_owner', 'relname': 'worker_gateway_principals', 'schema_usage': True, 'sel': False, 'ins': False, 'upd': False, 'del': False, 'update_columns': []}
+TABLE_ACL {'rolname': 'idempotency_function_owner', 'relname': 'worker_intent_task_grants', 'schema_usage': True, 'sel': False, 'ins': False, 'upd': False, 'del': False, 'update_columns': []}
+TABLE_ACL {'rolname': 'idempotency_function_owner', 'relname': 'worker_operation_intents', 'schema_usage': True, 'sel': False, 'ins': False, 'upd': False, 'del': False, 'update_columns': []}
+TABLE_ACL {'rolname': 'idempotency_function_owner', 'relname': 'worker_side_effect_attempts', 'schema_usage': True, 'sel': False, 'ins': False, 'upd': False, 'del': False, 'update_columns': []}
+TABLE_ACL {'rolname': 'idempotency_function_owner', 'relname': 'worker_side_effect_events', 'schema_usage': True, 'sel': False, 'ins': False, 'upd': False, 'del': False, 'update_columns': []}
+TABLE_ACL {'rolname': 'idempotency_function_owner', 'relname': 'worker_side_effects', 'schema_usage': True, 'sel': False, 'ins': False, 'upd': False, 'del': False, 'update_columns': []}
+TABLE_ACL {'rolname': 'intent_function_owner', 'relname': 'agent_tasks', 'schema_usage': True, 'sel': False, 'ins': False, 'upd': False, 'del': False, 'update_columns': ['status']}
+TABLE_ACL {'rolname': 'intent_function_owner', 'relname': 'worker_gateway_leases', 'schema_usage': True, 'sel': False, 'ins': False, 'upd': False, 'del': False, 'update_columns': []}
+TABLE_ACL {'rolname': 'intent_function_owner', 'relname': 'worker_gateway_principals', 'schema_usage': True, 'sel': False, 'ins': False, 'upd': False, 'del': False, 'update_columns': []}
+TABLE_ACL {'rolname': 'intent_function_owner', 'relname': 'worker_intent_task_grants', 'schema_usage': True, 'sel': True, 'ins': False, 'upd': False, 'del': False, 'update_columns': []}
+TABLE_ACL {'rolname': 'intent_function_owner', 'relname': 'worker_operation_intents', 'schema_usage': True, 'sel': True, 'ins': True, 'upd': False, 'del': False, 'update_columns': ['registry_id']}
+TABLE_ACL {'rolname': 'intent_function_owner', 'relname': 'worker_side_effect_attempts', 'schema_usage': True, 'sel': False, 'ins': False, 'upd': False, 'del': False, 'update_columns': []}
+TABLE_ACL {'rolname': 'intent_function_owner', 'relname': 'worker_side_effect_events', 'schema_usage': True, 'sel': False, 'ins': False, 'upd': False, 'del': False, 'update_columns': []}
+TABLE_ACL {'rolname': 'intent_function_owner', 'relname': 'worker_side_effects', 'schema_usage': True, 'sel': False, 'ins': False, 'upd': False, 'del': False, 'update_columns': []}
+TABLE_ACL {'rolname': 'ledger_function_owner', 'relname': 'agent_tasks', 'schema_usage': True, 'sel': False, 'ins': False, 'upd': False, 'del': False, 'update_columns': ['status']}
+TABLE_ACL {'rolname': 'ledger_function_owner', 'relname': 'worker_gateway_leases', 'schema_usage': True, 'sel': False, 'ins': False, 'upd': False, 'del': False, 'update_columns': []}
+TABLE_ACL {'rolname': 'ledger_function_owner', 'relname': 'worker_gateway_principals', 'schema_usage': True, 'sel': False, 'ins': False, 'upd': False, 'del': False, 'update_columns': []}
+TABLE_ACL {'rolname': 'ledger_function_owner', 'relname': 'worker_intent_task_grants', 'schema_usage': True, 'sel': True, 'ins': False, 'upd': False, 'del': False, 'update_columns': []}
+TABLE_ACL {'rolname': 'ledger_function_owner', 'relname': 'worker_operation_intents', 'schema_usage': True, 'sel': False, 'ins': False, 'upd': False, 'del': False, 'update_columns': ['registry_id']}
+TABLE_ACL {'rolname': 'ledger_function_owner', 'relname': 'worker_side_effect_attempts', 'schema_usage': True, 'sel': False, 'ins': False, 'upd': False, 'del': False, 'update_columns': []}
+TABLE_ACL {'rolname': 'ledger_function_owner', 'relname': 'worker_side_effect_events', 'schema_usage': True, 'sel': False, 'ins': True, 'upd': False, 'del': False, 'update_columns': []}
+TABLE_ACL {'rolname': 'ledger_function_owner', 'relname': 'worker_side_effects', 'schema_usage': True, 'sel': True, 'ins': True, 'upd': False, 'del': False, 'update_columns': []}
+TABLE_ACL {'rolname': 'relay_function_owner', 'relname': 'agent_tasks', 'schema_usage': True, 'sel': False, 'ins': False, 'upd': False, 'del': False, 'update_columns': []}
+TABLE_ACL {'rolname': 'relay_function_owner', 'relname': 'worker_gateway_leases', 'schema_usage': True, 'sel': False, 'ins': False, 'upd': False, 'del': False, 'update_columns': []}
+TABLE_ACL {'rolname': 'relay_function_owner', 'relname': 'worker_gateway_principals', 'schema_usage': True, 'sel': False, 'ins': False, 'upd': False, 'del': False, 'update_columns': []}
+TABLE_ACL {'rolname': 'relay_function_owner', 'relname': 'worker_intent_task_grants', 'schema_usage': True, 'sel': False, 'ins': False, 'upd': False, 'del': False, 'update_columns': []}
+TABLE_ACL {'rolname': 'relay_function_owner', 'relname': 'worker_operation_intents', 'schema_usage': True, 'sel': False, 'ins': False, 'upd': False, 'del': False, 'update_columns': []}
+TABLE_ACL {'rolname': 'relay_function_owner', 'relname': 'worker_side_effect_attempts', 'schema_usage': True, 'sel': False, 'ins': False, 'upd': False, 'del': False, 'update_columns': []}
+TABLE_ACL {'rolname': 'relay_function_owner', 'relname': 'worker_side_effect_events', 'schema_usage': True, 'sel': False, 'ins': False, 'upd': False, 'del': False, 'update_columns': []}
+TABLE_ACL {'rolname': 'relay_function_owner', 'relname': 'worker_side_effects', 'schema_usage': True, 'sel': False, 'ins': False, 'upd': False, 'del': False, 'update_columns': []}
+TABLE_ACL {'rolname': 'relay_resolver_owner', 'relname': 'agent_tasks', 'schema_usage': True, 'sel': False, 'ins': False, 'upd': False, 'del': False, 'update_columns': []}
+TABLE_ACL {'rolname': 'relay_resolver_owner', 'relname': 'worker_gateway_leases', 'schema_usage': True, 'sel': False, 'ins': False, 'upd': False, 'del': False, 'update_columns': []}
+TABLE_ACL {'rolname': 'relay_resolver_owner', 'relname': 'worker_gateway_principals', 'schema_usage': True, 'sel': False, 'ins': False, 'upd': False, 'del': False, 'update_columns': []}
+TABLE_ACL {'rolname': 'relay_resolver_owner', 'relname': 'worker_intent_task_grants', 'schema_usage': True, 'sel': False, 'ins': False, 'upd': False, 'del': False, 'update_columns': []}
+TABLE_ACL {'rolname': 'relay_resolver_owner', 'relname': 'worker_operation_intents', 'schema_usage': True, 'sel': False, 'ins': False, 'upd': False, 'del': False, 'update_columns': []}
+TABLE_ACL {'rolname': 'relay_resolver_owner', 'relname': 'worker_side_effect_attempts', 'schema_usage': True, 'sel': False, 'ins': False, 'upd': False, 'del': False, 'update_columns': []}
+TABLE_ACL {'rolname': 'relay_resolver_owner', 'relname': 'worker_side_effect_events', 'schema_usage': True, 'sel': False, 'ins': False, 'upd': False, 'del': False, 'update_columns': []}
+TABLE_ACL {'rolname': 'relay_resolver_owner', 'relname': 'worker_side_effects', 'schema_usage': True, 'sel': False, 'ins': False, 'upd': False, 'del': False, 'update_columns': []}
+TABLE_ACL {'rolname': 'relay_service', 'relname': 'agent_tasks', 'schema_usage': True, 'sel': False, 'ins': False, 'upd': False, 'del': False, 'update_columns': []}
+TABLE_ACL {'rolname': 'relay_service', 'relname': 'worker_gateway_leases', 'schema_usage': True, 'sel': False, 'ins': False, 'upd': False, 'del': False, 'update_columns': []}
+TABLE_ACL {'rolname': 'relay_service', 'relname': 'worker_gateway_principals', 'schema_usage': True, 'sel': False, 'ins': False, 'upd': False, 'del': False, 'update_columns': []}
+TABLE_ACL {'rolname': 'relay_service', 'relname': 'worker_intent_task_grants', 'schema_usage': True, 'sel': False, 'ins': False, 'upd': False, 'del': False, 'update_columns': []}
+TABLE_ACL {'rolname': 'relay_service', 'relname': 'worker_operation_intents', 'schema_usage': True, 'sel': False, 'ins': False, 'upd': False, 'del': False, 'update_columns': []}
+TABLE_ACL {'rolname': 'relay_service', 'relname': 'worker_side_effect_attempts', 'schema_usage': True, 'sel': False, 'ins': False, 'upd': False, 'del': False, 'update_columns': []}
+TABLE_ACL {'rolname': 'relay_service', 'relname': 'worker_side_effect_events', 'schema_usage': True, 'sel': False, 'ins': False, 'upd': False, 'del': False, 'update_columns': []}
+TABLE_ACL {'rolname': 'relay_service', 'relname': 'worker_side_effects', 'schema_usage': True, 'sel': False, 'ins': False, 'upd': False, 'del': False, 'update_columns': []}
+TABLE_ACL {'rolname': 'worker_attempt_reader', 'relname': 'agent_tasks', 'schema_usage': True, 'sel': False, 'ins': False, 'upd': False, 'del': False, 'update_columns': []}
+TABLE_ACL {'rolname': 'worker_attempt_reader', 'relname': 'worker_gateway_leases', 'schema_usage': True, 'sel': False, 'ins': False, 'upd': False, 'del': False, 'update_columns': []}
+TABLE_ACL {'rolname': 'worker_attempt_reader', 'relname': 'worker_gateway_principals', 'schema_usage': True, 'sel': False, 'ins': False, 'upd': False, 'del': False, 'update_columns': []}
+TABLE_ACL {'rolname': 'worker_attempt_reader', 'relname': 'worker_intent_task_grants', 'schema_usage': True, 'sel': False, 'ins': False, 'upd': False, 'del': False, 'update_columns': []}
+TABLE_ACL {'rolname': 'worker_attempt_reader', 'relname': 'worker_operation_intents', 'schema_usage': True, 'sel': False, 'ins': False, 'upd': False, 'del': False, 'update_columns': []}
+TABLE_ACL {'rolname': 'worker_attempt_reader', 'relname': 'worker_side_effect_attempts', 'schema_usage': True, 'sel': False, 'ins': False, 'upd': False, 'del': False, 'update_columns': []}
+TABLE_ACL {'rolname': 'worker_attempt_reader', 'relname': 'worker_side_effect_events', 'schema_usage': True, 'sel': False, 'ins': False, 'upd': False, 'del': False, 'update_columns': []}
+TABLE_ACL {'rolname': 'worker_attempt_reader', 'relname': 'worker_side_effects', 'schema_usage': True, 'sel': False, 'ins': False, 'upd': False, 'del': False, 'update_columns': []}
+TABLE_ACL {'rolname': 'worker_dispatch_service', 'relname': 'agent_tasks', 'schema_usage': True, 'sel': False, 'ins': False, 'upd': False, 'del': False, 'update_columns': []}
+TABLE_ACL {'rolname': 'worker_dispatch_service', 'relname': 'worker_gateway_leases', 'schema_usage': True, 'sel': False, 'ins': False, 'upd': False, 'del': False, 'update_columns': []}
+TABLE_ACL {'rolname': 'worker_dispatch_service', 'relname': 'worker_gateway_principals', 'schema_usage': True, 'sel': False, 'ins': False, 'upd': False, 'del': False, 'update_columns': []}
+TABLE_ACL {'rolname': 'worker_dispatch_service', 'relname': 'worker_intent_task_grants', 'schema_usage': True, 'sel': False, 'ins': False, 'upd': False, 'del': False, 'update_columns': []}
+TABLE_ACL {'rolname': 'worker_dispatch_service', 'relname': 'worker_operation_intents', 'schema_usage': True, 'sel': False, 'ins': False, 'upd': False, 'del': False, 'update_columns': []}
+TABLE_ACL {'rolname': 'worker_dispatch_service', 'relname': 'worker_side_effect_attempts', 'schema_usage': True, 'sel': False, 'ins': False, 'upd': False, 'del': False, 'update_columns': []}
+TABLE_ACL {'rolname': 'worker_dispatch_service', 'relname': 'worker_side_effect_events', 'schema_usage': True, 'sel': False, 'ins': False, 'upd': False, 'del': False, 'update_columns': []}
+TABLE_ACL {'rolname': 'worker_dispatch_service', 'relname': 'worker_side_effects', 'schema_usage': True, 'sel': False, 'ins': False, 'upd': False, 'del': False, 'update_columns': []}
+TABLE_ACL {'rolname': 'worker_gateway_executor', 'relname': 'agent_tasks', 'schema_usage': True, 'sel': False, 'ins': False, 'upd': False, 'del': False, 'update_columns': []}
+TABLE_ACL {'rolname': 'worker_gateway_executor', 'relname': 'worker_gateway_leases', 'schema_usage': True, 'sel': False, 'ins': False, 'upd': False, 'del': False, 'update_columns': []}
+TABLE_ACL {'rolname': 'worker_gateway_executor', 'relname': 'worker_gateway_principals', 'schema_usage': True, 'sel': False, 'ins': False, 'upd': False, 'del': False, 'update_columns': []}
+TABLE_ACL {'rolname': 'worker_gateway_executor', 'relname': 'worker_intent_task_grants', 'schema_usage': True, 'sel': False, 'ins': False, 'upd': False, 'del': False, 'update_columns': []}
+TABLE_ACL {'rolname': 'worker_gateway_executor', 'relname': 'worker_operation_intents', 'schema_usage': True, 'sel': False, 'ins': False, 'upd': False, 'del': False, 'update_columns': []}
+TABLE_ACL {'rolname': 'worker_gateway_executor', 'relname': 'worker_side_effect_attempts', 'schema_usage': True, 'sel': False, 'ins': False, 'upd': False, 'del': False, 'update_columns': []}
+TABLE_ACL {'rolname': 'worker_gateway_executor', 'relname': 'worker_side_effect_events', 'schema_usage': True, 'sel': False, 'ins': False, 'upd': False, 'del': False, 'update_columns': []}
+TABLE_ACL {'rolname': 'worker_gateway_executor', 'relname': 'worker_side_effects', 'schema_usage': True, 'sel': False, 'ins': False, 'upd': False, 'del': False, 'update_columns': []}
+TABLE_ACL {'rolname': 'worker_idempotency_writer', 'relname': 'agent_tasks', 'schema_usage': True, 'sel': False, 'ins': False, 'upd': False, 'del': False, 'update_columns': []}
+TABLE_ACL {'rolname': 'worker_idempotency_writer', 'relname': 'worker_gateway_leases', 'schema_usage': True, 'sel': False, 'ins': False, 'upd': False, 'del': False, 'update_columns': []}
+TABLE_ACL {'rolname': 'worker_idempotency_writer', 'relname': 'worker_gateway_principals', 'schema_usage': True, 'sel': False, 'ins': False, 'upd': False, 'del': False, 'update_columns': []}
+TABLE_ACL {'rolname': 'worker_idempotency_writer', 'relname': 'worker_intent_task_grants', 'schema_usage': True, 'sel': False, 'ins': False, 'upd': False, 'del': False, 'update_columns': []}
+TABLE_ACL {'rolname': 'worker_idempotency_writer', 'relname': 'worker_operation_intents', 'schema_usage': True, 'sel': False, 'ins': False, 'upd': False, 'del': False, 'update_columns': []}
+TABLE_ACL {'rolname': 'worker_idempotency_writer', 'relname': 'worker_side_effect_attempts', 'schema_usage': True, 'sel': False, 'ins': False, 'upd': False, 'del': False, 'update_columns': []}
+TABLE_ACL {'rolname': 'worker_idempotency_writer', 'relname': 'worker_side_effect_events', 'schema_usage': True, 'sel': False, 'ins': False, 'upd': False, 'del': False, 'update_columns': []}
+TABLE_ACL {'rolname': 'worker_idempotency_writer', 'relname': 'worker_side_effects', 'schema_usage': True, 'sel': False, 'ins': False, 'upd': False, 'del': False, 'update_columns': []}
+TABLE_ACL {'rolname': 'worker_intent_writer', 'relname': 'agent_tasks', 'schema_usage': True, 'sel': False, 'ins': False, 'upd': False, 'del': False, 'update_columns': []}
+TABLE_ACL {'rolname': 'worker_intent_writer', 'relname': 'worker_gateway_leases', 'schema_usage': True, 'sel': False, 'ins': False, 'upd': False, 'del': False, 'update_columns': []}
+TABLE_ACL {'rolname': 'worker_intent_writer', 'relname': 'worker_gateway_principals', 'schema_usage': True, 'sel': False, 'ins': False, 'upd': False, 'del': False, 'update_columns': []}
+TABLE_ACL {'rolname': 'worker_intent_writer', 'relname': 'worker_intent_task_grants', 'schema_usage': True, 'sel': False, 'ins': False, 'upd': False, 'del': False, 'update_columns': []}
+TABLE_ACL {'rolname': 'worker_intent_writer', 'relname': 'worker_operation_intents', 'schema_usage': True, 'sel': False, 'ins': False, 'upd': False, 'del': False, 'update_columns': []}
+TABLE_ACL {'rolname': 'worker_intent_writer', 'relname': 'worker_side_effect_attempts', 'schema_usage': True, 'sel': False, 'ins': False, 'upd': False, 'del': False, 'update_columns': []}
+TABLE_ACL {'rolname': 'worker_intent_writer', 'relname': 'worker_side_effect_events', 'schema_usage': True, 'sel': False, 'ins': False, 'upd': False, 'del': False, 'update_columns': []}
+TABLE_ACL {'rolname': 'worker_intent_writer', 'relname': 'worker_side_effects', 'schema_usage': True, 'sel': False, 'ins': False, 'upd': False, 'del': False, 'update_columns': []}
+TABLE_ACL {'rolname': 'worker_ledger_writer', 'relname': 'agent_tasks', 'schema_usage': True, 'sel': False, 'ins': False, 'upd': False, 'del': False, 'update_columns': []}
+TABLE_ACL {'rolname': 'worker_ledger_writer', 'relname': 'worker_gateway_leases', 'schema_usage': True, 'sel': False, 'ins': False, 'upd': False, 'del': False, 'update_columns': []}
+TABLE_ACL {'rolname': 'worker_ledger_writer', 'relname': 'worker_gateway_principals', 'schema_usage': True, 'sel': False, 'ins': False, 'upd': False, 'del': False, 'update_columns': []}
+TABLE_ACL {'rolname': 'worker_ledger_writer', 'relname': 'worker_intent_task_grants', 'schema_usage': True, 'sel': False, 'ins': False, 'upd': False, 'del': False, 'update_columns': []}
+TABLE_ACL {'rolname': 'worker_ledger_writer', 'relname': 'worker_operation_intents', 'schema_usage': True, 'sel': False, 'ins': False, 'upd': False, 'del': False, 'update_columns': []}
+TABLE_ACL {'rolname': 'worker_ledger_writer', 'relname': 'worker_side_effect_attempts', 'schema_usage': True, 'sel': False, 'ins': False, 'upd': False, 'del': False, 'update_columns': []}
+TABLE_ACL {'rolname': 'worker_ledger_writer', 'relname': 'worker_side_effect_events', 'schema_usage': True, 'sel': False, 'ins': False, 'upd': False, 'del': False, 'update_columns': []}
+TABLE_ACL {'rolname': 'worker_ledger_writer', 'relname': 'worker_side_effects', 'schema_usage': True, 'sel': False, 'ins': False, 'upd': False, 'del': False, 'update_columns': []}
+TABLE_ACL {'rolname': 'worker_receipt_writer', 'relname': 'agent_tasks', 'schema_usage': True, 'sel': False, 'ins': False, 'upd': False, 'del': False, 'update_columns': []}
+TABLE_ACL {'rolname': 'worker_receipt_writer', 'relname': 'worker_gateway_leases', 'schema_usage': True, 'sel': False, 'ins': False, 'upd': False, 'del': False, 'update_columns': []}
+TABLE_ACL {'rolname': 'worker_receipt_writer', 'relname': 'worker_gateway_principals', 'schema_usage': True, 'sel': False, 'ins': False, 'upd': False, 'del': False, 'update_columns': []}
+TABLE_ACL {'rolname': 'worker_receipt_writer', 'relname': 'worker_intent_task_grants', 'schema_usage': True, 'sel': False, 'ins': False, 'upd': False, 'del': False, 'update_columns': []}
+TABLE_ACL {'rolname': 'worker_receipt_writer', 'relname': 'worker_operation_intents', 'schema_usage': True, 'sel': False, 'ins': False, 'upd': False, 'del': False, 'update_columns': []}
+TABLE_ACL {'rolname': 'worker_receipt_writer', 'relname': 'worker_side_effect_attempts', 'schema_usage': True, 'sel': False, 'ins': False, 'upd': False, 'del': False, 'update_columns': []}
+TABLE_ACL {'rolname': 'worker_receipt_writer', 'relname': 'worker_side_effect_events', 'schema_usage': True, 'sel': False, 'ins': False, 'upd': False, 'del': False, 'update_columns': []}
+TABLE_ACL {'rolname': 'worker_receipt_writer', 'relname': 'worker_side_effects', 'schema_usage': True, 'sel': False, 'ins': False, 'upd': False, 'del': False, 'update_columns': []}
+SCHEMA_ACL {'rolname': 'app_migrator', 'nspname': 'attempt_api', 'usage': False}
+SCHEMA_ACL {'rolname': 'app_migrator', 'nspname': 'dispatch_api', 'usage': False}
+SCHEMA_ACL {'rolname': 'app_migrator', 'nspname': 'idempotency_api', 'usage': False}
+SCHEMA_ACL {'rolname': 'app_migrator', 'nspname': 'intent_api', 'usage': False}
+SCHEMA_ACL {'rolname': 'app_migrator', 'nspname': 'ledger_api', 'usage': False}
+SCHEMA_ACL {'rolname': 'app_migrator', 'nspname': 'public', 'usage': True}
+SCHEMA_ACL {'rolname': 'app_migrator', 'nspname': 'relay_api', 'usage': False}
+SCHEMA_ACL {'rolname': 'app_runtime', 'nspname': 'attempt_api', 'usage': False}
+SCHEMA_ACL {'rolname': 'app_runtime', 'nspname': 'dispatch_api', 'usage': False}
+SCHEMA_ACL {'rolname': 'app_runtime', 'nspname': 'idempotency_api', 'usage': False}
+SCHEMA_ACL {'rolname': 'app_runtime', 'nspname': 'intent_api', 'usage': False}
+SCHEMA_ACL {'rolname': 'app_runtime', 'nspname': 'ledger_api', 'usage': False}
+SCHEMA_ACL {'rolname': 'app_runtime', 'nspname': 'public', 'usage': True}
+SCHEMA_ACL {'rolname': 'app_runtime', 'nspname': 'relay_api', 'usage': False}
+SCHEMA_ACL {'rolname': 'attempt_function_owner', 'nspname': 'attempt_api', 'usage': True}
+SCHEMA_ACL {'rolname': 'attempt_function_owner', 'nspname': 'dispatch_api', 'usage': False}
+SCHEMA_ACL {'rolname': 'attempt_function_owner', 'nspname': 'idempotency_api', 'usage': False}
+SCHEMA_ACL {'rolname': 'attempt_function_owner', 'nspname': 'intent_api', 'usage': False}
+SCHEMA_ACL {'rolname': 'attempt_function_owner', 'nspname': 'ledger_api', 'usage': False}
+SCHEMA_ACL {'rolname': 'attempt_function_owner', 'nspname': 'public', 'usage': True}
+SCHEMA_ACL {'rolname': 'attempt_function_owner', 'nspname': 'relay_api', 'usage': False}
+SCHEMA_ACL {'rolname': 'baseline_reader', 'nspname': 'attempt_api', 'usage': True}
+SCHEMA_ACL {'rolname': 'baseline_reader', 'nspname': 'dispatch_api', 'usage': False}
+SCHEMA_ACL {'rolname': 'baseline_reader', 'nspname': 'idempotency_api', 'usage': False}
+SCHEMA_ACL {'rolname': 'baseline_reader', 'nspname': 'intent_api', 'usage': False}
+SCHEMA_ACL {'rolname': 'baseline_reader', 'nspname': 'ledger_api', 'usage': False}
+SCHEMA_ACL {'rolname': 'baseline_reader', 'nspname': 'public', 'usage': True}
+SCHEMA_ACL {'rolname': 'baseline_reader', 'nspname': 'relay_api', 'usage': False}
+SCHEMA_ACL {'rolname': 'baseline_worker', 'nspname': 'attempt_api', 'usage': False}
+SCHEMA_ACL {'rolname': 'baseline_worker', 'nspname': 'dispatch_api', 'usage': False}
+SCHEMA_ACL {'rolname': 'baseline_worker', 'nspname': 'idempotency_api', 'usage': False}
+SCHEMA_ACL {'rolname': 'baseline_worker', 'nspname': 'intent_api', 'usage': False}
+SCHEMA_ACL {'rolname': 'baseline_worker', 'nspname': 'ledger_api', 'usage': False}
+SCHEMA_ACL {'rolname': 'baseline_worker', 'nspname': 'public', 'usage': True}
+SCHEMA_ACL {'rolname': 'baseline_worker', 'nspname': 'relay_api', 'usage': False}
+SCHEMA_ACL {'rolname': 'dispatch_operator', 'nspname': 'attempt_api', 'usage': False}
+SCHEMA_ACL {'rolname': 'dispatch_operator', 'nspname': 'dispatch_api', 'usage': True}
+SCHEMA_ACL {'rolname': 'dispatch_operator', 'nspname': 'idempotency_api', 'usage': False}
+SCHEMA_ACL {'rolname': 'dispatch_operator', 'nspname': 'intent_api', 'usage': False}
+SCHEMA_ACL {'rolname': 'dispatch_operator', 'nspname': 'ledger_api', 'usage': False}
+SCHEMA_ACL {'rolname': 'dispatch_operator', 'nspname': 'public', 'usage': True}
+SCHEMA_ACL {'rolname': 'dispatch_operator', 'nspname': 'relay_api', 'usage': False}
+SCHEMA_ACL {'rolname': 'gateway_principal_admin', 'nspname': 'attempt_api', 'usage': False}
+SCHEMA_ACL {'rolname': 'gateway_principal_admin', 'nspname': 'dispatch_api', 'usage': False}
+SCHEMA_ACL {'rolname': 'gateway_principal_admin', 'nspname': 'idempotency_api', 'usage': False}
+SCHEMA_ACL {'rolname': 'gateway_principal_admin', 'nspname': 'intent_api', 'usage': False}
+SCHEMA_ACL {'rolname': 'gateway_principal_admin', 'nspname': 'ledger_api', 'usage': False}
+SCHEMA_ACL {'rolname': 'gateway_principal_admin', 'nspname': 'public', 'usage': True}
+SCHEMA_ACL {'rolname': 'gateway_principal_admin', 'nspname': 'relay_api', 'usage': False}
+SCHEMA_ACL {'rolname': 'idempotency_function_owner', 'nspname': 'attempt_api', 'usage': False}
+SCHEMA_ACL {'rolname': 'idempotency_function_owner', 'nspname': 'dispatch_api', 'usage': False}
+SCHEMA_ACL {'rolname': 'idempotency_function_owner', 'nspname': 'idempotency_api', 'usage': True}
+SCHEMA_ACL {'rolname': 'idempotency_function_owner', 'nspname': 'intent_api', 'usage': False}
+SCHEMA_ACL {'rolname': 'idempotency_function_owner', 'nspname': 'ledger_api', 'usage': False}
+SCHEMA_ACL {'rolname': 'idempotency_function_owner', 'nspname': 'public', 'usage': True}
+SCHEMA_ACL {'rolname': 'idempotency_function_owner', 'nspname': 'relay_api', 'usage': False}
+SCHEMA_ACL {'rolname': 'intent_function_owner', 'nspname': 'attempt_api', 'usage': False}
+SCHEMA_ACL {'rolname': 'intent_function_owner', 'nspname': 'dispatch_api', 'usage': False}
+SCHEMA_ACL {'rolname': 'intent_function_owner', 'nspname': 'idempotency_api', 'usage': False}
+SCHEMA_ACL {'rolname': 'intent_function_owner', 'nspname': 'intent_api', 'usage': True}
+SCHEMA_ACL {'rolname': 'intent_function_owner', 'nspname': 'ledger_api', 'usage': False}
+SCHEMA_ACL {'rolname': 'intent_function_owner', 'nspname': 'public', 'usage': True}
+SCHEMA_ACL {'rolname': 'intent_function_owner', 'nspname': 'relay_api', 'usage': False}
+SCHEMA_ACL {'rolname': 'ledger_function_owner', 'nspname': 'attempt_api', 'usage': False}
+SCHEMA_ACL {'rolname': 'ledger_function_owner', 'nspname': 'dispatch_api', 'usage': False}
+SCHEMA_ACL {'rolname': 'ledger_function_owner', 'nspname': 'idempotency_api', 'usage': False}
+SCHEMA_ACL {'rolname': 'ledger_function_owner', 'nspname': 'intent_api', 'usage': False}
+SCHEMA_ACL {'rolname': 'ledger_function_owner', 'nspname': 'ledger_api', 'usage': True}
+SCHEMA_ACL {'rolname': 'ledger_function_owner', 'nspname': 'public', 'usage': True}
+SCHEMA_ACL {'rolname': 'ledger_function_owner', 'nspname': 'relay_api', 'usage': False}
+SCHEMA_ACL {'rolname': 'postgres', 'nspname': 'attempt_api', 'usage': True}
+SCHEMA_ACL {'rolname': 'postgres', 'nspname': 'dispatch_api', 'usage': True}
+SCHEMA_ACL {'rolname': 'postgres', 'nspname': 'idempotency_api', 'usage': True}
+SCHEMA_ACL {'rolname': 'postgres', 'nspname': 'intent_api', 'usage': True}
+SCHEMA_ACL {'rolname': 'postgres', 'nspname': 'ledger_api', 'usage': True}
+SCHEMA_ACL {'rolname': 'postgres', 'nspname': 'public', 'usage': True}
+SCHEMA_ACL {'rolname': 'postgres', 'nspname': 'relay_api', 'usage': True}
+SCHEMA_ACL {'rolname': 'relay_function_owner', 'nspname': 'attempt_api', 'usage': False}
+SCHEMA_ACL {'rolname': 'relay_function_owner', 'nspname': 'dispatch_api', 'usage': False}
+SCHEMA_ACL {'rolname': 'relay_function_owner', 'nspname': 'idempotency_api', 'usage': False}
+SCHEMA_ACL {'rolname': 'relay_function_owner', 'nspname': 'intent_api', 'usage': False}
+SCHEMA_ACL {'rolname': 'relay_function_owner', 'nspname': 'ledger_api', 'usage': False}
+SCHEMA_ACL {'rolname': 'relay_function_owner', 'nspname': 'public', 'usage': True}
+SCHEMA_ACL {'rolname': 'relay_function_owner', 'nspname': 'relay_api', 'usage': True}
+SCHEMA_ACL {'rolname': 'relay_resolver_owner', 'nspname': 'attempt_api', 'usage': False}
+SCHEMA_ACL {'rolname': 'relay_resolver_owner', 'nspname': 'dispatch_api', 'usage': True}
+SCHEMA_ACL {'rolname': 'relay_resolver_owner', 'nspname': 'idempotency_api', 'usage': False}
+SCHEMA_ACL {'rolname': 'relay_resolver_owner', 'nspname': 'intent_api', 'usage': False}
+SCHEMA_ACL {'rolname': 'relay_resolver_owner', 'nspname': 'ledger_api', 'usage': False}
+SCHEMA_ACL {'rolname': 'relay_resolver_owner', 'nspname': 'public', 'usage': True}
+SCHEMA_ACL {'rolname': 'relay_resolver_owner', 'nspname': 'relay_api', 'usage': True}
+SCHEMA_ACL {'rolname': 'relay_service', 'nspname': 'attempt_api', 'usage': False}
+SCHEMA_ACL {'rolname': 'relay_service', 'nspname': 'dispatch_api', 'usage': False}
+SCHEMA_ACL {'rolname': 'relay_service', 'nspname': 'idempotency_api', 'usage': False}
+SCHEMA_ACL {'rolname': 'relay_service', 'nspname': 'intent_api', 'usage': False}
+SCHEMA_ACL {'rolname': 'relay_service', 'nspname': 'ledger_api', 'usage': False}
+SCHEMA_ACL {'rolname': 'relay_service', 'nspname': 'public', 'usage': True}
+SCHEMA_ACL {'rolname': 'relay_service', 'nspname': 'relay_api', 'usage': True}
+SCHEMA_ACL {'rolname': 'worker_attempt_reader', 'nspname': 'attempt_api', 'usage': True}
+SCHEMA_ACL {'rolname': 'worker_attempt_reader', 'nspname': 'dispatch_api', 'usage': False}
+SCHEMA_ACL {'rolname': 'worker_attempt_reader', 'nspname': 'idempotency_api', 'usage': False}
+SCHEMA_ACL {'rolname': 'worker_attempt_reader', 'nspname': 'intent_api', 'usage': False}
+SCHEMA_ACL {'rolname': 'worker_attempt_reader', 'nspname': 'ledger_api', 'usage': False}
+SCHEMA_ACL {'rolname': 'worker_attempt_reader', 'nspname': 'public', 'usage': True}
+SCHEMA_ACL {'rolname': 'worker_attempt_reader', 'nspname': 'relay_api', 'usage': False}
+SCHEMA_ACL {'rolname': 'worker_dispatch_service', 'nspname': 'attempt_api', 'usage': False}
+SCHEMA_ACL {'rolname': 'worker_dispatch_service', 'nspname': 'dispatch_api', 'usage': True}
+SCHEMA_ACL {'rolname': 'worker_dispatch_service', 'nspname': 'idempotency_api', 'usage': False}
+SCHEMA_ACL {'rolname': 'worker_dispatch_service', 'nspname': 'intent_api', 'usage': False}
+SCHEMA_ACL {'rolname': 'worker_dispatch_service', 'nspname': 'ledger_api', 'usage': False}
+SCHEMA_ACL {'rolname': 'worker_dispatch_service', 'nspname': 'public', 'usage': True}
+SCHEMA_ACL {'rolname': 'worker_dispatch_service', 'nspname': 'relay_api', 'usage': False}
+SCHEMA_ACL {'rolname': 'worker_gateway_executor', 'nspname': 'attempt_api', 'usage': False}
+SCHEMA_ACL {'rolname': 'worker_gateway_executor', 'nspname': 'dispatch_api', 'usage': False}
+SCHEMA_ACL {'rolname': 'worker_gateway_executor', 'nspname': 'idempotency_api', 'usage': False}
+SCHEMA_ACL {'rolname': 'worker_gateway_executor', 'nspname': 'intent_api', 'usage': False}
+SCHEMA_ACL {'rolname': 'worker_gateway_executor', 'nspname': 'ledger_api', 'usage': False}
+SCHEMA_ACL {'rolname': 'worker_gateway_executor', 'nspname': 'public', 'usage': True}
+SCHEMA_ACL {'rolname': 'worker_gateway_executor', 'nspname': 'relay_api', 'usage': False}
+SCHEMA_ACL {'rolname': 'worker_idempotency_writer', 'nspname': 'attempt_api', 'usage': False}
+SCHEMA_ACL {'rolname': 'worker_idempotency_writer', 'nspname': 'dispatch_api', 'usage': False}
+SCHEMA_ACL {'rolname': 'worker_idempotency_writer', 'nspname': 'idempotency_api', 'usage': True}
+SCHEMA_ACL {'rolname': 'worker_idempotency_writer', 'nspname': 'intent_api', 'usage': False}
+SCHEMA_ACL {'rolname': 'worker_idempotency_writer', 'nspname': 'ledger_api', 'usage': False}
+SCHEMA_ACL {'rolname': 'worker_idempotency_writer', 'nspname': 'public', 'usage': True}
+SCHEMA_ACL {'rolname': 'worker_idempotency_writer', 'nspname': 'relay_api', 'usage': False}
+SCHEMA_ACL {'rolname': 'worker_intent_writer', 'nspname': 'attempt_api', 'usage': False}
+SCHEMA_ACL {'rolname': 'worker_intent_writer', 'nspname': 'dispatch_api', 'usage': False}
+SCHEMA_ACL {'rolname': 'worker_intent_writer', 'nspname': 'idempotency_api', 'usage': False}
+SCHEMA_ACL {'rolname': 'worker_intent_writer', 'nspname': 'intent_api', 'usage': True}
+SCHEMA_ACL {'rolname': 'worker_intent_writer', 'nspname': 'ledger_api', 'usage': False}
+SCHEMA_ACL {'rolname': 'worker_intent_writer', 'nspname': 'public', 'usage': True}
+SCHEMA_ACL {'rolname': 'worker_intent_writer', 'nspname': 'relay_api', 'usage': False}
+SCHEMA_ACL {'rolname': 'worker_ledger_writer', 'nspname': 'attempt_api', 'usage': False}
+SCHEMA_ACL {'rolname': 'worker_ledger_writer', 'nspname': 'dispatch_api', 'usage': False}
+SCHEMA_ACL {'rolname': 'worker_ledger_writer', 'nspname': 'idempotency_api', 'usage': False}
+SCHEMA_ACL {'rolname': 'worker_ledger_writer', 'nspname': 'intent_api', 'usage': False}
+SCHEMA_ACL {'rolname': 'worker_ledger_writer', 'nspname': 'ledger_api', 'usage': True}
+SCHEMA_ACL {'rolname': 'worker_ledger_writer', 'nspname': 'public', 'usage': True}
+SCHEMA_ACL {'rolname': 'worker_ledger_writer', 'nspname': 'relay_api', 'usage': False}
+SCHEMA_ACL {'rolname': 'worker_receipt_writer', 'nspname': 'attempt_api', 'usage': False}
+SCHEMA_ACL {'rolname': 'worker_receipt_writer', 'nspname': 'dispatch_api', 'usage': False}
+SCHEMA_ACL {'rolname': 'worker_receipt_writer', 'nspname': 'idempotency_api', 'usage': False}
+SCHEMA_ACL {'rolname': 'worker_receipt_writer', 'nspname': 'intent_api', 'usage': False}
+SCHEMA_ACL {'rolname': 'worker_receipt_writer', 'nspname': 'ledger_api', 'usage': False}
+SCHEMA_ACL {'rolname': 'worker_receipt_writer', 'nspname': 'public', 'usage': True}
+SCHEMA_ACL {'rolname': 'worker_receipt_writer', 'nspname': 'relay_api', 'usage': True}
+FUNCTION {'nspname': 'attempt_api', 'proname': 'list_attempts', 'arguments': 'p_tenant uuid, p_task uuid, p_ledger uuid, p_before bigint, p_state text, p_limit integer', 'prosecdef': True, 'proconfig': ['search_path=pg_catalog, pg_temp'], 'owner': 'attempt_function_owner', 'rolcanlogin': False, 'rolsuper': False, 'rolbypassrls': False, 'execute_roles': ['attempt_function_owner', 'baseline_reader', 'postgres', 'worker_attempt_reader'], 'public_execute': False}
+FUNCTION {'nspname': 'attempt_api', 'proname': 'read_attempt', 'arguments': 'p_tenant uuid, p_task uuid, p_ledger uuid, p_permit uuid, p_generation bigint', 'prosecdef': True, 'proconfig': ['search_path=pg_catalog, pg_temp'], 'owner': 'attempt_function_owner', 'rolcanlogin': False, 'rolsuper': False, 'rolbypassrls': False, 'execute_roles': ['attempt_function_owner', 'baseline_reader', 'postgres', 'worker_attempt_reader'], 'public_execute': False}
+FUNCTION {'nspname': 'attempt_api', 'proname': 'read_current_attempt', 'arguments': 'p_tenant uuid, p_task uuid, p_ledger uuid', 'prosecdef': True, 'proconfig': ['search_path=pg_catalog, pg_temp'], 'owner': 'attempt_function_owner', 'rolcanlogin': False, 'rolsuper': False, 'rolbypassrls': False, 'execute_roles': ['attempt_function_owner', 'baseline_reader', 'postgres', 'worker_attempt_reader'], 'public_execute': False}
+FUNCTION {'nspname': 'dispatch_api', 'proname': 'requeue_failed', 'arguments': 'p_event uuid, p_actor uuid, p_reason text, p_approval uuid, p_request uuid', 'prosecdef': True, 'proconfig': ['search_path=pg_catalog, pg_temp'], 'owner': 'relay_function_owner', 'rolcanlogin': False, 'rolsuper': False, 'rolbypassrls': False, 'execute_roles': ['dispatch_operator', 'postgres', 'relay_function_owner'], 'public_execute': False}
+FUNCTION {'nspname': 'dispatch_api', 'proname': 'resolve_outbox', 'arguments': 'p_event uuid', 'prosecdef': True, 'proconfig': ['search_path=pg_catalog, pg_temp'], 'owner': 'relay_resolver_owner', 'rolcanlogin': False, 'rolsuper': False, 'rolbypassrls': False, 'execute_roles': ['postgres', 'relay_resolver_owner', 'worker_dispatch_service'], 'public_execute': False}
+FUNCTION {'nspname': 'idempotency_api', 'proname': 'lookup_key', 'arguments': 'p_tenant uuid, p_type text, p_scope text, p_digest bytea, p_task uuid, p_retire boolean', 'prosecdef': True, 'proconfig': ['search_path=pg_catalog, pg_temp'], 'owner': 'idempotency_function_owner', 'rolcanlogin': False, 'rolsuper': False, 'rolbypassrls': False, 'execute_roles': ['idempotency_function_owner', 'postgres', 'worker_idempotency_writer'], 'public_execute': False}
+FUNCTION {'nspname': 'idempotency_api', 'proname': 'register_key', 'arguments': 'p_tenant uuid, p_type text, p_scope text, p_digest bytea, p_fingerprint bytea, p_key_version smallint, p_fp_version smallint, p_key_id smallint, p_task uuid, p_event uuid', 'prosecdef': True, 'proconfig': ['search_path=pg_catalog, pg_temp'], 'owner': 'idempotency_function_owner', 'rolcanlogin': False, 'rolsuper': False, 'rolbypassrls': False, 'execute_roles': ['idempotency_function_owner', 'postgres', 'worker_idempotency_writer'], 'public_execute': False}
+FUNCTION {'nspname': 'idempotency_api', 'proname': 'require_tenant', 'arguments': 'p_tenant uuid', 'prosecdef': False, 'proconfig': ['search_path=pg_catalog, pg_temp'], 'owner': 'idempotency_function_owner', 'rolcanlogin': False, 'rolsuper': False, 'rolbypassrls': False, 'execute_roles': ['idempotency_function_owner', 'postgres'], 'public_execute': False}
+FUNCTION {'nspname': 'intent_api', 'proname': 'bind_registry', 'arguments': 'p_tenant uuid, p_task uuid, p_operation uuid, p_registry uuid, p_key_digest bytea, p_intent_proof bytea, p_registry_proof bytea, p_algorithm smallint, p_key smallint', 'prosecdef': True, 'proconfig': ['search_path=pg_catalog, pg_temp'], 'owner': 'intent_function_owner', 'rolcanlogin': False, 'rolsuper': False, 'rolbypassrls': False, 'execute_roles': ['intent_function_owner', 'postgres', 'worker_intent_writer'], 'public_execute': False}
+FUNCTION {'nspname': 'intent_api', 'proname': 'ensure_intent', 'arguments': 'p_tenant uuid, p_task uuid, p_event uuid, p_slot text, p_revision bigint, p_details jsonb, p_digest bytea, p_alg smallint, p_key smallint, p_previous uuid', 'prosecdef': True, 'proconfig': ['search_path=pg_catalog, pg_temp'], 'owner': 'intent_function_owner', 'rolcanlogin': False, 'rolsuper': False, 'rolbypassrls': False, 'execute_roles': ['intent_function_owner', 'postgres', 'worker_intent_writer'], 'public_execute': False}
+FUNCTION {'nspname': 'intent_api', 'proname': 'find_intent', 'arguments': 'p_tenant uuid, p_task uuid, p_operation uuid, p_slot text, p_revision bigint', 'prosecdef': True, 'proconfig': ['search_path=pg_catalog, pg_temp'], 'owner': 'intent_function_owner', 'rolcanlogin': False, 'rolsuper': False, 'rolbypassrls': False, 'execute_roles': ['intent_function_owner', 'postgres', 'worker_intent_writer'], 'public_execute': False}
+FUNCTION {'nspname': 'intent_api', 'proname': 'registry_versions', 'arguments': 'p_tenant uuid, p_task uuid, p_event uuid, p_registry uuid, p_key_digest bytea', 'prosecdef': True, 'proconfig': ['search_path=pg_catalog, pg_temp'], 'owner': 'intent_function_owner', 'rolcanlogin': False, 'rolsuper': False, 'rolbypassrls': False, 'execute_roles': ['intent_function_owner', 'postgres', 'worker_intent_writer'], 'public_execute': False}
+FUNCTION {'nspname': 'intent_api', 'proname': 'require_task', 'arguments': 'p_tenant uuid, p_task uuid', 'prosecdef': False, 'proconfig': ['search_path=pg_catalog, pg_temp'], 'owner': 'intent_function_owner', 'rolcanlogin': False, 'rolsuper': False, 'rolbypassrls': False, 'execute_roles': ['intent_function_owner', 'postgres'], 'public_execute': False}
+FUNCTION {'nspname': 'ledger_api', 'proname': 'create_or_read_ledger', 'arguments': 'p_tenant uuid, p_task uuid, p_event uuid, p_receipt uuid, p_operation uuid, p_registry uuid, p_fingerprint bytea, p_contract text, p_snapshot bigint, p_details jsonb', 'prosecdef': True, 'proconfig': ['search_path=pg_catalog, pg_temp'], 'owner': 'ledger_function_owner', 'rolcanlogin': False, 'rolsuper': False, 'rolbypassrls': False, 'execute_roles': ['ledger_function_owner', 'postgres', 'worker_ledger_writer'], 'public_execute': False}
+FUNCTION {'nspname': 'ledger_api', 'proname': 'read_ledger', 'arguments': 'p_tenant uuid, p_task uuid, p_id uuid, p_operation uuid, p_event uuid, p_registry uuid, p_status text, p_limit integer', 'prosecdef': True, 'proconfig': ['search_path=pg_catalog, pg_temp'], 'owner': 'ledger_function_owner', 'rolcanlogin': False, 'rolsuper': False, 'rolbypassrls': False, 'execute_roles': ['ledger_function_owner', 'postgres', 'worker_ledger_writer'], 'public_execute': False}
+FUNCTION {'nspname': 'ledger_api', 'proname': 'require_task', 'arguments': 'p_tenant uuid, p_task uuid', 'prosecdef': False, 'proconfig': ['search_path=pg_catalog, pg_temp'], 'owner': 'ledger_function_owner', 'rolcanlogin': False, 'rolsuper': False, 'rolbypassrls': False, 'execute_roles': ['ledger_function_owner', 'postgres'], 'public_execute': False}
+FUNCTION {'nspname': 'ledger_api', 'proname': 'summary', 'arguments': 'r worker_side_effects', 'prosecdef': False, 'proconfig': ['search_path=pg_catalog, pg_temp'], 'owner': 'ledger_function_owner', 'rolcanlogin': False, 'rolsuper': False, 'rolbypassrls': False, 'execute_roles': ['ledger_function_owner', 'postgres'], 'public_execute': False}
+FUNCTION {'nspname': 'relay_api', 'proname': 'apply_receipt', 'arguments': 'p_tenant uuid, p_event uuid, p_task uuid, p_target text, p_worker uuid, p_expected text, p_reason text, p_evidence uuid', 'prosecdef': True, 'proconfig': ['search_path=pg_catalog, pg_temp'], 'owner': 'relay_function_owner', 'rolcanlogin': False, 'rolsuper': False, 'rolbypassrls': False, 'execute_roles': ['postgres', 'relay_function_owner', 'worker_receipt_writer'], 'public_execute': False}
+FUNCTION {'nspname': 'relay_api', 'proname': 'claim_outbox', 'arguments': 'p_instance text, p_limit integer', 'prosecdef': True, 'proconfig': ['search_path=pg_catalog, pg_temp'], 'owner': 'relay_function_owner', 'rolcanlogin': False, 'rolsuper': False, 'rolbypassrls': False, 'execute_roles': ['postgres', 'relay_function_owner', 'relay_service'], 'public_execute': False}
+FUNCTION {'nspname': 'relay_api', 'proname': 'finalize_publish', 'arguments': 'p_tenant uuid, p_event uuid, p_token uuid, p_instance text, p_attempt uuid, p_result text, p_error text, p_retry boolean', 'prosecdef': True, 'proconfig': ['search_path=pg_catalog, pg_temp'], 'owner': 'relay_function_owner', 'rolcanlogin': False, 'rolsuper': False, 'rolbypassrls': False, 'execute_roles': ['postgres', 'relay_function_owner', 'relay_service'], 'public_execute': False}
+FUNCTION {'nspname': 'relay_api', 'proname': 'has_dispatch_proof', 'arguments': 'p_tenant uuid, p_event uuid', 'prosecdef': True, 'proconfig': ['search_path=pg_catalog, pg_temp'], 'owner': 'relay_function_owner', 'rolcanlogin': False, 'rolsuper': False, 'rolbypassrls': False, 'execute_roles': ['postgres', 'relay_function_owner', 'relay_resolver_owner'], 'public_execute': False}
+FUNCTION {'nspname': 'relay_api', 'proname': 'lease_allows', 'arguments': 'deadline timestamp with time zone, decision_at timestamp with time zone, margin interval', 'prosecdef': False, 'proconfig': ['search_path=pg_catalog, pg_temp'], 'owner': 'relay_function_owner', 'rolcanlogin': False, 'rolsuper': False, 'rolbypassrls': False, 'execute_roles': ['postgres', 'relay_function_owner'], 'public_execute': False}
+FUNCTION {'nspname': 'relay_api', 'proname': 'manual_requeue_allowed', 'arguments': 't uuid, e uuid, task uuid', 'prosecdef': False, 'proconfig': ['search_path=pg_catalog, pg_temp'], 'owner': 'relay_function_owner', 'rolcanlogin': False, 'rolsuper': False, 'rolbypassrls': False, 'execute_roles': ['postgres', 'relay_function_owner'], 'public_execute': False}
+FUNCTION {'nspname': 'relay_api', 'proname': 'manual_requeue_total', 'arguments': '', 'prosecdef': True, 'proconfig': ['search_path=pg_catalog, pg_temp'], 'owner': 'relay_function_owner', 'rolcanlogin': False, 'rolsuper': False, 'rolbypassrls': False, 'execute_roles': ['postgres', 'relay_function_owner', 'relay_service'], 'public_execute': False}
+FUNCTION {'nspname': 'relay_api', 'proname': 'outbox_stats', 'arguments': '', 'prosecdef': True, 'proconfig': ['search_path=pg_catalog, pg_temp'], 'owner': 'relay_function_owner', 'rolcanlogin': False, 'rolsuper': False, 'rolbypassrls': False, 'execute_roles': ['postgres', 'relay_function_owner', 'relay_service'], 'public_execute': False}
+FUNCTION {'nspname': 'relay_api', 'proname': 'prior_dispatch', 'arguments': 'p_tenant uuid, p_event uuid, p_token uuid, p_instance text', 'prosecdef': True, 'proconfig': ['search_path=pg_catalog, pg_temp'], 'owner': 'relay_function_owner', 'rolcanlogin': False, 'rolsuper': False, 'rolbypassrls': False, 'execute_roles': ['postgres', 'relay_function_owner', 'relay_service'], 'public_execute': False}
+FUNCTION {'nspname': 'relay_api', 'proname': 'read_receipt', 'arguments': 'p_tenant uuid, p_event uuid, p_id uuid', 'prosecdef': True, 'proconfig': ['search_path=pg_catalog, pg_temp'], 'owner': 'relay_function_owner', 'rolcanlogin': False, 'rolsuper': False, 'rolbypassrls': False, 'execute_roles': ['postgres', 'relay_function_owner', 'worker_receipt_writer'], 'public_execute': False}
+FUNCTION {'nspname': 'relay_api', 'proname': 'requeue_receipt_status', 'arguments': 't uuid, e uuid', 'prosecdef': False, 'proconfig': ['search_path=pg_catalog, pg_temp'], 'owner': 'relay_function_owner', 'rolcanlogin': False, 'rolsuper': False, 'rolbypassrls': False, 'execute_roles': ['postgres', 'relay_function_owner'], 'public_execute': False}
+FUNCTION {'nspname': 'relay_api', 'proname': 'require_receipt_tenant', 'arguments': 'p_tenant uuid', 'prosecdef': False, 'proconfig': ['search_path=pg_catalog, pg_temp'], 'owner': 'relay_function_owner', 'rolcanlogin': False, 'rolsuper': False, 'rolbypassrls': False, 'execute_roles': ['postgres', 'relay_function_owner'], 'public_execute': False}
+FUNCTION {'nspname': 'relay_api', 'proname': 'reserve_publish', 'arguments': 'p_tenant uuid, p_event uuid, p_token uuid, p_instance text', 'prosecdef': True, 'proconfig': ['search_path=pg_catalog, pg_temp'], 'owner': 'relay_function_owner', 'rolcanlogin': False, 'rolsuper': False, 'rolbypassrls': False, 'execute_roles': ['postgres', 'relay_function_owner', 'relay_service'], 'public_execute': False}
+FUNCTION {'nspname': 'relay_api', 'proname': 'start_publish', 'arguments': 'p_tenant uuid, p_event uuid, p_token uuid, p_instance text, p_attempt uuid', 'prosecdef': True, 'proconfig': ['search_path=pg_catalog, pg_temp'], 'owner': 'relay_function_owner', 'rolcanlogin': False, 'rolsuper': False, 'rolbypassrls': False, 'execute_roles': ['postgres', 'relay_function_owner', 'relay_service'], 'public_execute': False}
+CONSTRAINT {'relname': 'agent_tasks', 'conname': 'ck_agent_tasks_task_status', 'definition': "CHECK (((status)::text = ANY ((ARRAY['PENDING'::character varying, 'RUNNING'::character varying, 'VALIDATING'::character varying, 'WAITING_USER'::character varying, 'WAITING_TOOL'::character varying, 'WAITING_APPROVAL'::character varying, 'PAUSED'::character varying, 'CANCELLING'::character varying, 'COMPLETED'::character varying, 'REJECTED'::character varying, 'FAILED'::character varying, 'CANCELLED'::character varying])::text[])))"}
+CONSTRAINT {'relname': 'agent_tasks', 'conname': 'ck_agent_tasks_task_version', 'definition': 'CHECK ((version >= 1))'}
+CONSTRAINT {'relname': 'agent_tasks', 'conname': 'fk_agent_tasks_tenant_id_actor_id_users', 'definition': 'FOREIGN KEY (tenant_id, actor_id) REFERENCES users(tenant_id, id)'}
+CONSTRAINT {'relname': 'agent_tasks', 'conname': 'fk_agent_tasks_tenant_id_agent_id_agents', 'definition': 'FOREIGN KEY (tenant_id, agent_id) REFERENCES agents(tenant_id, id)'}
+CONSTRAINT {'relname': 'agent_tasks', 'conname': 'fk_agent_tasks_tenant_id_previous_task_id_agent_tasks', 'definition': 'FOREIGN KEY (tenant_id, previous_task_id) REFERENCES agent_tasks(tenant_id, id)'}
+CONSTRAINT {'relname': 'agent_tasks', 'conname': 'fk_agent_tasks_tenant_id_session_id_agent_sessions', 'definition': 'FOREIGN KEY (tenant_id, session_id) REFERENCES agent_sessions(tenant_id, id)'}
+CONSTRAINT {'relname': 'agent_tasks', 'conname': 'fk_agent_tasks_tenant_id_tenants', 'definition': 'FOREIGN KEY (tenant_id) REFERENCES tenants(id)'}
+CONSTRAINT {'relname': 'agent_tasks', 'conname': 'pk_agent_tasks', 'definition': 'PRIMARY KEY (tenant_id, id)'}
+CONSTRAINT {'relname': 'agent_tasks', 'conname': 'uq_agent_tasks_tenant_id_thread_id', 'definition': 'UNIQUE (tenant_id, thread_id)'}
+CONSTRAINT {'relname': 'worker_gateway_leases', 'conname': 'ck_worker_gateway_leases_fence', 'definition': 'CHECK ((gateway_fence >= 1))'}
+CONSTRAINT {'relname': 'worker_gateway_leases', 'conname': 'ck_worker_gateway_leases_lifecycle', 'definition': 'CHECK (((acquired_at <= renewed_at) AND (renewed_at < lease_until) AND ((released_at IS NULL) OR (released_at >= renewed_at))))'}
+CONSTRAINT {'relname': 'worker_gateway_leases', 'conname': 'fk_gateway_leases_ledger', 'definition': 'FOREIGN KEY (tenant_id, ledger_id) REFERENCES worker_side_effects(tenant_id, id) ON DELETE RESTRICT'}
+CONSTRAINT {'relname': 'worker_gateway_leases', 'conname': 'fk_gateway_leases_principal', 'definition': 'FOREIGN KEY (tenant_id, gateway_id) REFERENCES worker_gateway_principals(tenant_id, gateway_id) ON DELETE RESTRICT'}
+CONSTRAINT {'relname': 'worker_gateway_leases', 'conname': 'pk_gateway_leases', 'definition': 'PRIMARY KEY (tenant_id, ledger_id)'}
+CONSTRAINT {'relname': 'worker_gateway_principals', 'conname': 'ck_worker_gateway_principals_credential_version', 'definition': 'CHECK ((credential_version > 0))'}
+CONSTRAINT {'relname': 'worker_gateway_principals', 'conname': 'ck_worker_gateway_principals_lifecycle', 'definition': "CHECK (((created_at < expires_at) AND ((status = 'REVOKED'::text) = (revoked_at IS NOT NULL)) AND ((revoked_at IS NULL) OR (revoked_at >= created_at))))"}
+CONSTRAINT {'relname': 'worker_gateway_principals', 'conname': 'ck_worker_gateway_principals_status', 'definition': "CHECK ((status = ANY (ARRAY['ACTIVE'::text, 'REVOKED'::text])))"}
+CONSTRAINT {'relname': 'worker_gateway_principals', 'conname': 'fk_gateway_principals_tenant', 'definition': 'FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE RESTRICT'}
+CONSTRAINT {'relname': 'worker_gateway_principals', 'conname': 'pk_gateway_principals', 'definition': 'PRIMARY KEY (login_name)'}
+CONSTRAINT {'relname': 'worker_gateway_principals', 'conname': 'uq_gateway_principals_gateway_id', 'definition': 'UNIQUE (gateway_id)'}
+CONSTRAINT {'relname': 'worker_gateway_principals', 'conname': 'uq_gateway_principals_tenant_gateway', 'definition': 'UNIQUE (tenant_id, gateway_id)'}
+CONSTRAINT {'relname': 'worker_intent_task_grants', 'conname': 'worker_intent_task_grants_pkey', 'definition': 'PRIMARY KEY (login_name, tenant_id, task_id)'}
+CONSTRAINT {'relname': 'worker_intent_task_grants', 'conname': 'worker_intent_task_grants_tenant_id_task_id_fkey', 'definition': 'FOREIGN KEY (tenant_id, task_id) REFERENCES agent_tasks(tenant_id, id) ON DELETE RESTRICT'}
+CONSTRAINT {'relname': 'worker_operation_intents', 'conname': 'ck_worker_operation_intents_fingerprint_length', 'definition': 'CHECK ((octet_length(request_fingerprint) = 32))'}
+CONSTRAINT {'relname': 'worker_operation_intents', 'conname': 'ck_worker_operation_intents_positive_versions', 'definition': 'CHECK (((fingerprint_version > 0) AND (fingerprint_key_version > 0) AND (key_version > 0) AND (parameter_snapshot_version > 0) AND (intent_revision > 0)))'}
+CONSTRAINT {'relname': 'worker_operation_intents', 'conname': 'ck_worker_operation_intents_predecessor_distinct', 'definition': 'CHECK ((supersedes_operation_id <> operation_id))'}
+CONSTRAINT {'relname': 'worker_operation_intents', 'conname': 'fk_operation_intents_origin', 'definition': 'FOREIGN KEY (tenant_id, task_id, origin_event_id) REFERENCES outbox_events(tenant_id, task_id, id) ON DELETE RESTRICT'}
+CONSTRAINT {'relname': 'worker_operation_intents', 'conname': 'fk_operation_intents_predecessor', 'definition': 'FOREIGN KEY (tenant_id, task_id, supersedes_operation_id) REFERENCES worker_operation_intents(tenant_id, task_id, operation_id) ON DELETE RESTRICT'}
+CONSTRAINT {'relname': 'worker_operation_intents', 'conname': 'fk_operation_intents_registry', 'definition': 'FOREIGN KEY (tenant_id, task_id, registry_id) REFERENCES worker_idempotency_keys(tenant_id, owner_task_id, id) ON DELETE RESTRICT'}
+CONSTRAINT {'relname': 'worker_operation_intents', 'conname': 'fk_operation_intents_registry_event', 'definition': 'FOREIGN KEY (tenant_id, task_id, origin_event_id, registry_id) REFERENCES worker_idempotency_keys(tenant_id, owner_task_id, owner_event_id, id) ON DELETE RESTRICT'}
+CONSTRAINT {'relname': 'worker_operation_intents', 'conname': 'fk_operation_intents_task', 'definition': 'FOREIGN KEY (tenant_id, task_id) REFERENCES agent_tasks(tenant_id, id) ON DELETE RESTRICT'}
+CONSTRAINT {'relname': 'worker_operation_intents', 'conname': 'pk_operation_intents', 'definition': 'PRIMARY KEY (tenant_id, operation_id)'}
+CONSTRAINT {'relname': 'worker_operation_intents', 'conname': 'uq_operation_intents_event_registry_target', 'definition': 'UNIQUE (tenant_id, task_id, origin_event_id, operation_id, registry_id)'}
+CONSTRAINT {'relname': 'worker_operation_intents', 'conname': 'uq_operation_intents_registry_target', 'definition': 'UNIQUE (tenant_id, task_id, operation_id, registry_id)'}
+CONSTRAINT {'relname': 'worker_operation_intents', 'conname': 'uq_operation_intents_slot_revision', 'definition': 'UNIQUE (tenant_id, task_id, action_slot, intent_revision)'}
+CONSTRAINT {'relname': 'worker_operation_intents', 'conname': 'uq_operation_intents_tenant_task_operation', 'definition': 'UNIQUE (tenant_id, task_id, operation_id)'}
+CONSTRAINT {'relname': 'worker_side_effect_attempts', 'conname': 'ck_worker_side_effect_attempts_close_reason', 'definition': "CHECK (((close_reason IS NULL) OR (close_reason ~ '^[A-Z][A-Z0-9_]{0,63}$'::text)))"}
+CONSTRAINT {'relname': 'worker_side_effect_attempts', 'conname': 'ck_worker_side_effect_attempts_fence_generation', 'definition': 'CHECK (((generation > 0) AND (task_fence >= 0) AND (gateway_fence >= 1)))'}
+CONSTRAINT {'relname': 'worker_side_effect_attempts', 'conname': 'ck_worker_side_effect_attempts_lifecycle', 'definition': "CHECK (((reserved_at < lease_until) AND ((dispatch_authorized_at IS NULL) OR ((dispatch_authorized_at >= reserved_at) AND (dispatch_authorized_at < lease_until))) AND ((closed_at IS NULL) OR (closed_at >= COALESCE(dispatch_authorized_at, reserved_at))) AND (((permit_state = 'RESERVED'::text) AND (dispatch_authorized_at IS NULL) AND (closed_at IS NULL) AND (close_reason IS NULL)) OR ((permit_state = 'AUTHORIZED'::text) AND (dispatch_authorized_at IS NOT NULL) AND (closed_at IS NULL) AND (close_reason IS NULL)) OR ((permit_state = 'CLOSED'::text) AND (closed_at IS NOT NULL) AND (close_reason IS NOT NULL)))))"}
+CONSTRAINT {'relname': 'worker_side_effect_attempts', 'conname': 'ck_worker_side_effect_attempts_provider_key', 'definition': 'CHECK ((((provider_key_ref IS NULL) = (provider_key_epoch IS NULL)) AND ((provider_key_epoch IS NULL) OR (provider_key_epoch >= 1))))'}
+CONSTRAINT {'relname': 'worker_side_effect_attempts', 'conname': 'fk_side_effect_attempts_lease', 'definition': 'FOREIGN KEY (tenant_id, ledger_id) REFERENCES worker_gateway_leases(tenant_id, ledger_id) ON DELETE RESTRICT'}
+CONSTRAINT {'relname': 'worker_side_effect_attempts', 'conname': 'fk_side_effect_attempts_principal', 'definition': 'FOREIGN KEY (tenant_id, gateway_id) REFERENCES worker_gateway_principals(tenant_id, gateway_id) ON DELETE RESTRICT'}
+CONSTRAINT {'relname': 'worker_side_effect_attempts', 'conname': 'pk_side_effect_attempts', 'definition': 'PRIMARY KEY (tenant_id, ledger_id, generation)'}
+CONSTRAINT {'relname': 'worker_side_effect_attempts', 'conname': 'uq_side_effect_attempts_permit', 'definition': 'UNIQUE (tenant_id, permit_id)'}
+CONSTRAINT {'relname': 'worker_side_effect_events', 'conname': 'ck_worker_side_effect_events_order', 'definition': 'CHECK (((sequence >= 1) AND ((generation IS NULL) OR (generation >= 1))))'}
+CONSTRAINT {'relname': 'worker_side_effect_events', 'conname': 'ck_worker_side_effect_events_status', 'definition': "CHECK (((previous_status = ANY (ARRAY['PENDING'::text, 'EXECUTING'::text, 'SUCCEEDED'::text, 'FAILED_CONFIRMED'::text, 'UNKNOWN'::text, 'RECONCILIATION_REQUIRED'::text, 'CANCELLED'::text])) AND (new_status = ANY (ARRAY['PENDING'::text, 'EXECUTING'::text, 'SUCCEEDED'::text, 'FAILED_CONFIRMED'::text, 'UNKNOWN'::text, 'RECONCILIATION_REQUIRED'::text, 'CANCELLED'::text]))))"}
+CONSTRAINT {'relname': 'worker_side_effect_events', 'conname': 'fk_side_effect_events_attempt', 'definition': 'FOREIGN KEY (tenant_id, ledger_id, generation) REFERENCES worker_side_effect_attempts(tenant_id, ledger_id, generation) ON DELETE RESTRICT'}
+CONSTRAINT {'relname': 'worker_side_effect_events', 'conname': 'fk_side_effect_events_ledger', 'definition': 'FOREIGN KEY (tenant_id, ledger_id) REFERENCES worker_side_effects(tenant_id, id) ON DELETE RESTRICT'}
+CONSTRAINT {'relname': 'worker_side_effect_events', 'conname': 'pk_side_effect_events', 'definition': 'PRIMARY KEY (tenant_id, ledger_id, sequence)'}
+CONSTRAINT {'relname': 'worker_side_effects', 'conname': 'ck_worker_side_effects_error_code', 'definition': "CHECK (((last_error_code IS NULL) OR (last_error_code ~ '^[A-Z][A-Z0-9_]{0,63}$'::text)))"}
+CONSTRAINT {'relname': 'worker_side_effects', 'conname': 'ck_worker_side_effects_lifecycle', 'definition': "CHECK (((updated_at >= created_at) AND ((started_at IS NULL) OR ((started_at >= created_at) AND (started_at <= updated_at))) AND ((completed_at IS NULL) OR ((completed_at >= COALESCE(started_at, created_at)) AND (completed_at <= updated_at))) AND ((effect_status = ANY (ARRAY['SUCCEEDED'::text, 'FAILED_CONFIRMED'::text, 'CANCELLED'::text])) = (completed_at IS NOT NULL)) AND ((next_reconcile_at IS NULL) OR (effect_status = ANY (ARRAY['UNKNOWN'::text, 'RECONCILIATION_REQUIRED'::text])))))"}
+CONSTRAINT {'relname': 'worker_side_effects', 'conname': 'ck_worker_side_effects_parent_distinct', 'definition': 'CHECK ((parent_id <> id))'}
+CONSTRAINT {'relname': 'worker_side_effects', 'conname': 'ck_worker_side_effects_status', 'definition': "CHECK ((effect_status = ANY (ARRAY['PENDING'::text, 'EXECUTING'::text, 'SUCCEEDED'::text, 'FAILED_CONFIRMED'::text, 'UNKNOWN'::text, 'RECONCILIATION_REQUIRED'::text, 'CANCELLED'::text])))"}
+CONSTRAINT {'relname': 'worker_side_effects', 'conname': 'ck_worker_side_effects_version_generation', 'definition': 'CHECK (((version >= 1) AND (current_generation >= 0)))'}
+CONSTRAINT {'relname': 'worker_side_effects', 'conname': 'fk_side_effects_intent', 'definition': 'FOREIGN KEY (tenant_id, task_id, event_id, operation_id, idempotency_key_id) REFERENCES worker_operation_intents(tenant_id, task_id, origin_event_id, operation_id, registry_id) ON DELETE RESTRICT'}
+CONSTRAINT {'relname': 'worker_side_effects', 'conname': 'fk_side_effects_origin', 'definition': 'FOREIGN KEY (tenant_id, task_id, event_id) REFERENCES outbox_events(tenant_id, task_id, id) ON DELETE RESTRICT'}
+CONSTRAINT {'relname': 'worker_side_effects', 'conname': 'fk_side_effects_parent', 'definition': 'FOREIGN KEY (tenant_id, task_id, parent_id) REFERENCES worker_side_effects(tenant_id, task_id, id) ON DELETE RESTRICT'}
+CONSTRAINT {'relname': 'worker_side_effects', 'conname': 'fk_side_effects_receipt_task', 'definition': 'FOREIGN KEY (tenant_id, task_id, event_id, receipt_id) REFERENCES worker_receipts(tenant_id, task_id, event_id, id) ON DELETE RESTRICT'}
+CONSTRAINT {'relname': 'worker_side_effects', 'conname': 'fk_side_effects_registry', 'definition': 'FOREIGN KEY (tenant_id, task_id, idempotency_key_id) REFERENCES worker_idempotency_keys(tenant_id, owner_task_id, id) ON DELETE RESTRICT'}
+CONSTRAINT {'relname': 'worker_side_effects', 'conname': 'fk_side_effects_task', 'definition': 'FOREIGN KEY (tenant_id, task_id) REFERENCES agent_tasks(tenant_id, id) ON DELETE RESTRICT'}
+CONSTRAINT {'relname': 'worker_side_effects', 'conname': 'pk_side_effects', 'definition': 'PRIMARY KEY (tenant_id, id)'}
+CONSTRAINT {'relname': 'worker_side_effects', 'conname': 'uq_side_effects_registry', 'definition': 'UNIQUE (tenant_id, idempotency_key_id)'}
+CONSTRAINT {'relname': 'worker_side_effects', 'conname': 'uq_side_effects_tenant_task_id', 'definition': 'UNIQUE (tenant_id, task_id, id)'}
+PASSED
+tests/integration/test_postgresql_engineering_baseline.py::test_real_runtime_and_attempt_logins READER own permit found; foreign ledger under own scope returned zero rows
+DENIED 116 42501 SELECT * FROM attempt_api.read_attempt($1,$2,$3,$4,NULL)
+DENIED 116 42501 SELECT * FROM attempt_api.read_attempt($1,$2,$3,$4,NULL)
+DENIED 117 42501 SELECT * FROM attempt_api.read_attempt($1,$2,$3,$4,NULL)
+DENIED 116 42501 SELECT * FROM public.agent_tasks
+DENIED 116 42501 SELECT * FROM public.worker_operation_intents
+DENIED 116 42501 SELECT * FROM public.worker_side_effects
+DENIED 116 42501 SELECT * FROM public.worker_gateway_principals
+DENIED 116 42501 SELECT * FROM public.worker_gateway_leases
+DENIED 116 42501 SELECT * FROM public.worker_side_effect_attempts
+DENIED 116 42501 SELECT * FROM public.worker_side_effect_events
+DENIED 116 42501 SELECT * FROM public.worker_intent_task_grants
+DENIED 116 42501 INSERT INTO public.worker_side_effect_attempts DEFAULT VALUES
+DENIED 116 42501 UPDATE public.worker_side_effect_attempts SET permit_state='CLOSED' WHERE false
+DENIED 116 42501 DELETE FROM public.worker_side_effect_attempts WHERE false
+DENIED 116 42501 SET ROLE attempt_function_owner
+DENIED 117 42501 SELECT * FROM public.agent_tasks
+DENIED 117 42501 SELECT * FROM public.worker_operation_intents
+DENIED 117 42501 SELECT * FROM public.worker_side_effects
+DENIED 117 42501 SELECT * FROM public.worker_gateway_principals
+DENIED 117 42501 SELECT * FROM public.worker_gateway_leases
+DENIED 117 42501 SELECT * FROM public.worker_side_effect_attempts
+DENIED 117 42501 SELECT * FROM public.worker_side_effect_events
+DENIED 117 42501 SELECT * FROM public.worker_intent_task_grants
+DENIED 117 42501 INSERT INTO public.worker_side_effect_attempts DEFAULT VALUES
+DENIED 117 42501 UPDATE public.worker_side_effect_attempts SET permit_state='CLOSED' WHERE false
+DENIED 117 42501 DELETE FROM public.worker_side_effect_attempts WHERE false
+DENIED 117 42501 SET ROLE attempt_function_owner
+READER transaction-local tenant cleared after commit
+DENIED 118 42501 SELECT * FROM attempt_api.read_attempt($1,$2,$3,$4,NULL)
+RUNTIME row_security=off rejected; raw app_runtime SQL can set another tenant GUC
+PASSED
+tests/integration/test_postgresql_engineering_baseline.py::test_force_rls_applies_to_actual_non_superuser_table_owner FORCE RLS actual app_migrator table owner: unset=0; own=1; foreign=0
+PASSED
+tests/integration/test_postgresql_engineering_baseline.py::test_lock_modes_and_rollback[KEY SHARE-NO KEY UPDATE-00000] LOCK A=122 [SELECT id FROM public.agent_tasks WHERE tenant_id=$1 AND id=$2 FOR KEY SHARE] B=123 [SELECT id FROM public.agent_tasks WHERE tenant_id=$1 AND id=$2 FOR NO KEY UPDATE] expected=00000 actual=00000 elapsed_ms=10.5 deadlock=no; A/B ROLLBACK -> B NOWAIT successful
+PASSED
+tests/integration/test_postgresql_engineering_baseline.py::test_lock_modes_and_rollback[SHARE-NO KEY UPDATE-55P03] LOCK A=125 [SELECT id FROM public.agent_tasks WHERE tenant_id=$1 AND id=$2 FOR SHARE] B=126 [SELECT id FROM public.agent_tasks WHERE tenant_id=$1 AND id=$2 FOR NO KEY UPDATE] expected=55P03 actual=55P03 elapsed_ms=307.7 deadlock=no; A/B ROLLBACK -> B NOWAIT successful
+PASSED
+tests/integration/test_postgresql_engineering_baseline.py::test_lock_modes_and_rollback[UPDATE-KEY SHARE-55P03] LOCK A=128 [SELECT id FROM public.agent_tasks WHERE tenant_id=$1 AND id=$2 FOR UPDATE] B=129 [SELECT id FROM public.agent_tasks WHERE tenant_id=$1 AND id=$2 FOR KEY SHARE] expected=55P03 actual=55P03 elapsed_ms=305.9 deadlock=no; A/B ROLLBACK -> B NOWAIT successful
+PASSED
+tests/integration/test_postgresql_engineering_baseline.py::test_lock_modes_and_rollback[UPDATE-SHARE-55P03] LOCK A=131 [SELECT id FROM public.agent_tasks WHERE tenant_id=$1 AND id=$2 FOR UPDATE] B=132 [SELECT id FROM public.agent_tasks WHERE tenant_id=$1 AND id=$2 FOR SHARE] expected=55P03 actual=55P03 elapsed_ms=305.4 deadlock=no; A/B ROLLBACK -> B NOWAIT successful
+PASSED
+tests/integration/test_postgresql_engineering_baseline.py::test_lock_modes_and_rollback[UPDATE-NO KEY UPDATE-55P03] LOCK A=134 [SELECT id FROM public.agent_tasks WHERE tenant_id=$1 AND id=$2 FOR UPDATE] B=135 [SELECT id FROM public.agent_tasks WHERE tenant_id=$1 AND id=$2 FOR NO KEY UPDATE] expected=55P03 actual=55P03 elapsed_ms=306.2 deadlock=no; A/B ROLLBACK -> B NOWAIT successful
+PASSED
+tests/integration/test_postgresql_engineering_baseline.py::test_lock_modes_and_rollback[UPDATE-UPDATE-55P03] LOCK A=137 [SELECT id FROM public.agent_tasks WHERE tenant_id=$1 AND id=$2 FOR UPDATE] B=138 [SELECT id FROM public.agent_tasks WHERE tenant_id=$1 AND id=$2 FOR UPDATE] expected=55P03 actual=55P03 elapsed_ms=307.1 deadlock=no; A/B ROLLBACK -> B NOWAIT successful
+PASSED
+tests/integration/test_postgresql_engineering_baseline.py::test_lock_modes_and_rollback[FK-UPDATE-55P03] LOCK A=140 [INSERT INTO public.agent_tasks (tenant_id,id,session_id,agent_id,actor_id,previous_task_id,thread_id,status, version,deadline,input_ref,version_snapshot) SELECT tenant_id,$3,session_id,agent_id,actor_id,id,$3::uuid::text,status, version,deadline,input_ref,version_snapshot FROM public.agent_tasks WHERE tenant_id=$1 AND id=$2] B=141 [SELECT id FROM public.agent_tasks WHERE tenant_id=$1 AND id=$2 FOR UPDATE] expected=55P03 actual=55P03 elapsed_ms=333.7 deadlock=no; A/B ROLLBACK -> B NOWAIT successful
+PASSED
+tests/integration/test_postgresql_engineering_baseline.py::test_reverse_order_detects_deadlock DEADLOCK A=144 397c32df-0b19-42d6-9fac-ffa70c2b862c->a6dd75ac-73a5-4160-a796-0f4c4f52e230; B=145 a6dd75ac-73a5-4160-a796-0f4c4f52e230->397c32df-0b19-42d6-9fac-ffa70c2b862c; SQL=[SELECT id FROM public.agent_tasks WHERE tenant_id=$1 AND id=$2 FOR UPDATE]; expected=40P01/00000 actual=['40P01', '00000']; elapsed_ms=1022.3; deadlock=yes; deliberately violates same-rank stable ordering
+PASSED
+
+============================= 11 passed in 10.66s =============================

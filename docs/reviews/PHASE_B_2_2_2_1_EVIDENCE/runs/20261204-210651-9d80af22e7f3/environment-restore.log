@@ -1,0 +1,1 @@
+PASS: preexisting DATABASE_URL and PG_BASELINE_PORT restored in the same PowerShell process
