@@ -33,11 +33,20 @@ BEGIN
         CREATE ROLE dispatch_operator NOLOGIN NOSUPERUSER NOBYPASSRLS NOCREATEROLE
             NOCREATEDB NOREPLICATION;
     END IF;
+    IF NOT EXISTS (SELECT 1 FROM pg_catalog.pg_roles WHERE rolname='idempotency_function_owner') THEN
+        CREATE ROLE idempotency_function_owner NOLOGIN NOSUPERUSER NOBYPASSRLS
+            NOCREATEROLE NOCREATEDB NOREPLICATION;
+    END IF;
+    IF NOT EXISTS (SELECT 1 FROM pg_catalog.pg_roles WHERE rolname='worker_idempotency_writer') THEN
+        CREATE ROLE worker_idempotency_writer NOLOGIN NOSUPERUSER NOBYPASSRLS
+            NOCREATEROLE NOCREATEDB NOREPLICATION;
+    END IF;
     IF EXISTS (
         SELECT 1 FROM pg_catalog.pg_roles
         WHERE rolname IN (
             'relay_function_owner', 'relay_service', 'relay_resolver_owner',
-            'worker_dispatch_service', 'dispatch_operator', 'worker_receipt_writer')
+            'worker_dispatch_service', 'dispatch_operator', 'worker_receipt_writer',
+            'idempotency_function_owner', 'worker_idempotency_writer')
           AND (rolsuper OR rolbypassrls OR rolcreaterole OR rolcreatedb OR rolreplication
               OR rolcanlogin <> (rolname IN ('relay_service', 'worker_dispatch_service')))
     ) THEN
@@ -47,8 +56,10 @@ BEGIN
         SELECT 1 FROM pg_catalog.pg_namespace
         WHERE (nspname = 'relay_api' AND nspowner <> 'relay_function_owner'::regrole)
            OR (nspname = 'dispatch_api' AND nspowner <> 'relay_resolver_owner'::regrole)
+           OR (nspname = 'idempotency_api'
+               AND nspowner <> 'idempotency_function_owner'::regrole)
     ) THEN
-        RAISE EXCEPTION 'Unexpected relay_api schema owner';
+        RAISE EXCEPTION 'Unexpected function schema owner';
     END IF;
 END;
 $roles$;
@@ -69,4 +80,9 @@ REVOKE ALL ON SCHEMA dispatch_api FROM PUBLIC;
 GRANT USAGE ON SCHEMA dispatch_api TO worker_dispatch_service;
 GRANT USAGE ON SCHEMA dispatch_api TO dispatch_operator;
 GRANT USAGE ON SCHEMA relay_api TO worker_receipt_writer;
+GRANT USAGE ON SCHEMA public TO idempotency_function_owner;
+GRANT idempotency_function_owner TO app_migrator WITH INHERIT FALSE, SET TRUE;
+CREATE SCHEMA IF NOT EXISTS idempotency_api AUTHORIZATION idempotency_function_owner;
+REVOKE ALL ON SCHEMA idempotency_api FROM PUBLIC;
+GRANT USAGE ON SCHEMA idempotency_api TO worker_idempotency_writer;
 COMMIT;

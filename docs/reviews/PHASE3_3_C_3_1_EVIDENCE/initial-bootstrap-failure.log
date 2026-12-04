@@ -1,0 +1,24 @@
+CREATE ROLE
+CREATE ROLE
+REVOKE
+GRANT
+CREATE EXTENSION
+                                                           version                                                            
+------------------------------------------------------------------------------------------------------------------------------
+ PostgreSQL 16.15 (Debian 16.15-1.pgdg12+2) on x86_64-pc-linux-gnu, compiled by gcc (Debian 12.2.0-14+deb12u1) 12.2.0, 64-bit
+(1 row)
+
+ extversion 
+------------
+ 0.8.6
+(1 row)
+
+BEGIN
+ERROR:  syntax error at or near ","
+LINE 19: ...pg_catalog.pg_roles WHERE rolname = 'worker_receipt_writer',
+                                                                       ^
+Exception: E:\Enterprise-Travel-Agent-Platform\tests\verify-phase3-3-b.ps1:45
+Line |
+  45 |   if ($LASTEXITCODE) { throw 'Relay role bootstrap failed' }
+     |                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Relay role bootstrap failed

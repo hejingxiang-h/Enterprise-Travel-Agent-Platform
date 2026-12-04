@@ -49,6 +49,11 @@ class AppLogFormatter(logging.Formatter):
             "finished_at",
             "event_id",
             "publish_result",
+            "trace_id",
+            "operation_type",
+            "operation_scope",
+            "registry_result",
+            "fingerprint_version",
             "recorded",
         ):
             if hasattr(record, key):

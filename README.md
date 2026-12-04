@@ -4,7 +4,7 @@
 
 ## 当前状态
 
-**阶段 3.3-C.2 消费回执已完成隔离环境验收。** 最终全量 Pytest 135 项通过，真实 PostgreSQL 回执专项 8 项通过。正式业务队列保持关闭，业务幂等、任务推进、消费恢复和指标采集接入留待后续阶段。 [验收报告](docs/reviews/PHASE3_3_C_2_RECEIPT_REVIEW.md)
+**阶段 3.3-C.3.1 幂等键注册中心已完成隔离环境验证。** 全量 Pytest 153 项通过，真实 PostgreSQL 专项 9 项通过。正式业务队列保持关闭，副作用记录与执行留待后续阶段。 [验收报告](docs/reviews/PHASE3_3_C_3_1_IDEMPOTENCY_REVIEW.md)
 
 ## Docker Compose 本地启动
 
@@ -102,6 +102,12 @@ Beat 默认每 60 秒投递一次只读 `system.health_check`，结果默认保�
 ## 阶段更新日志
 
 按阶段从新到旧记录已交付的内容。后续计划见[开发路线图](docs/DEVELOPMENT_ROADMAP.md)。
+
+### 阶段 3.3-C.3.1 · 幂等键注册中心
+
+- 增加稳定操作键、版本化 HMAC-SHA256 请求指纹和租户范围内的唯一约束。同键同参返回原登记，同键异参拒绝。
+- Migration 14 加入 Task 归属校验和降级数据保护。有登记数据时拒绝降级，空表可完成迁移往返。
+- 全量 Pytest 153 项、真实 PostgreSQL 专项 9 项通过，覆盖 RLS、角色权限及 2、10、100 个并发请求。 [验收报告](docs/reviews/PHASE3_3_C_3_1_IDEMPOTENCY_REVIEW.md) · [技术评审包](PHASE3_3_C_3_1_REVIEW_PACKAGE.zip)
 
 ### 阶段 3.3-C.2 · 消费回执与完成证据
 

@@ -1,9 +1,9 @@
 # 使用 PowerShell 7，从任意目录启动独立的 PostgreSQL 和 Redis 验收。
 # 需要 Docker 和已安装后端开发依赖的 backend/.venv。
-param([switch]$WorkerEntry, [switch]$WorkerReceipt)
+param([switch]$WorkerEntry, [switch]$WorkerReceipt, [switch]$IdempotencyRegistry)
 
 $root = Split-Path -Parent $PSScriptRoot
-$stage = if ($WorkerReceipt) { 'PHASE3_3_C_2' } elseif ($WorkerEntry) { 'PHASE3_3_C_1' } else { 'PHASE3_3_B' }
+$stage = if ($IdempotencyRegistry) { 'PHASE3_3_C_3_1' } elseif ($WorkerReceipt) { 'PHASE3_3_C_2' } elseif ($WorkerEntry) { 'PHASE3_3_C_1' } else { 'PHASE3_3_B' }
 $evidence = Join-Path $root "docs/reviews/${stage}_EVIDENCE"
 $null = New-Item -ItemType Directory -Path $evidence -Force
 $pytestTemp = Join-Path ([IO.Path]::GetTempPath()) ('relay-pytest-'+[guid]::NewGuid().ToString('N'))
@@ -64,6 +64,16 @@ try {
   if ($LASTEXITCODE) { throw 'Receipt role bootstrap failed' }
   $env:TASK_KERNEL_TEST_RECEIPT_A_URL="postgresql+asyncpg://receipt_test_a:${pw}@127.0.0.1:${port}/relay_test_verify"
   $env:TASK_KERNEL_TEST_RECEIPT_B_URL="postgresql+asyncpg://receipt_test_b:${pw}@127.0.0.1:${port}/relay_test_verify"
+ }
+ if ($IdempotencyRegistry) {
+  @"
+  CREATE ROLE idem_test_a LOGIN PASSWORD '$pw';
+  CREATE ROLE idem_test_b LOGIN PASSWORD '$pw';
+  GRANT worker_idempotency_writer TO idem_test_a, idem_test_b;
+"@ | docker exec -i $name psql -U postgres -d relay_test_verify -v ON_ERROR_STOP=1
+  if ($LASTEXITCODE) { throw 'Registry role provisioning failed' }
+  $env:TASK_KERNEL_TEST_IDEM_A_URL="postgresql+asyncpg://idem_test_a:${pw}@127.0.0.1:${port}/relay_test_verify"
+  $env:TASK_KERNEL_TEST_IDEM_B_URL="postgresql+asyncpg://idem_test_b:${pw}@127.0.0.1:${port}/relay_test_verify"
  }
  Set-Location backend
  .venv/Scripts/ruff.exe check 2>&1 | Tee-Object -FilePath (Join-Path $evidence 'ruff.log') -Append
@@ -128,6 +138,18 @@ try {
    $actual | Tee-Object -FilePath (Join-Path $evidence 'migration.log') -Append
   }
  }
+ if ($IdempotencyRegistry) {
+  "Registry migration: downgrade to 20261203_13, then upgrade to 20261203_14" |
+      Tee-Object -FilePath (Join-Path $evidence 'migration.log') -Append
+  .venv/Scripts/python.exe -m alembic downgrade 20261203_13
+  if ($LASTEXITCODE) { throw 'Registry downgrade failed' }
+  .venv/Scripts/python.exe -m alembic current | Tee-Object -FilePath (Join-Path $evidence 'migration.log') -Append
+  if ($LASTEXITCODE) { throw 'Registry baseline version check failed' }
+  .venv/Scripts/python.exe -m alembic upgrade 20261203_14
+  if ($LASTEXITCODE) { throw 'Registry upgrade failed' }
+  .venv/Scripts/python.exe -m alembic current | Tee-Object -FilePath (Join-Path $evidence 'migration.log') -Append
+  if ($LASTEXITCODE) { throw 'Registry upgraded version check failed' }
+ }
  .venv/Scripts/python.exe -m pytest -p no:cacheprovider --basetemp $pytestTemp -vv --capture=tee-sys 2>&1 | ForEach-Object { ([string]$_).Replace($pw, '[redacted]') } | Tee-Object -FilePath (Join-Path $evidence 'pytest.log') -Append
  if ($LASTEXITCODE) { throw 'PostgreSQL or Redis regression failed' }
  .venv/Scripts/python.exe -m pytest -p no:cacheprovider tests/integration/test_relay_publisher_redis.py -vv 2>&1 | ForEach-Object { ([string]$_).Replace($pw, '[redacted]') } | Tee-Object -FilePath (Join-Path $evidence 'redis.log') -Append
@@ -137,6 +159,12 @@ try {
       ForEach-Object { ([string]$_).Replace($pw, '[redacted]') } |
       Tee-Object -FilePath (Join-Path $evidence 'receipt-postgresql.log') -Append
   if ($LASTEXITCODE) { throw 'Receipt PostgreSQL evidence run failed' }
+ }
+ if ($IdempotencyRegistry) {
+  .venv/Scripts/python.exe -m pytest -p no:cacheprovider -vv -s --basetemp "${pytestTemp}-idempotency" tests/integration/test_worker_idempotency_postgres.py 2>&1 |
+      ForEach-Object { ([string]$_).Replace($pw, '[redacted]') } |
+      Tee-Object -FilePath (Join-Path $evidence 'idempotency-postgresql.log') -Append
+  if ($LASTEXITCODE) { throw 'Registry PostgreSQL evidence run failed' }
  }
  if ($WorkerEntry) {
   .venv/Scripts/python.exe -m pytest -p no:cacheprovider -vv -s --basetemp "${pytestTemp}-locator" tests/integration/test_worker_entry_postgres.py -k locator_roles 2>&1 |
