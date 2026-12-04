@@ -58,6 +58,14 @@ BEGIN
         CREATE ROLE worker_intent_writer NOLOGIN NOSUPERUSER NOBYPASSRLS
             NOCREATEROLE NOCREATEDB NOREPLICATION;
     END IF;
+    IF NOT EXISTS (SELECT 1 FROM pg_catalog.pg_roles WHERE rolname = 'ledger_function_owner') THEN
+        CREATE ROLE ledger_function_owner NOLOGIN NOSUPERUSER NOBYPASSRLS
+            NOCREATEROLE NOCREATEDB NOREPLICATION;
+    END IF;
+    IF NOT EXISTS (SELECT 1 FROM pg_catalog.pg_roles WHERE rolname = 'worker_ledger_writer') THEN
+        CREATE ROLE worker_ledger_writer NOLOGIN NOSUPERUSER NOBYPASSRLS
+            NOCREATEROLE NOCREATEDB NOREPLICATION;
+    END IF;
     IF EXISTS (
         SELECT 1 FROM pg_catalog.pg_roles
         WHERE rolname IN (
@@ -65,7 +73,8 @@ BEGIN
             'worker_dispatch_service', 'dispatch_operator', 'worker_receipt_writer',
             'idempotency_function_owner', 'worker_idempotency_writer',
             'gateway_principal_admin', 'worker_gateway_executor',
-            'intent_function_owner', 'worker_intent_writer')
+            'intent_function_owner', 'worker_intent_writer',
+            'ledger_function_owner', 'worker_ledger_writer')
           AND (rolsuper OR rolbypassrls OR rolcreaterole OR rolcreatedb OR rolreplication
               OR rolcanlogin <> (rolname IN ('relay_service', 'worker_dispatch_service')))
     ) THEN
@@ -109,4 +118,9 @@ GRANT intent_function_owner TO app_migrator WITH INHERIT FALSE, SET TRUE;
 CREATE SCHEMA IF NOT EXISTS intent_api AUTHORIZATION intent_function_owner;
 REVOKE ALL ON SCHEMA intent_api FROM PUBLIC;
 GRANT USAGE ON SCHEMA intent_api TO worker_intent_writer;
+GRANT USAGE ON SCHEMA public TO ledger_function_owner;
+GRANT ledger_function_owner TO app_migrator WITH INHERIT FALSE, SET TRUE;
+CREATE SCHEMA IF NOT EXISTS ledger_api AUTHORIZATION ledger_function_owner;
+REVOKE ALL ON SCHEMA ledger_api FROM PUBLIC;
+GRANT USAGE ON SCHEMA ledger_api TO worker_ledger_writer;
 COMMIT;

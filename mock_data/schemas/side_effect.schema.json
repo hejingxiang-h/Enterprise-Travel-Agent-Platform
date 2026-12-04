@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "effect_type", "provider", "provider_account", "connector_version", "provider_contract_version"],
+  "properties": {
+    "version": {"const": 1},
+    "effect_type": {"type": "string", "minLength": 1, "maxLength": 80},
+    "provider": {"type": "string", "minLength": 1, "maxLength": 80},
+    "provider_account": {"type": "string", "minLength": 1, "maxLength": 160},
+    "connector_version": {"type": "string", "minLength": 1, "maxLength": 120},
+    "provider_contract_version": {"type": "string", "minLength": 1, "maxLength": 120}
+  }
+}

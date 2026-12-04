@@ -4,7 +4,7 @@
 
 ## 当前状态
 
-**阶段 3.3-C.3.2-B.2.1 操作意图仓储已完成隔离验证。** 全量 Pytest 163 项通过，真实 PostgreSQL 专项 6 项通过。后续台账执行授权与正式业务队列留待后续阶段。 [验收报告](docs/reviews/PHASE3_3_C_3_2_B_2_1_INTENT_REVIEW.md)
+**阶段 3.3-C.3.2-B.2.2.1 副作用台账仓储已完成隔离验证。** 全量 Pytest 166 项通过，真实 PostgreSQL 台账仓储专项 3 项通过。 [验收报告](docs/reviews/PHASE3_3_C_3_2_B_2_2_1_LEDGER_REVIEW.md)
 
 ## Docker Compose 本地启动
 
@@ -102,6 +102,12 @@ Beat 默认每 60 秒投递一次只读 `system.health_check`，结果默认保�
 ## 阶段更新日志
 
 按阶段从新到旧记录已交付的内容。后续计划见[开发路线图](docs/DEVELOPMENT_ROADMAP.md)。
+
+### 阶段 3.3-C.3.2-B.2.2.1 · 副作用台账仓储
+
+- Migration 17 增加受限台账创建与查询函数。新建 PENDING 台账与首条 CREATED 审计在同一事务提交，重复请求复用原台账。
+- 新增独立 Mock 数据目录、Schema 与测试 Fixture Loader。
+- 全量 Pytest 166 项通过，真实 PostgreSQL 台账仓储专项 3 项通过。 [验收报告](docs/reviews/PHASE3_3_C_3_2_B_2_2_1_LEDGER_REVIEW.md) · [评审 ZIP](PHASE3_3_C_3_2_B_2_2_1_REVIEW_PACKAGE.zip)
 
 ### 阶段 3.3-C.3.2-B.2.1 · 操作意图仓储
 

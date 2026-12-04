@@ -1,0 +1,15 @@
+============================= test session starts =============================
+platform win32 -- Python 3.13.12, pytest-9.0.2, pluggy-1.7.0 -- E:\Enterprise-Travel-Agent-Platform\backend\.venv\Scripts\python.exe
+rootdir: E:\Enterprise-Travel-Agent-Platform\backend
+configfile: pyproject.toml
+plugins: anyio-4.16.0
+collecting ... collected 3 items
+
+tests/integration/test_worker_side_effect_repository_postgres.py::test_create_concurrent_replay_filters_and_multiple_operations 8 concurrent requests yielded one Ledger and one CREATED; two operations stayed distinct
+PASSED
+tests/integration/test_worker_side_effect_repository_postgres.py::test_identity_fingerprint_and_lifecycle_rejections Wrong Event, Receipt, Intent, Registry, proof, retirement and expiry were rejected
+PASSED
+tests/integration/test_worker_side_effect_repository_postgres.py::test_acl_force_rls_and_initial_audit_failure_roll_back Audit failure and caller rollback atomic; ACL and 17/16 history preservation verified
+PASSED
+
+============================= 3 passed in 10.31s ==============================
