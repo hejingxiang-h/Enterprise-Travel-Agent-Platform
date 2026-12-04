@@ -1,0 +1,12 @@
+============================= test session starts =============================
+platform win32 -- Python 3.13.12, pytest-9.0.2, pluggy-1.7.0 -- E:\Enterprise-Travel-Agent-Platform\backend\.venv\Scripts\python.exe
+rootdir: E:\Enterprise-Travel-Agent-Platform\backend
+configfile: pyproject.toml
+plugins: anyio-4.16.0
+collecting ... collected 3 items
+
+tests/integration/test_relay_publisher_redis.py::test_relay_publisher_same_id_success_and_auth_error PASSED [ 33%]
+tests/integration/test_relay_publisher_redis.py::test_redis_pre_dispatch_timeout_proves_no_publish PASSED [ 66%]
+tests/integration/test_relay_publisher_redis.py::test_relay_publish_timeout_remains_unknown_after_broker_accepts PASSED [100%]
+
+============================= 3 passed in 15.45s ==============================

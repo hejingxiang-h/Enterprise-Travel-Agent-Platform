@@ -1,8 +1,10 @@
 # 使用 PowerShell 7，从任意目录启动独立的 PostgreSQL 和 Redis 验收。
 # 需要 Docker 和已安装后端开发依赖的 backend/.venv。
-param([switch]$WorkerEntry, [switch]$WorkerReceipt, [switch]$IdempotencyRegistry, [switch]$SideEffectFoundation, [switch]$OperationIntent, [switch]$SideEffectRepository)
+param([switch]$WorkerEntry, [switch]$WorkerReceipt, [switch]$IdempotencyRegistry, [switch]$SideEffectFoundation, [switch]$OperationIntent, [switch]$SideEffectRepository, [switch]$AttemptRead,
+      [ValidatePattern('^[a-zA-Z0-9_-]+$')][string]$EvidenceRun)
 
 $root = Split-Path -Parent $PSScriptRoot
+if ($AttemptRead) { $SideEffectRepository = $true }
 if ($SideEffectRepository) { $OperationIntent = $true }
 if ($OperationIntent) { $SideEffectFoundation = $true }
 if ($SideEffectFoundation) {
@@ -10,8 +12,9 @@ if ($SideEffectFoundation) {
  $WorkerReceipt = $true
  $IdempotencyRegistry = $true
 }
-$stage = if ($SideEffectRepository) { 'PHASE3_3_C_3_2_B_2_2_1' } elseif ($OperationIntent) { 'PHASE3_3_C_3_2_B_2_1' } elseif ($SideEffectFoundation) { 'PHASE3_3_C_3_2_B_1' } elseif ($IdempotencyRegistry) { 'PHASE3_3_C_3_1' } elseif ($WorkerReceipt) { 'PHASE3_3_C_2' } elseif ($WorkerEntry) { 'PHASE3_3_C_1' } else { 'PHASE3_3_B' }
+$stage = if ($AttemptRead) { 'PHASE3_3_C_3_2_B_2_2_2' } elseif ($SideEffectRepository) { 'PHASE3_3_C_3_2_B_2_2_1' } elseif ($OperationIntent) { 'PHASE3_3_C_3_2_B_2_1' } elseif ($SideEffectFoundation) { 'PHASE3_3_C_3_2_B_1' } elseif ($IdempotencyRegistry) { 'PHASE3_3_C_3_1' } elseif ($WorkerReceipt) { 'PHASE3_3_C_2' } elseif ($WorkerEntry) { 'PHASE3_3_C_1' } else { 'PHASE3_3_B' }
 $evidence = Join-Path $root "docs/reviews/${stage}_EVIDENCE"
+if ($EvidenceRun) { $evidence = Join-Path $evidence $EvidenceRun }
 $null = New-Item -ItemType Directory -Path $evidence -Force
 $pytestTemp = Join-Path ([IO.Path]::GetTempPath()) ('relay-pytest-'+[guid]::NewGuid().ToString('N'))
 Set-Location $root
@@ -106,6 +109,8 @@ try {
   GRANT worker_ledger_writer TO intent_test_a;
 "@ | docker exec -i $name psql -U postgres -d relay_test_verify -v ON_ERROR_STOP=1
   if ($LASTEXITCODE) { throw 'Ledger repository role bootstrap failed' }
+  "GRANT worker_attempt_reader TO intent_test_a, idem_test_b;" | docker exec -i $name psql -U postgres -d relay_test_verify -v ON_ERROR_STOP=1
+  if ($LASTEXITCODE) { throw 'Attempt reader role bootstrap failed' }
   $env:TASK_KERNEL_TEST_LEDGER_REPOSITORY_URL=$env:TASK_KERNEL_TEST_INTENT_URL
  }
  Set-Location backend
@@ -216,6 +221,12 @@ try {
       ForEach-Object { ([string]$_).Replace($pw, '[redacted]') } |
       Tee-Object -FilePath (Join-Path $evidence 'ledger-repository-postgresql.log') -Append
   if ($LASTEXITCODE) { throw 'Ledger repository PostgreSQL evidence run failed' }
+ }
+ if ($AttemptRead) {
+  .venv/Scripts/python.exe -m pytest -p no:cacheprovider -vv -s --basetemp "${pytestTemp}-attempt" tests/integration/test_worker_side_effect_attempt_postgres.py 2>&1 |
+      ForEach-Object { ([string]$_).Replace($pw, '[redacted]') } |
+      Tee-Object -FilePath (Join-Path $evidence 'attempt-postgresql.log') -Append
+  if ($LASTEXITCODE) { throw 'Attempt PostgreSQL evidence run failed' }
  }
  if ($WorkerEntry) {
   .venv/Scripts/python.exe -m pytest -p no:cacheprovider -vv -s --basetemp "${pytestTemp}-locator" tests/integration/test_worker_entry_postgres.py -k locator_roles 2>&1 |

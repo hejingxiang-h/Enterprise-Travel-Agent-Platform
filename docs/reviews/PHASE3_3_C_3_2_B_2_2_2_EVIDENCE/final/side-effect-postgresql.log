@@ -1,0 +1,16 @@
+============================= test session starts =============================
+platform win32 -- Python 3.13.12, pytest-9.0.2, pluggy-1.7.0 -- E:\Enterprise-Travel-Agent-Platform\backend\.venv\Scripts\python.exe
+rootdir: E:\Enterprise-Travel-Agent-Platform\backend
+configfile: pyproject.toml
+plugins: anyio-4.16.0
+collecting ... collected 3 items
+
+tests/integration/test_side_effect_foundation_postgres.py::test_migration_preflight_rejects_hidden_historical_mismatches Historical Receipt and Registry mismatches detected with FORCE RLS; rollback held 14
+PASSED
+tests/integration/test_side_effect_foundation_postgres.py::test_migration_constraints_roles_and_roundtrip 15: composite FK/unique, six FORCE RLS tables, role ACL and nonempty guard verified
+15 -> 14 -> 15 empty-schema round trip verified
+PASSED
+tests/integration/test_side_effect_foundation_postgres.py::test_source_event_identity_is_enforced_by_postgresql Source-event FK: invalid sources rejected; null binding and valid chain verified
+PASSED
+
+============================== 3 passed in 9.51s ==============================

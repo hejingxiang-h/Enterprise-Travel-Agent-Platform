@@ -1,0 +1,21 @@
+============================= test session starts =============================
+platform win32 -- Python 3.13.12, pytest-9.0.2, pluggy-1.7.0 -- E:\Enterprise-Travel-Agent-Platform\backend\.venv\Scripts\python.exe
+rootdir: E:\Enterprise-Travel-Agent-Platform\backend
+configfile: pyproject.toml
+plugins: anyio-4.16.0
+collecting ... collected 6 items
+
+tests/integration/test_operation_intent_postgres.py::test_create_duplicate_history_and_restore Fresh Python worker process recovered the same operation_id
+Stable operation_id across sessions/key rotation; immutable fingerprint and history
+PASSED
+tests/integration/test_operation_intent_postgres.py::test_concurrent_create_uses_one_database_row Ten concurrent submissions persisted one intent
+PASSED
+tests/integration/test_operation_intent_postgres.py::test_scope_and_direct_mutation_denied PASSED
+tests/integration/test_operation_intent_postgres.py::test_registry_binding_conflict_and_retry Wrong Event/Registry rejected, valid retry binds with independently rotated HMAC
+PASSED
+tests/integration/test_operation_intent_postgres.py::test_database_disconnect_rolls_back_and_restores Terminated PostgreSQL transaction rolled back; reconnect restored committed identity
+PASSED
+tests/integration/test_operation_intent_postgres.py::test_historical_parameter_contract_is_required Contract v1 restored after key rotation; v2 mismatch denied; v2 revision persisted
+PASSED
+
+============================= 6 passed in 23.15s ==============================

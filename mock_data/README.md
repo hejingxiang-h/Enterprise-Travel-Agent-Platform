@@ -8,3 +8,5 @@
 | schemas/side_effect.schema.json | v1 结构契约 | 描述对应数据字段与约束 |
 
 测试通过测试目录中的 Fixture Loader 读取 JSON。机制类故障注入和真实数据库记录生成保留在测试代码。现有数据迁移范围见 [迁移清单](MIGRATION_INVENTORY.md)。
+
+Fixture Loader 使用独立的 Draft 2020-12 Schema，调用方显式指定 Schema 文件和预期版本。数据路径限定在本目录，Schema 路径限定在 schemas/，远程 Schema 引用无法联网解析。

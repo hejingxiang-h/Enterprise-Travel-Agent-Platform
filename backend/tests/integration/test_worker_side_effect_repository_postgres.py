@@ -83,7 +83,9 @@ async def ledger_setup(intents, deployment):  # noqa: F811
 
     sample = LedgerDraft.model_validate(
         {
-            **load_fixture("travel/side_effect.json", expected_version=1),
+            **load_fixture(
+                "travel/side_effect.json", schema="side_effect.schema.json", expected_version=1
+            ),
             "receipt_id": params["receipt"],
         }
     )

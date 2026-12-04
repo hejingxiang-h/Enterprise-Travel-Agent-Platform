@@ -1,0 +1,10 @@
+============================= test session starts =============================
+platform win32 -- Python 3.13.12, pytest-9.0.2, pluggy-1.7.0 -- E:\Enterprise-Travel-Agent-Platform\backend\.venv\Scripts\python.exe
+rootdir: E:\Enterprise-Travel-Agent-Platform\backend
+configfile: pyproject.toml
+plugins: anyio-4.16.0
+collecting ... collected 1 item
+
+tests/integration/test_worker_side_effect_attempt_postgres.py::test_attempt_reads_authorization_and_reversible_migration PASSED
+
+============================== 1 passed in 7.79s ==============================

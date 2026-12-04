@@ -60,6 +60,18 @@ async def test_relay_runner_auth_breaker_and_end_to_end_dispatch(kernel):
     async with database.session() as session:
         task = (await TaskManager(session, principal).create(creation(fixture))).task
 
+    # Relay 全局按可领取时间排序。隔离库还有其他测试的待派发事件，
+    # 将本用例事件排在最前，保持对真实领取和确认路径的断言确定。
+    async with provisioner.begin() as connection:
+        await connection.execute(text("SET LOCAL ROLE relay_function_owner"))
+        await connection.execute(
+            text(
+                "UPDATE outbox_events SET available_at=TIMESTAMPTZ '2000-01-01 00:00:00+00' "
+                "WHERE tenant_id=:tenant AND task_id=:task"
+            ),
+            {"tenant": principal.tenant_id, "task": task.id},
+        )
+
     engine = create_async_engine(relay_url, hide_parameters=True)
     queue = "travel.harness.relay_test"
     try:
@@ -89,7 +101,10 @@ async def test_relay_runner_auth_breaker_and_end_to_end_dispatch(kernel):
                 event_id, status, outcome, budget = result.one()
                 assert (status, outcome, budget) == ("PENDING", "FAILED_CONFIRMED", "RELEASED")
                 await connection.execute(
-                    text("UPDATE outbox_events SET available_at=clock_timestamp() WHERE id=:id"),
+                    text(
+                        "UPDATE outbox_events "
+                        "SET available_at=TIMESTAMPTZ '2000-01-01 00:00:00+00' WHERE id=:id"
+                    ),
                     {"id": event_id},
                 )
             runner.publisher = Publisher(SecretStr(redis_url))

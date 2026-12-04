@@ -4,7 +4,7 @@
 
 ## 当前状态
 
-**阶段 3.3-C.3.2-B.2.2.1 副作用台账仓储已完成隔离验证。** 全量 Pytest 166 项通过，真实 PostgreSQL 台账仓储专项 3 项通过。 [验收报告](docs/reviews/PHASE3_3_C_3_2_B_2_2_1_LEDGER_REVIEW.md)
+**阶段 3.3-C.3.2-B.2.2.2 Attempt 只读接口及 Migration 18 已通过人工验收。** 全量 Pytest 172 项通过，真实 PostgreSQL Attempt 专项 1 项通过。V3 FINAL 写入设计评审有条件通过，写入实施待审批。 [只读验收报告](docs/reviews/PHASE3_3_C_3_2_B_2_2_2_ATTEMPT_READ_REVIEW.md) · [V3 FINAL](docs/reviews/PHASE3_3_C_3_2_B_2_2_2_WRITE_CONTRACT_V3_FINAL.md)
 
 ## Docker Compose 本地启动
 
@@ -102,6 +102,12 @@ Beat 默认每 60 秒投递一次只读 `system.health_check`，结果默认保�
 ## 阶段更新日志
 
 按阶段从新到旧记录已交付的内容。后续计划见[开发路线图](docs/DEVELOPMENT_ROADMAP.md)。
+
+### 阶段 3.3-C.3.2-B.2.2.2 · Attempt 只读仓储与写入契约
+
+- Migration 18 新增按 Permit、Ledger 或当前代次查询的三个受限函数，验证 Task 授权、租户隔离、FORCE RLS 和安全降级。
+- Mock Fixture Loader 增加 JSON Schema 与版本校验。全量 Pytest 172 项通过，真实 PostgreSQL Attempt 专项 1 项通过。
+- V3 FINAL 归档统一锁顺序、历史兼容与权限边界。写入实施待审批。 [只读评审 ZIP](PHASE3_3_C_3_2_B_2_2_2_REVIEW_PACKAGE.zip) · [最终设计 ZIP](PHASE3_3_C_3_2_B_2_2_2_WRITE_DESIGN_FINAL_PACKAGE.zip)
 
 ### 阶段 3.3-C.3.2-B.2.2.1 · 副作用台账仓储
 
