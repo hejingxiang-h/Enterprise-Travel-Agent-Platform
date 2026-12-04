@@ -88,3 +88,12 @@ def test_fingerprint_supports_old_secret_versions() -> None:
     assert new.fingerprint(CONTRACT, request) != old.fingerprint(CONTRACT, request)
     with pytest.raises(IdempotencyFingerprintMismatch):
         new.fingerprint(CONTRACT, request, key_version=3)
+
+
+def test_parameter_contract_version_format_and_legacy_default() -> None:
+    """默认 v1 保持兼容，版本标识禁止空值、空格和自由文本。"""
+    assert CONTRACT.contract_version == "v1"
+    assert replace(CONTRACT, contract_version="v2.1").contract_version == "v2.1"
+    for invalid in ("", " ", "v1/v2", "a" * 121):
+        with pytest.raises(IdempotencyKeyInvalid):
+            replace(CONTRACT, contract_version=invalid)

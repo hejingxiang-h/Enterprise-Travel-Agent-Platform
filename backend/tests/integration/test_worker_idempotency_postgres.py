@@ -29,7 +29,9 @@ from app.workers.idempotency_contracts import (
 from app.workers.idempotency_registry import IdempotencyRegistry, IdempotencyRegistryRepository
 
 pytestmark = pytest.mark.anyio
-CONTRACT = OperationContract("REGISTRY_TEST", "FIXTURE", frozenset({"amount"}))
+CONTRACT = OperationContract(
+    "REGISTRY_TEST", "FIXTURE", frozenset({"amount"}), contract_version="v1"
+)
 PARAMS = {"amount": 5}
 KEYS = {1: SecretBytes(b"a" * 32), 2: SecretBytes(b"b" * 32)}
 

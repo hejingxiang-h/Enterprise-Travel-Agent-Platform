@@ -5,7 +5,7 @@ import hmac
 import json
 import re
 from collections.abc import Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from decimal import Decimal
 from uuid import UUID
@@ -80,6 +80,7 @@ class IdempotencyRegistryFailure(IdempotencyError):
 
 
 _LABEL = re.compile(r"[A-Z][A-Z0-9_]{0,63}")
+_CONTRACT_VERSION = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]{0,119}")
 _ALGORITHM = 1
 
 
@@ -95,11 +96,15 @@ class OperationContract:
     operation_scope: str
     required_fields: frozenset[str]
     optional_fields: frozenset[str] = frozenset()
+    # v1 保留既有调用兼容性。可信 Runtime 应按历史授权显式解析版本。
+    contract_version: str = field(default="v1", kw_only=True)
 
     def __post_init__(self) -> None:
         if (
             not _LABEL.fullmatch(self.operation_type)
             or not _LABEL.fullmatch(self.operation_scope)
+            or not isinstance(self.contract_version, str)
+            or not _CONTRACT_VERSION.fullmatch(self.contract_version)
             or self.required_fields & self.optional_fields
             or "trace_id" in self.required_fields | self.optional_fields
         ):

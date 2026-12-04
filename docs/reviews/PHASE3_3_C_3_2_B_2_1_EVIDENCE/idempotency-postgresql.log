@@ -1,0 +1,54 @@
+============================= test session starts =============================
+platform win32 -- Python 3.13.12, pytest-9.0.2, pluggy-1.7.0 -- E:\Enterprise-Travel-Agent-Platform\backend\.venv\Scripts\python.exe
+rootdir: E:\Enterprise-Travel-Agent-Platform\backend
+configfile: pyproject.toml
+plugins: anyio-4.16.0
+collecting ... collected 9 items
+
+tests/integration/test_worker_idempotency_postgres.py::test_concurrent_registration[2] 2 concurrent registrations: one database row and 1 duplicates
+PASSED
+tests/integration/test_worker_idempotency_postgres.py::test_concurrent_registration[10] 10 concurrent registrations: one database row and 9 duplicates
+PASSED
+tests/integration/test_worker_idempotency_postgres.py::test_concurrent_registration[100] 100 concurrent registrations: one database row and 99 duplicates
+PASSED
+tests/integration/test_worker_idempotency_postgres.py::test_fingerprint_conflict_restart_and_lifecycle PASSED
+tests/integration/test_worker_idempotency_postgres.py::test_database_scope_rls_and_unique_constraint FORCE RLS and cross-tenant function denial, scoped unique SQLSTATE 23505
+PASSED
+tests/integration/test_worker_idempotency_postgres.py::test_connection_interruption_rolls_back_and_reuses_key Terminated PostgreSQL transaction rolled back; same key recovered on fresh connection
+PASSED
+tests/integration/test_worker_idempotency_postgres.py::test_migration_roundtrip_preserves_populated_c2 Migration 13 -> 14 retained a populated C.2 Receipt and original Outbox binding
+PASSED
+tests/integration/test_worker_idempotency_postgres.py::test_lookup_and_retire_are_bound_to_the_owner_task Lookup and retire: same-tenant Task B denied; Task A record preserved
+PASSED
+tests/integration/test_worker_idempotency_postgres.py::test_downgrade_refuses_nonempty_registry_without_partial_ddl Nonempty Migration 14 downgrade rejected (55000); row, RLS, constraints and ACL unchanged
+Empty Migration 14 downgraded to 13 and upgraded with RLS, constraints and ACL restored
+PASSED
+
+============================= 9 passed in 10.99s ==============================
+============================= test session starts =============================
+platform win32 -- Python 3.13.12, pytest-9.0.2, pluggy-1.7.0 -- E:\Enterprise-Travel-Agent-Platform\backend\.venv\Scripts\python.exe
+rootdir: E:\Enterprise-Travel-Agent-Platform\backend
+configfile: pyproject.toml
+plugins: anyio-4.16.0
+collecting ... collected 9 items
+
+tests/integration/test_worker_idempotency_postgres.py::test_concurrent_registration[2] 2 concurrent registrations: one database row and 1 duplicates
+PASSED
+tests/integration/test_worker_idempotency_postgres.py::test_concurrent_registration[10] 10 concurrent registrations: one database row and 9 duplicates
+PASSED
+tests/integration/test_worker_idempotency_postgres.py::test_concurrent_registration[100] 100 concurrent registrations: one database row and 99 duplicates
+PASSED
+tests/integration/test_worker_idempotency_postgres.py::test_fingerprint_conflict_restart_and_lifecycle PASSED
+tests/integration/test_worker_idempotency_postgres.py::test_database_scope_rls_and_unique_constraint FORCE RLS and cross-tenant function denial, scoped unique SQLSTATE 23505
+PASSED
+tests/integration/test_worker_idempotency_postgres.py::test_connection_interruption_rolls_back_and_reuses_key Terminated PostgreSQL transaction rolled back; same key recovered on fresh connection
+PASSED
+tests/integration/test_worker_idempotency_postgres.py::test_migration_roundtrip_preserves_populated_c2 Migration 13 -> 14 retained a populated C.2 Receipt and original Outbox binding
+PASSED
+tests/integration/test_worker_idempotency_postgres.py::test_lookup_and_retire_are_bound_to_the_owner_task Lookup and retire: same-tenant Task B denied; Task A record preserved
+PASSED
+tests/integration/test_worker_idempotency_postgres.py::test_downgrade_refuses_nonempty_registry_without_partial_ddl Nonempty Migration 14 downgrade rejected (55000); row, RLS, constraints and ACL unchanged
+Empty Migration 14 downgraded to 13 and upgraded with RLS, constraints and ACL restored
+PASSED
+
+============================= 9 passed in 10.05s ==============================

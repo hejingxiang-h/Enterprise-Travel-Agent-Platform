@@ -50,13 +50,22 @@ BEGIN
         CREATE ROLE worker_gateway_executor NOLOGIN NOINHERIT NOSUPERUSER NOBYPASSRLS
             NOCREATEROLE NOCREATEDB NOREPLICATION;
     END IF;
+    IF NOT EXISTS (SELECT 1 FROM pg_catalog.pg_roles WHERE rolname = 'intent_function_owner') THEN
+        CREATE ROLE intent_function_owner NOLOGIN NOSUPERUSER NOBYPASSRLS
+            NOCREATEROLE NOCREATEDB NOREPLICATION;
+    END IF;
+    IF NOT EXISTS (SELECT 1 FROM pg_catalog.pg_roles WHERE rolname = 'worker_intent_writer') THEN
+        CREATE ROLE worker_intent_writer NOLOGIN NOSUPERUSER NOBYPASSRLS
+            NOCREATEROLE NOCREATEDB NOREPLICATION;
+    END IF;
     IF EXISTS (
         SELECT 1 FROM pg_catalog.pg_roles
         WHERE rolname IN (
             'relay_function_owner', 'relay_service', 'relay_resolver_owner',
             'worker_dispatch_service', 'dispatch_operator', 'worker_receipt_writer',
             'idempotency_function_owner', 'worker_idempotency_writer',
-            'gateway_principal_admin', 'worker_gateway_executor')
+            'gateway_principal_admin', 'worker_gateway_executor',
+            'intent_function_owner', 'worker_intent_writer')
           AND (rolsuper OR rolbypassrls OR rolcreaterole OR rolcreatedb OR rolreplication
               OR rolcanlogin <> (rolname IN ('relay_service', 'worker_dispatch_service')))
     ) THEN
@@ -95,4 +104,9 @@ GRANT idempotency_function_owner TO app_migrator WITH INHERIT FALSE, SET TRUE;
 CREATE SCHEMA IF NOT EXISTS idempotency_api AUTHORIZATION idempotency_function_owner;
 REVOKE ALL ON SCHEMA idempotency_api FROM PUBLIC;
 GRANT USAGE ON SCHEMA idempotency_api TO worker_idempotency_writer;
+GRANT USAGE ON SCHEMA public TO intent_function_owner;
+GRANT intent_function_owner TO app_migrator WITH INHERIT FALSE, SET TRUE;
+CREATE SCHEMA IF NOT EXISTS intent_api AUTHORIZATION intent_function_owner;
+REVOKE ALL ON SCHEMA intent_api FROM PUBLIC;
+GRANT USAGE ON SCHEMA intent_api TO worker_intent_writer;
 COMMIT;

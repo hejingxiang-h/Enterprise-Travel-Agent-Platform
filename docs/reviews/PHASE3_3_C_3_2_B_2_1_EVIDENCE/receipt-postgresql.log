@@ -1,0 +1,50 @@
+============================= test session starts =============================
+platform win32 -- Python 3.13.12, pytest-9.0.2, pluggy-1.7.0 -- E:\Enterprise-Travel-Agent-Platform\backend\.venv\Scripts\python.exe
+rootdir: E:\Enterprise-Travel-Agent-Platform\backend
+configfile: pyproject.toml
+plugins: anyio-4.16.0
+collecting ... collected 8 items
+
+tests/integration/test_worker_receipt_postgres.py::test_concurrent_registration_and_cas[2] Observed PostgreSQL Outbox row lock wait, workers=2
+Exactly one Receipt insert and one state CAS, workers=2
+PASSED
+tests/integration/test_worker_receipt_postgres.py::test_concurrent_registration_and_cas[10] Observed PostgreSQL Outbox row lock wait, workers=10
+Exactly one Receipt insert and one state CAS, workers=10
+PASSED
+tests/integration/test_worker_receipt_postgres.py::test_states_queries_and_transaction_rollback PASSED
+tests/integration/test_worker_receipt_postgres.py::test_different_tenants_rls_and_role_boundaries FORCE RLS verified, cross-tenant role denied, direct SELECT/UPDATE/DELETE denied
+PASSED
+tests/integration/test_worker_receipt_postgres.py::test_connection_failure_does_not_create_terminal_receipt PASSED
+tests/integration/test_worker_receipt_postgres.py::test_database_unique_fk_check_and_outbox_identity Database enforced unique event ID, composite foreign key and lifecycle CHECK
+PASSED
+tests/integration/test_worker_receipt_postgres.py::test_completion_evidence_database_foreign_key Composite FK: missing/foreign evidence rejected, valid proof pinned, NULL states allowed
+PASSED
+tests/integration/test_worker_receipt_postgres.py::test_processing_worker_instance_boundary Same-login Worker B denied, Worker A completed, metrics isolated by instance
+PASSED
+
+============================== 8 passed in 9.05s ==============================
+============================= test session starts =============================
+platform win32 -- Python 3.13.12, pytest-9.0.2, pluggy-1.7.0 -- E:\Enterprise-Travel-Agent-Platform\backend\.venv\Scripts\python.exe
+rootdir: E:\Enterprise-Travel-Agent-Platform\backend
+configfile: pyproject.toml
+plugins: anyio-4.16.0
+collecting ... collected 8 items
+
+tests/integration/test_worker_receipt_postgres.py::test_concurrent_registration_and_cas[2] Observed PostgreSQL Outbox row lock wait, workers=2
+Exactly one Receipt insert and one state CAS, workers=2
+PASSED
+tests/integration/test_worker_receipt_postgres.py::test_concurrent_registration_and_cas[10] Observed PostgreSQL Outbox row lock wait, workers=10
+Exactly one Receipt insert and one state CAS, workers=10
+PASSED
+tests/integration/test_worker_receipt_postgres.py::test_states_queries_and_transaction_rollback PASSED
+tests/integration/test_worker_receipt_postgres.py::test_different_tenants_rls_and_role_boundaries FORCE RLS verified, cross-tenant role denied, direct SELECT/UPDATE/DELETE denied
+PASSED
+tests/integration/test_worker_receipt_postgres.py::test_connection_failure_does_not_create_terminal_receipt PASSED
+tests/integration/test_worker_receipt_postgres.py::test_database_unique_fk_check_and_outbox_identity Database enforced unique event ID, composite foreign key and lifecycle CHECK
+PASSED
+tests/integration/test_worker_receipt_postgres.py::test_completion_evidence_database_foreign_key Composite FK: missing/foreign evidence rejected, valid proof pinned, NULL states allowed
+PASSED
+tests/integration/test_worker_receipt_postgres.py::test_processing_worker_instance_boundary Same-login Worker B denied, Worker A completed, metrics isolated by instance
+PASSED
+
+============================== 8 passed in 8.39s ==============================
