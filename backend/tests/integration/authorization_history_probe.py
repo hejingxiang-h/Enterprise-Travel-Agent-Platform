@@ -25,8 +25,15 @@ _AUTH = ("worker_recovery_principals", "worker_recovery_task_grants")
 
 async def _snapshots(conn, tables):
     for table in tables:
+        legacy = (
+            " - ARRAY['task_id','command_permit_id','legacy_without_command']"
+            if table == "worker_side_effect_attempts"
+            else ""
+        )
         # 表名是测试代码中的固定枚举。排序后的整行指纹覆盖主键、字段、外键列。
-        rows = await conn.fetch(f"SELECT to_jsonb(t)::text AS row FROM public.{table} t ORDER BY 1")
+        rows = await conn.fetch(
+            f"SELECT (to_jsonb(t){legacy})::text AS row FROM public.{table} t ORDER BY 1"
+        )
         assert rows, table
         digest = hashlib.sha256("\n".join(row["row"] for row in rows).encode()).hexdigest()
         print(f"{table} count={len(rows)} sha256={digest}")
@@ -39,6 +46,12 @@ async def main(step: str) -> None:
         if step == "seed18":
             assert version == "20261203_18"
             (tenant, task), _ = await baseline_tasks.__wrapped__()
+            await conn.execute(
+                "UPDATE public.agent_tasks SET status='RUNNING',lease_until=now()+interval '1h' "
+                "WHERE tenant_id=$1 AND id=$2",
+                tenant,
+                task,
+            )
             ledger, _ = await seed_attempt(conn, tenant, task)
             await conn.execute(
                 """INSERT INTO public.worker_side_effect_events
@@ -71,7 +84,17 @@ async def main(step: str) -> None:
                 FROM principal JOIN parent USING(tenant_id)"""
             )
         elif step == "head":
-            assert version == "20261203_20"
+            assert version == "20261203_21"
+            assert await conn.fetchval("SELECT count(*) FROM public.worker_permit_commands") == 0
+            assert (
+                await conn.fetchval("""
+                SELECT bool_and(a.legacy_without_command AND a.command_permit_id IS NULL
+                  AND a.task_id=l.task_id)
+                FROM public.worker_side_effect_attempts a JOIN public.worker_side_effects l
+                ON (l.tenant_id,l.id)=(a.tenant_id,a.ledger_id)
+            """)
+                is True
+            )
         else:
             raise ValueError("unknown history step")
         await _snapshots(conn, _HISTORY)

@@ -104,6 +104,8 @@ CREATE ROLE closure_manager LOGIN NOSUPERUSER NOBYPASSRLS PASSWORD '$pw';
 GRANT principal_admin, verifier_grant_admin, provider_trust_admin TO closure_manager;
 GRANT worker_recovery TO baseline_recovery;
 GRANT recovery_grant_admin TO baseline_grant_admin;
+CREATE ROLE permit_fixture_issuer LOGIN NOSUPERUSER NOBYPASSRLS PASSWORD '$pw';
+GRANT permit_command_issuer TO permit_fixture_issuer;
 GRANT worker_attempt_reader TO baseline_reader;
 GRANT dispatch_operator TO relay_test_operator;
 GRANT worker_receipt_writer TO receipt_test_a, receipt_test_b;
@@ -147,6 +149,11 @@ GRANT worker_idempotency_writer TO idem_test_a, idem_test_b;
             Check-Step "authorization_history_probe.py $historyStep" $LASTEXITCODE
         }
     }
+    if ($FromPopulated18) {
+        .venv/Scripts/python.exe -m alembic upgrade 20261203_20 2>&1 |
+            Redact | Tee-Object (Join-Path $evidence 'migration.log') -Append
+        Check-Step 'alembic upgrade 20261203_20' $LASTEXITCODE
+    }
     foreach ($alembic in @('upgrade head','current','heads')) {
         .venv/Scripts/python.exe -m alembic ($alembic.Split(' ')) 2>&1 |
             Redact | Tee-Object (Join-Path $evidence 'migration.log') -Append
@@ -161,7 +168,7 @@ GRANT worker_idempotency_writer TO idem_test_a, idem_test_b;
         $headRows = Get-Content (Join-Path $evidence 'head-history.log')
         if ((Compare-Object $seed18 ($seed19 | Select-Object -First $seed18.Count)) -or
             (Compare-Object $seed19 $headRows)) { throw 'Historical record comparison failed' }
-        Check-Step '18-19-head historical rows and authorization history preserved' 0
+        Check-Step '18-19-20-head historical rows and authorization history preserved' 0
     }
     if ($CeleryStabilityOnly) {
         Invoke-Tests 'celery-stability' @('-m','pytest','-p','no:cacheprovider','-vv','-s',
@@ -173,7 +180,8 @@ GRANT worker_idempotency_writer TO idem_test_a, idem_test_b;
         Invoke-Tests 'postgresql-tests' @('-m','pytest','-p','no:cacheprovider','-vv','-s',
             'tests/integration/test_postgresql_engineering_baseline.py',
             'tests/integration/test_restricted_write_foundation.py',
-            'tests/integration/test_authorization_closure.py') $true
+            'tests/integration/test_authorization_closure.py',
+            'tests/integration/test_permit_command_postgres.py') $true
     } catch {
         $baselineFailure = $_
     }

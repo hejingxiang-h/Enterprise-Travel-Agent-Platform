@@ -238,6 +238,27 @@ class WorkerSideEffectAttempt(Base):
             "worker_gateway_principals",
             ("tenant_id", "gateway_id"),
         ),
+        UniqueConstraint(
+            "tenant_id", "ledger_id", "generation", "permit_id", name="uq_attempt_full_permit"
+        ),
+        _restrict(
+            "fk_attempt_ledger_task",
+            ("tenant_id", "task_id", "ledger_id"),
+            "worker_side_effects",
+            ("tenant_id", "task_id", "id"),
+        ),
+        _restrict(
+            "fk_attempt_permit_command",
+            ("tenant_id", "task_id", "ledger_id", "command_permit_id"),
+            "worker_permit_commands",
+            ("tenant_id", "task_id", "ledger_id", "permit_id"),
+        ),
+        CheckConstraint(
+            "(legacy_without_command AND command_permit_id IS NULL) "
+            "OR (NOT legacy_without_command AND command_permit_id IS NOT NULL "
+            "AND command_permit_id=permit_id)",
+            name="command_binding",
+        ),
         Index(
             "ux_side_effect_attempts_live",
             "tenant_id",
@@ -273,6 +294,9 @@ class WorkerSideEffectAttempt(Base):
 
     tenant_id: Mapped[UUID] = mapped_column(primary_key=True)
     ledger_id: Mapped[UUID] = mapped_column(primary_key=True)
+    task_id: Mapped[UUID]
+    command_permit_id: Mapped[UUID | None]
+    legacy_without_command: Mapped[bool] = mapped_column(server_default=text("false"))
     generation: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=False)
     permit_id: Mapped[UUID]
     gateway_id: Mapped[UUID]
@@ -314,6 +338,13 @@ class WorkerSideEffectEvent(Base):
             "observation_id",
             unique=True,
             postgresql_where=text("observation_id IS NOT NULL"),
+        ),
+        UniqueConstraint(
+            "tenant_id",
+            "ledger_id",
+            "sequence",
+            "generation",
+            name="uq_side_effect_event_generation",
         ),
         CheckConstraint("sequence >= 1 AND (generation IS NULL OR generation >= 1)", name="order"),
         CheckConstraint(

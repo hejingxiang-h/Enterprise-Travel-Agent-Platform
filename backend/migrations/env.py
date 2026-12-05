@@ -12,6 +12,7 @@ import app.harness.outbox  # noqa: F401
 import app.harness.publish_attempt  # noqa: F401
 import app.workers.idempotency_models  # noqa: F401
 import app.workers.operation_intent_models  # noqa: F401
+import app.workers.permit_command_models  # noqa: F401
 import app.workers.receipt_models  # noqa: F401
 import app.workers.restricted_write_models  # noqa: F401
 import app.workers.side_effect_models  # noqa: F401

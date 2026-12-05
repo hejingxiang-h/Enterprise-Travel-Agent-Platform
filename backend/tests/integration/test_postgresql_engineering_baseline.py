@@ -134,10 +134,10 @@ async def test_catalog_and_migration_head():
     # 目录由迁移登录读取，验收数据访问另由真实运行登录执行。
     async with connect_as("app_migrator") as conn:
         assert (
-            await conn.fetchval("SELECT version_num FROM public.alembic_version") == "20261203_20"
+            await conn.fetchval("SELECT version_num FROM public.alembic_version") == "20261203_21"
         )
         assert await conn.fetchval("SELECT to_regclass('public.worker_operation_ledgers')") is None
-        print("SERVER", await conn.fetchval("SELECT version()"), "ALEMBIC 20261203_20")
+        print("SERVER", await conn.fetchval("SELECT version()"), "ALEMBIC 20261203_21")
         tables = await conn.fetch(
             """
             SELECT c.relname,c.relrowsecurity,c.relforcerowsecurity,c.relowner::regrole::text owner
@@ -238,6 +238,24 @@ async def test_catalog_and_migration_head():
             assert "baseline_worker" not in f["execute_roles"]
 
 
+async def seed_attempt_command(
+    conn: asyncpg.Connection, tenant: UUID, task: UUID, ledger: UUID, permit: UUID, version: int
+) -> None:
+    """只为隔离的只读回归准备新结构下的父行。"""
+    await conn.execute(
+        """INSERT INTO public.worker_permit_commands
+          (tenant_id,task_id,ledger_id,permit_id,expected_version,issued_by,
+           issued_at,expires_at,request_digest)
+        VALUES ($1,$2,$3,$4,$5,gen_random_uuid(),now(),now()+interval '1h',sha256(uuid_send($4)))
+        """,
+        tenant,
+        task,
+        ledger,
+        permit,
+        version,
+    )
+
+
 async def seed_attempt(conn: asyncpg.Connection, tenant: UUID, task: UUID) -> tuple[UUID, UUID]:
     """管理员仅写入隔离库夹具，后续授权查询严格切换真实登录。"""
     draft = load_fixture(
@@ -335,6 +353,24 @@ async def seed_attempt(conn: asyncpg.Connection, tenant: UUID, task: UUID) -> tu
             ledger,
             gateway,
         )
+        has_commands = await conn.fetchval("SELECT to_regclass('public.worker_permit_commands')")
+        if has_commands:
+            await seed_attempt_command(conn, tenant, task, ledger, permit, 1)
+            await conn.execute(
+                """
+                INSERT INTO public.worker_side_effect_attempts
+                  (tenant_id,task_id,ledger_id,generation,permit_id,command_permit_id,gateway_id,
+                   task_fence,gateway_fence,permit_state,reserved_at,lease_until,provider_request_id)
+                VALUES ($1,$2,$3,1,$4,$4,$5,0,1,'RESERVED',now(),now()+interval '10 minutes',$6)
+                """,
+                tenant,
+                task,
+                ledger,
+                permit,
+                gateway,
+                str(permit),
+            )
+            return ledger, permit
         await conn.execute(
             """
             INSERT INTO public.worker_side_effect_attempts
@@ -576,12 +612,13 @@ async def attempt_read_cases(baseline_tasks):
                 tenant_a,
                 ledger,
             )
+            await seed_attempt_command(admin, tenant_a, task_a, ledger, active, 2)
             await admin.execute(
                 """
                 INSERT INTO public.worker_side_effect_attempts
-                  (tenant_id,ledger_id,generation,permit_id,gateway_id,task_fence,gateway_fence,
-                   permit_state,reserved_at,lease_until,provider_request_id)
-                SELECT tenant_id,ledger_id,2,$3,gateway_id,task_fence,gateway_fence,
+                  (tenant_id,task_id,ledger_id,generation,permit_id,command_permit_id,gateway_id,
+                   task_fence,gateway_fence,permit_state,reserved_at,lease_until,provider_request_id)
+                SELECT tenant_id,task_id,ledger_id,2,$3,$3,gateway_id,task_fence,gateway_fence,
                        'RESERVED',now(),lease_until,$3::uuid::text
                 FROM public.worker_side_effect_attempts
                 WHERE tenant_id=$1 AND ledger_id=$2 AND generation=1
