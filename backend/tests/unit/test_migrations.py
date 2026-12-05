@@ -45,6 +45,8 @@ def test_metadata_naming_and_vector_type() -> None:
         "worker_recovery_principals",
         "worker_evidence_verifier_principals",
         "worker_recovery_authorization_scopes",
+        "worker_authorization_management_scopes",
+        "worker_verifier_management_tasks",
         "worker_provider_trust_accounts",
         "worker_provider_trust_keys",
         "worker_recovery_task_grants",
@@ -67,7 +69,7 @@ def test_metadata_naming_and_vector_type() -> None:
 def test_alembic_revision_and_offline_upgrade_downgrade() -> None:
     output = StringIO()
     config = Config(str(BACKEND / "alembic.ini"), output_buffer=output)
-    assert ScriptDirectory.from_config(config).get_heads() == ["20261203_19"]
+    assert ScriptDirectory.from_config(config).get_heads() == ["20261203_20"]
     command.upgrade(config, "head", sql=True)
     upgrade = output.getvalue()
     assert "pg_available_extensions" in upgrade

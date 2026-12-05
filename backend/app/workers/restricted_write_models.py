@@ -93,6 +93,41 @@ class WorkerRecoveryAuthorizationScope(Base):
     expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
 
 
+class AuthorizationManagementScope(Base):
+    """部署侧登记的管理 LOGIN 在单个租户内的权限。"""
+
+    __tablename__ = "worker_authorization_management_scopes"
+    __table_args__ = (
+        CheckConstraint("capability IN ('PRINCIPAL','VERIFIER_GRANT','TRUST')", name="capability"),
+    )
+
+    tenant_id: Mapped[UUID] = mapped_column(
+        ForeignKey("tenants.id", ondelete="RESTRICT"), primary_key=True
+    )
+    login_name: Mapped[str] = mapped_column(PostgresLoginName(), primary_key=True)
+    capability: Mapped[str] = mapped_column(Text, primary_key=True)
+    actor_id: Mapped[UUID]
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+
+
+class VerifierManagementTask(Base):
+    """Verifier 管理者的具体任务范围，独立于租户管理范围。"""
+
+    __tablename__ = "worker_verifier_management_tasks"
+    __table_args__ = (
+        ForeignKeyConstraint(
+            ["tenant_id", "task_id"],
+            ["agent_tasks.tenant_id", "agent_tasks.id"],
+            name="fk_verifier_management_task",
+            ondelete="RESTRICT",
+        ),
+    )
+
+    tenant_id: Mapped[UUID] = mapped_column(primary_key=True)
+    login_name: Mapped[str] = mapped_column(PostgresLoginName(), primary_key=True)
+    task_id: Mapped[UUID] = mapped_column(primary_key=True)
+
+
 class GrantColumns:
     """保留授权版本和不可重新激活的终态。"""
 
@@ -198,7 +233,7 @@ class ProviderTrustKey(Base):
         ),
         CheckConstraint(
             "algorithm='Ed25519' AND signature_version=1 AND octet_length(public_key)=32 "
-            "AND not_before < expires_at AND (revoked_at IS NULL OR revoked_at >= not_before) "
+            "AND not_before < expires_at "
             "AND (untrusted_from IS NULL OR (revoked_at IS NOT NULL "
             "AND untrusted_from<=revoked_at))",
             name="lifecycle",
@@ -280,6 +315,7 @@ class WorkerEvidenceVerifierTaskGrant(GrantColumns, Base):
             unique=True,
             postgresql_where=text("status='ACTIVE'"),
         ),
+        UniqueConstraint("tenant_id", "authorization_id", name="uq_verifier_authorization"),
         CheckConstraint(_GRANT_LIFECYCLE, name="lifecycle"),
         CheckConstraint(
             "purpose IN ('VERIFY_SIGNED_PROVIDER_FACT','VERIFY_AUTHENTICATED_PROVIDER_QUERY')",
@@ -293,3 +329,4 @@ class WorkerEvidenceVerifierTaskGrant(GrantColumns, Base):
     provider: Mapped[str] = mapped_column(Text)
     provider_account_ref: Mapped[str] = mapped_column(Text)
     purpose: Mapped[str] = mapped_column(Text)
+    authorization_id: Mapped[UUID | None]

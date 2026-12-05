@@ -249,6 +249,19 @@ async def test_isolated_celery_worker_receives_real_relay_messages(
                     process.terminate()
                 await process.wait()
 
+                # 保留真实 Worker 诊断，先移除连接地址、Broker 身份和敏感参数。
+                if log.exists():
+                    raw = log.read_text(encoding="utf-8", errors="replace")
+                    raw = raw.replace(run_id, "[broker-id]")
+                    for url in (broker, database, dsn):
+                        raw = raw.replace(url, "[connection-url]")
+                    raw = re.sub(
+                        r"(?:rediss?|postgres(?:ql)?(?:\+asyncpg)?)://[^\s\x22']+",
+                        "[connection-url]",
+                        raw,
+                    )
+                    print(f"WORKER_CHILD {name} exit={process.returncode}\n{raw}")
+
     async def await_count(metrics, total):
         async with asyncio.timeout(25):
             while not metrics.exists() or f"worker_message_received_total {total}\n" not in (
@@ -297,6 +310,7 @@ async def test_isolated_celery_worker_receives_real_relay_messages(
                     PublishResult.PUBLISHED,
                     None,
                 )
+            print("RELAY published=2; isolated broker publish returned PUBLISHED")
             send({**event.model_dump(), "tenant_id": str(tenant)}, event.event_id)
             send(event.model_dump(), "worker-test-id-must-not-be-logged")
             send(foreign.model_dump(), foreign.event_id)

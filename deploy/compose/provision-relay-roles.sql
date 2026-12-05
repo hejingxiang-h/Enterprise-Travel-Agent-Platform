@@ -144,7 +144,8 @@ DECLARE
 BEGIN
     FOREACH role_name IN ARRAY ARRAY[
         'recovery_auth_function_owner', 'recovery_grant_admin',
-        'worker_recovery', 'worker_evidence_verifier'
+        'worker_recovery', 'worker_evidence_verifier',
+        'authorization_function_owner', 'principal_admin', 'verifier_grant_admin', 'provider_trust_admin'
     ]::name[] LOOP
         IF NOT EXISTS (SELECT 1 FROM pg_catalog.pg_roles WHERE rolname = role_name) THEN
             EXECUTE pg_catalog.format(
@@ -165,4 +166,10 @@ GRANT recovery_auth_function_owner TO app_migrator WITH INHERIT FALSE, SET TRUE;
 CREATE SCHEMA IF NOT EXISTS recovery_api AUTHORIZATION recovery_auth_function_owner;
 REVOKE ALL ON SCHEMA recovery_api FROM PUBLIC;
 GRANT USAGE ON SCHEMA recovery_api TO recovery_grant_admin, worker_recovery;
+GRANT USAGE ON SCHEMA public TO authorization_function_owner;
+GRANT authorization_function_owner TO app_migrator WITH INHERIT FALSE, SET TRUE;
+CREATE SCHEMA IF NOT EXISTS authorization_api AUTHORIZATION authorization_function_owner;
+REVOKE ALL ON SCHEMA authorization_api FROM PUBLIC;
+GRANT USAGE ON SCHEMA authorization_api TO principal_admin, verifier_grant_admin,
+    provider_trust_admin, worker_evidence_verifier;
 COMMIT;
