@@ -21,3 +21,4 @@ tmp_uploads/
 deploy/compose/backups/
 frontend/test-results/
 frontend/playwright-report/
+/PHASE*PACKAGE.zip

@@ -12,3 +12,14 @@
 | 16 项降级相关测试 | NOT_RUN | 当前阶段禁止降级；历史能力单独审核，许可数据使用前向迁移。 |
 | 正式镜像构建 | 上线前 | 从空缓存构建和验证发布镜像。 |
 | 历史 Celery/Compose 偶发超时 | 观察 | 保留失败记录；再次出现时采集 Broker、Worker 健康和 Relay 运行时间线。 |
+
+## B.2.2.2-4.1 Permit 后续项
+
+| 项目 | 状态、影响与关闭条件 |
+| --- | --- |
+| PERMIT-01 原命令绑定 | 前向实现锁内重算；Gateway 身份来自真实 LOGIN，Task 版本变化拒绝新预约。 |
+| PERMIT-02 历史许可 | 老记录保持只读及原关联；预约需要真实 Command。消费入口仍须独立测试拒绝历史许可。 |
+| PERMIT-03 未知提交 | 支持读取原 Command 的已提交结果；网络层丢失仍待独立故障演练。 |
+| PERMIT-04 历史读回 Scope | 同 Actor 还要求原 Gateway scope。未应用的旧命令在 Task 版本变化后无法重建原绑定，安全拒绝查询。若需跨版本追溯应评审原始绑定元数据。 |
+| PERMIT-05 Python Repository | 新增真实 AsyncSession 调用和事务测试。 |
+| PERMIT-06 历史预检失败 | 隔离脚本构造 Admission 不合格历史并校验 revision、数据和临时策略回滚。 |

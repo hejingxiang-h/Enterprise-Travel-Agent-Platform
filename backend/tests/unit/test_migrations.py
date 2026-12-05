@@ -72,7 +72,7 @@ def test_metadata_naming_and_vector_type() -> None:
 def test_alembic_revision_and_offline_upgrade_downgrade() -> None:
     output = StringIO()
     config = Config(str(BACKEND / "alembic.ini"), output_buffer=output)
-    assert ScriptDirectory.from_config(config).get_heads() == ["20261203_21"]
+    assert ScriptDirectory.from_config(config).get_heads() == ["20261203_22"]
     command.upgrade(config, "head", sql=True)
     upgrade = output.getvalue()
     assert "pg_available_extensions" in upgrade

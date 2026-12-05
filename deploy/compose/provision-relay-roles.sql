@@ -146,7 +146,7 @@ BEGIN
         'recovery_auth_function_owner', 'recovery_grant_admin',
         'worker_recovery', 'worker_evidence_verifier',
         'authorization_function_owner', 'principal_admin', 'verifier_grant_admin', 'provider_trust_admin',
-        'permit_command_owner', 'permit_command_issuer'
+        'permit_command_owner', 'permit_command_issuer', 'gateway_reservation_owner', 'gateway_reservation_runtime'
     ]::name[] LOOP
         IF NOT EXISTS (SELECT 1 FROM pg_catalog.pg_roles WHERE rolname = role_name) THEN
             EXECUTE pg_catalog.format(
@@ -178,4 +178,9 @@ GRANT permit_command_owner TO app_migrator WITH INHERIT FALSE, SET TRUE;
 CREATE SCHEMA IF NOT EXISTS permit_api AUTHORIZATION permit_command_owner;
 REVOKE ALL ON SCHEMA permit_api FROM PUBLIC;
 GRANT USAGE ON SCHEMA permit_api TO permit_command_issuer, app_migrator;
+GRANT USAGE ON SCHEMA public TO gateway_reservation_owner;
+GRANT gateway_reservation_owner TO app_migrator WITH INHERIT FALSE, SET TRUE;
+CREATE SCHEMA IF NOT EXISTS reservation_api AUTHORIZATION gateway_reservation_owner;
+REVOKE ALL ON SCHEMA reservation_api FROM PUBLIC;
+GRANT USAGE ON SCHEMA reservation_api TO gateway_reservation_runtime;
 COMMIT;

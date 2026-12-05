@@ -4,7 +4,7 @@
 
 ## 当前状态
 
-**阶段 B.2.2.2-1.1 普通 Worker 凭据隔离已通过独立部署验证。** PostgreSQL 专项 16 项通过，后端回归 182 项通过，16 项因禁止降级标记为 NOT_RUN。生产认证与成员关系仍待接入，旧部署凭据轮换待审批。 [安全评审](docs/reviews/PHASE_B_2_2_2_1_1_RUNTIME_SECURITY_REVIEW.md)
+**阶段 B.2.2.2-4.1 已交付 Gateway Lease 与 Attempt 预约内核，待人工技术验收。** Migration 22 支持按原命令校验双 Fence 并原子创建 RESERVED Attempt。PostgreSQL 基线 46 项、预约专项 24 项和后端回归 212 项通过。许可消费、关闭及网络层提交响应丢失验证留待后续。 [阶段验收](docs/reviews/PHASE_B_2_2_2_4_1_ATTEMPT_RESERVATION_REVIEW.md)
 
 ## Docker Compose 本地启动
 
@@ -102,6 +102,25 @@ Beat 默认每 60 秒投递一次只读 `system.health_check`，结果默认保�
 ## 阶段更新日志
 
 按阶段从新到旧记录已交付的内容。后续计划见[开发路线图](docs/DEVELOPMENT_ROADMAP.md)。
+
+后续评审 ZIP 和原始验收日志保存在本地，仓库保留源码、测试、评审 Markdown 和复现脚本。
+
+### 阶段 B.2.2.2-4.1 · Gateway Lease 与 Attempt 预约
+
+- Migration 22 新增受限 Lease 领取、续期、接管及预约函数。Ledger 版本和代次、RESERVED Attempt、审计 Event 和 APPLIED 命令在同一事务提交。
+- 预约专项 24 项、全回归 212 项通过，16 项降级相关用例记为 NOT_RUN。 [验收报告](docs/reviews/PHASE_B_2_2_2_4_1_ATTEMPT_RESERVATION_REVIEW.md)
+
+### 阶段 B.2.2.2-3 · Permit Command
+
+- Migration 21 增加受限命令签发和按原版本查询，保留既有 Attempt 的历史身份。完成数据库级幂等和 AUTH-01 锁后有效期复核。 [验收报告](docs/reviews/PHASE_B_2_2_2_3_PERMIT_COMMAND_REVIEW.md)
+
+### 阶段 B.2.2.2-2.1 · 受限授权管理闭环
+
+- Migration 20 补齐 Recovery 与 Verifier 主体、Verifier Grant 和 Provider 信任目录管理。 [验收报告](docs/reviews/PHASE_B_2_2_2_2_1_AUTHORIZATION_CLOSURE_REVIEW.md)
+
+### 阶段 B.2.2.2-2 · 受限写入基础
+
+- Migration 19 建立受限授权表、FORCE RLS、最小权限和 Recovery Grant 接口。 [验收报告](docs/reviews/PHASE_B_2_2_2_2_RESTRICTED_WRITE_FOUNDATION_REVIEW.md)
 
 ### 阶段 B.2.2.2-1.1 · Worker 运行时安全加固
 

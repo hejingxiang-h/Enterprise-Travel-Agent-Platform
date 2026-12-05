@@ -1,5 +1,5 @@
 # 一次性真实 PostgreSQL/Redis 验收。只允许正向迁移。
-param([switch]$FromPopulated18, [switch]$CeleryStabilityOnly)
+param([switch]$FromPopulated18, [switch]$CeleryStabilityOnly, [switch]$InvalidPermitHistoryOnly, [switch]$ReservationOnly)
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
 $runId = (Get-Date -Format 'yyyyMMdd-HHmmss') + '-' + [guid]::NewGuid().ToString('N').Substring(0,12)
@@ -154,6 +154,43 @@ GRANT worker_idempotency_writer TO idem_test_a, idem_test_b;
             Redact | Tee-Object (Join-Path $evidence 'migration.log') -Append
         Check-Step 'alembic upgrade 20261203_20' $LASTEXITCODE
     }
+    if ($InvalidPermitHistoryOnly) {
+        if (!$FromPopulated18) { throw 'Invalid history validation requires -FromPopulated18' }
+        $negativeLog = Join-Path $evidence 'migration-negative.log'
+        $fingerprint = @'
+SELECT md5(string_agg(to_jsonb(a)::text,'|' ORDER BY tenant_id,ledger_id,generation))
+FROM public.worker_side_effect_attempts a;
+'@
+        docker exec $name psql -U postgres -d $db -v ON_ERROR_STOP=1 -c "
+            UPDATE public.agent_tasks SET cancel_requested=true
+            WHERE status='RUNNING';" | Add-Content $negativeLog
+        Check-Step 'mark only isolated historical Task as cancel requested' $LASTEXITCODE
+        $before = docker exec $name psql -U postgres -d $db -At -v ON_ERROR_STOP=1 -c $fingerprint
+        Check-Step 'hash historical Attempt before invalid forward migration' $LASTEXITCODE
+        .venv/Scripts/python.exe -m alembic upgrade 20261203_21 2>&1 |
+            Redact | Tee-Object $negativeLog -Append
+        $negativeExit = $LASTEXITCODE
+        Add-Content $commandLog "alembic upgrade 20261203_21 (expected rejection) | exit=$negativeExit"
+        if ($negativeExit -eq 0 -or !(Select-String -Quiet -Path $negativeLog -Pattern 'ACTIVE_TASK_QUALIFICATION')) {
+            throw 'Invalid fixture was not rejected by required historical preflight'
+        }
+        $after = docker exec $name psql -U postgres -d $db -At -v ON_ERROR_STOP=1 -c $fingerprint
+        Check-Step 'hash historical Attempt after rejected migration' $LASTEXITCODE
+        $catalog = docker exec $name psql -U postgres -d $db -At -v ON_ERROR_STOP=1 -c "
+            SELECT version_num,to_regclass('public.worker_permit_commands') IS NULL,
+             NOT EXISTS (SELECT 1 FROM pg_policies WHERE policyname LIKE 'permit_migration%'),
+             NOT EXISTS (SELECT 1 FROM pg_attribute
+              WHERE attrelid='public.worker_side_effect_attempts'::regclass AND attname='task_id'
+                  AND NOT attisdropped)
+            FROM public.alembic_version"
+        Check-Step 'read revision, structure, temporary policy catalog' $LASTEXITCODE
+        "before=$before after=$after catalog=$catalog" | Add-Content $negativeLog
+        if (!$before -or $before -ne $after -or $catalog -ne '20261203_20|t|t|t') {
+            throw 'Rejected forward migration left state behind'
+        }
+        Check-Step 'PERMIT-06 invalid migration rejected and fully rolled back' 0
+        return
+    }
     foreach ($alembic in @('upgrade head','current','heads')) {
         .venv/Scripts/python.exe -m alembic ($alembic.Split(' ')) 2>&1 |
             Redact | Tee-Object (Join-Path $evidence 'migration.log') -Append
@@ -170,6 +207,11 @@ GRANT worker_idempotency_writer TO idem_test_a, idem_test_b;
             (Compare-Object $seed19 $headRows)) { throw 'Historical record comparison failed' }
         Check-Step '18-19-20-head historical rows and authorization history preserved' 0
     }
+    if ($ReservationOnly) {
+        Invoke-Tests 'reservation-tests' @('-m','pytest','-p','no:cacheprovider','-vv','-s',
+            'tests/integration/test_gateway_reservation_postgres.py') $true
+        return
+    }
     if ($CeleryStabilityOnly) {
         Invoke-Tests 'celery-stability' @('-m','pytest','-p','no:cacheprovider','-vv','-s',
             'tests/integration/test_worker_entry_postgres.py::test_isolated_celery_worker_receives_real_relay_messages') $true
@@ -181,7 +223,8 @@ GRANT worker_idempotency_writer TO idem_test_a, idem_test_b;
             'tests/integration/test_postgresql_engineering_baseline.py',
             'tests/integration/test_restricted_write_foundation.py',
             'tests/integration/test_authorization_closure.py',
-            'tests/integration/test_permit_command_postgres.py') $true
+            'tests/integration/test_permit_command_postgres.py',
+            'tests/integration/test_gateway_reservation_postgres.py') $true
     } catch {
         $baselineFailure = $_
     }
@@ -227,8 +270,18 @@ finally {
         }
     } finally {
         foreach ($var in $names) {
-            [Environment]::SetEnvironmentVariable($var,$saved[$var],'Process')
+            if ($null -eq $saved[$var]) {
+                [Environment]::SetEnvironmentVariable($var,[NullString]::Value,'Process')
+            } else {
+                [Environment]::SetEnvironmentVariable($var,$saved[$var],'Process')
+            }
+
         }
+        $restoreFailures = @($names | Where-Object {
+            ![object]::Equals([Environment]::GetEnvironmentVariable($_,'Process'),$saved[$_])
+        })
+        if ($restoreFailures) { throw "Environment restoration failed for $($restoreFailures -join ', ')" }
+        Add-Content $commandLog "Process environment restored and verified (values omitted)"
         Pop-Location
     }
 }
