@@ -1,0 +1,6 @@
+{
+  "fixture_id": "mock-travel-trusted-build-v1",
+  "version": 1,
+  "business_json": "{\"amount\":\"10.00\",\"currency\":\"CNY\",\"operation_key\":\"isolation-example\"}",
+  "request_digest": "63e12049b096adb03bab09f2adbcb8a4c522fc4fdbff71644bebc8287e411d08"
+}

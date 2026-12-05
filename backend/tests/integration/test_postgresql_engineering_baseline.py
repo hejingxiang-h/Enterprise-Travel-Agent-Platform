@@ -134,10 +134,10 @@ async def test_catalog_and_migration_head():
     # 目录由迁移登录读取，验收数据访问另由真实运行登录执行。
     async with connect_as("app_migrator") as conn:
         assert (
-            await conn.fetchval("SELECT version_num FROM public.alembic_version") == "20261203_22"
+            await conn.fetchval("SELECT version_num FROM public.alembic_version") == "20261203_23"
         )
         assert await conn.fetchval("SELECT to_regclass('public.worker_operation_ledgers')") is None
-        print("SERVER", await conn.fetchval("SELECT version()"), "ALEMBIC 20261203_22")
+        print("SERVER", await conn.fetchval("SELECT version()"), "ALEMBIC 20261203_23")
         tables = await conn.fetch(
             """
             SELECT c.relname,c.relrowsecurity,c.relforcerowsecurity,c.relowner::regrole::text owner

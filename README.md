@@ -4,7 +4,7 @@
 
 ## 当前状态
 
-**阶段 B.2.2.2-4.1 已交付 Gateway Lease 与 Attempt 预约内核，待人工技术验收。** Migration 22 支持按原命令校验双 Fence 并原子创建 RESERVED Attempt。PostgreSQL 基线 46 项、预约专项 24 项和后端回归 212 项通过。许可消费、关闭及网络层提交响应丢失验证留待后续。 [阶段验收](docs/reviews/PHASE_B_2_2_2_4_1_ATTEMPT_RESERVATION_REVIEW.md)
+**阶段 B.2.2.2-4.2-A 已交付可信业务快照与供应商请求编译基础，待人工技术验收。** 当前 Alembic Head 为 `20261203_23`。真实 PostgreSQL 专项 70 项通过，后端回归 236 项通过，16 项降级测试记为 NOT_RUN。执行授权消费与真实供应商接入留待后续。 [阶段验收](docs/reviews/PHASE_B_2_2_2_4_2_A_TRUSTED_REQUEST_REVIEW.md)
 
 ## Docker Compose 本地启动
 
@@ -104,6 +104,15 @@ Beat 默认每 60 秒投递一次只读 `system.health_check`，结果默认保�
 按阶段从新到旧记录已交付的内容。后续计划见[开发路线图](docs/DEVELOPMENT_ROADMAP.md)。
 
 后续评审 ZIP 和原始验收日志保存在本地，仓库保留源码、测试、评审 Markdown 和复现脚本。
+
+### 阶段 B.2.2.2-4.2-A · 可信业务快照与供应商请求编译
+
+- Migration 23 新增不可变业务快照、编译产物及生产者与连接器权限边界。实现原业务对象 HMAC 复核、连接器版本绑定和隔离请求规范化。
+- 验证空库部署、历史升级、Worker 凭据隔离及 PostgreSQL 权限。最终专项 70 项、后端回归 236 项通过，16 项降级测试记为 NOT_RUN。 [测试证据](docs/reviews/PHASE_B_2_2_2_4_2_A_TEST_EVIDENCE.md)
+
+### 阶段 B.2.2.2-4.2 与 4.2-PRE · 许可消费前置审计
+
+- 完成许可消费前置权限与锁行为审计，明确可信业务快照、请求编译、审批及授权证明的交接契约。许可消费仍待后续实施。 [前置审计](docs/reviews/PHASE_B_2_2_2_4_2_PRE_REVIEW.md)
 
 ### 阶段 B.2.2.2-4.1 · Gateway Lease 与 Attempt 预约
 

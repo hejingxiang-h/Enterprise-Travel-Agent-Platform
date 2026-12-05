@@ -7,3 +7,11 @@
 | backend/tests/integration/test_http.py、test_worker_idempotency_postgres.py | 后续按领域迁移可复用的请求样例，原断言保留 |
 | Relay/Receipt 的数据库夹具、连接故障注入与并发屏障 | 测试机制，保留在真实 PostgreSQL 测试代码 |
 | 台账登记和 Attempt 只读回归 | 台账请求复用 travel/side_effect.json，按独立 Schema 验证；Attempt 历史行和租约由隔离 PostgreSQL 测试夹具构造 |
+
+## B.2.2.2-4.2-PRE
+
+新增 execution_authorization_vectors.json 及独立 schema（版本 1），包含正常向量与两个篡改向量。未迁移、删除或覆盖已有 fixture。真实执行审批、签名及数据库权限仍需隔离集成验收。
+
+## B.2.2.2-4.2-A
+
+增加 mock-travel 隔离请求的可执行 golden vector 和独立 Schema，保留 PRE 向量作为原设计静态参考。数据库夹具和随机 HMAC Key 只在测试建立。

@@ -18,6 +18,7 @@ import app.workers.permit_command_models  # noqa: F401
 import app.workers.receipt_models  # noqa: F401
 import app.workers.restricted_write_models  # noqa: F401
 import app.workers.side_effect_models  # noqa: F401
+import app.workers.trusted_request_models  # noqa: F401
 from app.infrastructure.database.base import Base
 from app.infrastructure.database.vectors import VECTOR
 
@@ -44,6 +45,10 @@ def test_metadata_naming_and_vector_type() -> None:
         "worker_side_effect_attempts",
         "worker_side_effect_events",
         "worker_permit_commands",
+        "worker_request_producer_scopes",
+        "worker_connector_bindings",
+        "business_execution_snapshots",
+        "compiled_provider_requests",
         "worker_permit_issuer_scopes",
         "worker_recovery_principals",
         "worker_evidence_verifier_principals",
@@ -72,7 +77,7 @@ def test_metadata_naming_and_vector_type() -> None:
 def test_alembic_revision_and_offline_upgrade_downgrade() -> None:
     output = StringIO()
     config = Config(str(BACKEND / "alembic.ini"), output_buffer=output)
-    assert ScriptDirectory.from_config(config).get_heads() == ["20261203_22"]
+    assert ScriptDirectory.from_config(config).get_heads() == ["20261203_23"]
     command.upgrade(config, "head", sql=True)
     upgrade = output.getvalue()
     assert "pg_available_extensions" in upgrade

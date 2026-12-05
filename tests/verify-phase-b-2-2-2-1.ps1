@@ -1,5 +1,5 @@
 # 一次性真实 PostgreSQL/Redis 验收。只允许正向迁移。
-param([switch]$FromPopulated18, [switch]$CeleryStabilityOnly, [switch]$InvalidPermitHistoryOnly, [switch]$ReservationOnly)
+param([switch]$FromPopulated18, [switch]$CeleryStabilityOnly, [switch]$InvalidPermitHistoryOnly, [switch]$ReservationOnly, [switch]$ConsumptionPrerequisitesOnly, [switch]$TrustedRequestsOnly)
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
 $runId = (Get-Date -Format 'yyyyMMdd-HHmmss') + '-' + [guid]::NewGuid().ToString('N').Substring(0,12)
@@ -207,6 +207,16 @@ FROM public.worker_side_effect_attempts a;
             (Compare-Object $seed19 $headRows)) { throw 'Historical record comparison failed' }
         Check-Step '18-19-20-head historical rows and authorization history preserved' 0
     }
+    if ($TrustedRequestsOnly) {
+        Invoke-Tests 'trusted-request-tests' @('-m','pytest','-p','no:cacheprovider','-vv','-s',
+            'tests/integration/test_trusted_request_postgres.py') $true
+        return
+    }
+    if ($ConsumptionPrerequisitesOnly) {
+        Invoke-Tests 'consumption-prerequisites' @('-m','pytest','-p','no:cacheprovider','-vv','-s',
+            'tests/integration/test_permit_consumption_prerequisites.py') $true
+        return
+    }
     if ($ReservationOnly) {
         Invoke-Tests 'reservation-tests' @('-m','pytest','-p','no:cacheprovider','-vv','-s',
             'tests/integration/test_gateway_reservation_postgres.py') $true
@@ -224,7 +234,9 @@ FROM public.worker_side_effect_attempts a;
             'tests/integration/test_restricted_write_foundation.py',
             'tests/integration/test_authorization_closure.py',
             'tests/integration/test_permit_command_postgres.py',
-            'tests/integration/test_gateway_reservation_postgres.py') $true
+            'tests/integration/test_gateway_reservation_postgres.py',
+            'tests/integration/test_permit_consumption_prerequisites.py',
+            'tests/integration/test_trusted_request_postgres.py') $true
     } catch {
         $baselineFailure = $_
     }

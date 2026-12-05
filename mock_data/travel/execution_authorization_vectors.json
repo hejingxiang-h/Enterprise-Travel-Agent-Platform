@@ -1,0 +1,53 @@
+{
+  "schema_version": 1,
+  "cases": [
+    {
+      "fixture_id": "permit-pre-canonical-v1-base",
+      "kind": "normal",
+      "request": {
+        "provider_id": "mock-only",
+        "account_id": "mock-account",
+        "connector_id": "mock-connector",
+        "connector_version": "1.0.0",
+        "operation_type": "DEMO",
+        "method": "POST",
+        "route_template": "mock-reservation",
+        "amount": "10.00",
+        "currency": "CNY"
+      },
+      "expected_digest": "13ed31ae46ad52a863f65d47295ac851b3f836f29cb675a68c524c649d30eb39"
+    },
+    {
+      "fixture_id": "permit-pre-canonical-v1-amount",
+      "kind": "tampered",
+      "request": {
+        "provider_id": "mock-only",
+        "account_id": "mock-account",
+        "connector_id": "mock-connector",
+        "connector_version": "1.0.0",
+        "operation_type": "DEMO",
+        "method": "POST",
+        "route_template": "mock-reservation",
+        "amount": "11.00",
+        "currency": "CNY"
+      },
+      "expected_digest": "832952cec573ff43cfdd846a590b5e2d8bd0e896881511aced15c7edd092c5e4"
+    },
+    {
+      "fixture_id": "permit-pre-canonical-v1-account",
+      "kind": "tampered",
+      "request": {
+        "provider_id": "mock-only",
+        "account_id": "mock-account-other",
+        "connector_id": "mock-connector",
+        "connector_version": "1.0.0",
+        "operation_type": "DEMO",
+        "method": "POST",
+        "route_template": "mock-reservation",
+        "amount": "10.00",
+        "currency": "CNY"
+      },
+      "expected_digest": "e9cc93031d8559410d7d9debc85445d9c746f16d31680af6d9ebb98a059fa1bc"
+    }
+  ]
+}

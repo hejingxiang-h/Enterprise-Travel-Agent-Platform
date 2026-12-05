@@ -146,7 +146,8 @@ BEGIN
         'recovery_auth_function_owner', 'recovery_grant_admin',
         'worker_recovery', 'worker_evidence_verifier',
         'authorization_function_owner', 'principal_admin', 'verifier_grant_admin', 'provider_trust_admin',
-        'permit_command_owner', 'permit_command_issuer', 'gateway_reservation_owner', 'gateway_reservation_runtime'
+        'permit_command_owner', 'permit_command_issuer', 'gateway_reservation_owner', 'gateway_reservation_runtime',
+        'trusted_request_owner', 'trusted_snapshot_producer', 'trusted_request_compiler'
     ]::name[] LOOP
         IF NOT EXISTS (SELECT 1 FROM pg_catalog.pg_roles WHERE rolname = role_name) THEN
             EXECUTE pg_catalog.format(
@@ -183,4 +184,9 @@ GRANT gateway_reservation_owner TO app_migrator WITH INHERIT FALSE, SET TRUE;
 CREATE SCHEMA IF NOT EXISTS reservation_api AUTHORIZATION gateway_reservation_owner;
 REVOKE ALL ON SCHEMA reservation_api FROM PUBLIC;
 GRANT USAGE ON SCHEMA reservation_api TO gateway_reservation_runtime;
+GRANT USAGE ON SCHEMA public TO trusted_request_owner;
+GRANT trusted_request_owner TO app_migrator WITH INHERIT FALSE, SET TRUE;
+CREATE SCHEMA IF NOT EXISTS trusted_request_api AUTHORIZATION trusted_request_owner;
+REVOKE ALL ON SCHEMA trusted_request_api FROM PUBLIC;
+GRANT USAGE ON SCHEMA trusted_request_api TO trusted_snapshot_producer, trusted_request_compiler;
 COMMIT;
