@@ -53,6 +53,14 @@ class WorkerSideEffect(Base):
         PrimaryKeyConstraint("tenant_id", "id", name="pk_side_effects"),
         UniqueConstraint("tenant_id", "idempotency_key_id", name="uq_side_effects_registry"),
         UniqueConstraint("tenant_id", "task_id", "id", name="uq_side_effects_tenant_task_id"),
+        UniqueConstraint(
+            "tenant_id",
+            "task_id",
+            "id",
+            "provider",
+            "provider_account_ref",
+            name="uq_side_effects_tenant_task_account",
+        ),
         _restrict(
             "fk_side_effects_task", ("tenant_id", "task_id"), "agent_tasks", ("tenant_id", "id")
         ),

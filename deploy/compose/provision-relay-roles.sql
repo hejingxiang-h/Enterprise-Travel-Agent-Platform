@@ -138,4 +138,31 @@ GRANT attempt_function_owner TO app_migrator WITH INHERIT FALSE, SET TRUE;
 CREATE SCHEMA IF NOT EXISTS attempt_api AUTHORIZATION attempt_function_owner;
 REVOKE ALL ON SCHEMA attempt_api FROM PUBLIC;
 GRANT USAGE ON SCHEMA attempt_api TO worker_attempt_reader;
+DO $restricted$
+DECLARE
+    role_name name;
+BEGIN
+    FOREACH role_name IN ARRAY ARRAY[
+        'recovery_auth_function_owner', 'recovery_grant_admin',
+        'worker_recovery', 'worker_evidence_verifier'
+    ]::name[] LOOP
+        IF NOT EXISTS (SELECT 1 FROM pg_catalog.pg_roles WHERE rolname = role_name) THEN
+            EXECUTE pg_catalog.format(
+                'CREATE ROLE %I NOLOGIN NOINHERIT NOSUPERUSER NOBYPASSRLS NOCREATEDB NOCREATEROLE NOREPLICATION',
+                role_name);
+        ELSIF EXISTS (
+            SELECT 1 FROM pg_catalog.pg_roles WHERE rolname = role_name
+            AND (rolcanlogin OR rolinherit OR rolsuper OR rolbypassrls OR rolcreatedb
+                 OR rolcreaterole OR rolreplication)
+        ) THEN
+            RAISE EXCEPTION 'Unsafe restricted-write role: %', role_name;
+        END IF;
+    END LOOP;
+END;
+$restricted$;
+GRANT USAGE ON SCHEMA public TO recovery_auth_function_owner;
+GRANT recovery_auth_function_owner TO app_migrator WITH INHERIT FALSE, SET TRUE;
+CREATE SCHEMA IF NOT EXISTS recovery_api AUTHORIZATION recovery_auth_function_owner;
+REVOKE ALL ON SCHEMA recovery_api FROM PUBLIC;
+GRANT USAGE ON SCHEMA recovery_api TO recovery_grant_admin, worker_recovery;
 COMMIT;

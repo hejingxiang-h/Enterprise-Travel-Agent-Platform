@@ -1,4 +1,5 @@
 # 一次性真实 PostgreSQL/Redis 验收。只允许正向迁移。
+param([switch]$FromPopulated18)
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
 $runId = (Get-Date -Format 'yyyyMMdd-HHmmss') + '-' + [guid]::NewGuid().ToString('N').Substring(0,12)
@@ -97,6 +98,10 @@ CREATE ROLE receipt_test_b LOGIN NOSUPERUSER NOBYPASSRLS PASSWORD '$pw';
 CREATE ROLE idem_test_a LOGIN NOSUPERUSER NOBYPASSRLS PASSWORD '$pw';
 CREATE ROLE idem_test_b LOGIN NOSUPERUSER NOBYPASSRLS PASSWORD '$pw';
 ALTER ROLE worker_dispatch_service PASSWORD '$pw';
+CREATE ROLE baseline_recovery LOGIN NOSUPERUSER NOBYPASSRLS PASSWORD '$pw';
+CREATE ROLE baseline_grant_admin LOGIN NOSUPERUSER NOBYPASSRLS PASSWORD '$pw';
+GRANT worker_recovery TO baseline_recovery;
+GRANT recovery_grant_admin TO baseline_grant_admin;
 GRANT worker_attempt_reader TO baseline_reader;
 GRANT dispatch_operator TO relay_test_operator;
 GRANT worker_receipt_writer TO receipt_test_a, receipt_test_b;
@@ -123,15 +128,37 @@ GRANT worker_idempotency_writer TO idem_test_a, idem_test_b;
     }
     $env:DATABASE_MIGRATION_URL = $env:TASK_KERNEL_TEST_MIGRATION_URL
     Set-Location backend
+    if ($FromPopulated18) {
+        .venv/Scripts/python.exe -m alembic upgrade 20261203_18 2>&1 |
+            Redact | Tee-Object (Join-Path $evidence 'migration.log') -Append
+        Check-Step 'alembic upgrade 20261203_18' $LASTEXITCODE
+        @'
+SELECT version_num FROM public.alembic_version;
+INSERT INTO public.tenants (id,name,status)
+VALUES ('00000000-0000-4000-8000-000000000019','migration-baseline','ACTIVE');
+SELECT count(*) AS preserved_tenants FROM public.tenants WHERE name='migration-baseline';
+'@ | docker exec -i $name psql -U postgres -d $db -v ON_ERROR_STOP=1 2>&1 |
+            Redact | Tee-Object (Join-Path $evidence 'migration.log') -Append
+        Check-Step 'seed populated revision 18' $LASTEXITCODE
+    }
     foreach ($alembic in @('upgrade head','current','heads')) {
         .venv/Scripts/python.exe -m alembic ($alembic.Split(' ')) 2>&1 |
             Redact | Tee-Object (Join-Path $evidence 'migration.log') -Append
         Check-Step ".venv/Scripts/python.exe -m alembic $alembic" $LASTEXITCODE
     }
+    if ($FromPopulated18) {
+        $preserved = docker exec $name psql -U postgres -d $db -At -v ON_ERROR_STOP=1 -c "
+            SELECT count(*) FROM public.tenants
+            WHERE id='00000000-0000-4000-8000-000000000019' AND name='migration-baseline'"
+        Check-Step 'read populated revision 18 sentinel after upgrade' $LASTEXITCODE
+        if ($preserved -ne '1') { throw 'revision 18 tenant sentinel missing after upgrade' }
+        'revision 18 tenant sentinel unchanged' | Add-Content (Join-Path $evidence 'migration.log')
+    }
     $baselineFailure = $null
     try {
         Invoke-Tests 'postgresql-tests' @('-m','pytest','-p','no:cacheprovider','-vv','-s',
-            'tests/integration/test_postgresql_engineering_baseline.py') $true
+            'tests/integration/test_postgresql_engineering_baseline.py',
+            'tests/integration/test_restricted_write_foundation.py') $true
     } catch {
         $baselineFailure = $_
     }
