@@ -23,3 +23,12 @@
 ## B.2.2.2-4
 
 新增 `travel/execution_authority_fixture.json` 和同名 Schema。预算、角色、报价、预订参数及政策用于隔离数据库和策略单测；不替换既有 quote 向量。生产代码只经受限入口读取已登记事实。
+
+## Evidence + Recovery
+
+| 夹具域 | 版本 | 用途 |
+| --- | --- | --- |
+| `evidence/query_inconclusive.json` | v1 | 无足够权威结果的观察 |
+| `recovery/observation_retry.json` | v1 | 瞬时退避和缺证转人工 |
+| `reconciliation/provider_scenarios.json` | v1 | HTTP 响应丢失及持久封存拒绝 |
+| `manual_approval/late_confirmation.json` | v1 | 人工批准的原因代码 |

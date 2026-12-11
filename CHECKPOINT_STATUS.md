@@ -1,4 +1,17 @@
-# PHASE B.2.2.2-4 · M31 待统一人工验收
+# Evidence + Recovery · M39 工程验收
+
+当前 M39 的交付及测试结论见 [阶段评审](docs/reviews/PHASE_B_2_2_2_EVIDENCE_RECOVERY_REVIEW.md) 和 [当前任务](CURRENT_TASK.md)。下文保留当时的工程检查点。
+
+## Evidence + Recovery · M32 历史检查点
+
+**PARTIALLY_COMPLETED**。M31 已由人工验收，当时开发 Head 为 `20261203_32`。签名底座、Fact、Todo、处理回执及默认拒绝访问已实现。
+
+- 隔离 PostgreSQL 16.15 非空历史库前向升级至 M32，历史行摘要一致。专项 4 项通过，覆盖外键目标及三个真实登录类别的直接访问拒绝。[运行证据](docs/reviews/PHASE_B_2_2_2_1_EVIDENCE/runs/20261211-150815-2c9912486230/commands.log)
+- 初次升级已到 M32，历史核对因工具仍期待 M31 中断。修复后使用 Alembic 链的实际 Head 重跑。[首轮日志](docs/reviews/PHASE_B_2_2_2_1_EVIDENCE/runs/20261211-150711-3002990b912d/head-history.log)
+- Evidence 密码学与迁移单测 12 项通过，1 项降级相关未执行。后续 Evidence 登记、认领恢复、Recovery 与 Reconciliation、UNKNOWN 收尾和人工介入尚未接通。端到端故障测试与最终全量回归尚未执行。
+- 检查点用于保存和恢复本阶段进度，暂无需要人工决策的工程阻断。
+
+## PHASE B.2.2.2-4 · M31 已人工验收
 
 最终 Head 为 `20261203_31`。隔离执行闭环、历史前向升级和后端回归已通过。最终运行 `20261211-142545-6c2240e59947` 的 PostgreSQL 专项 83 项通过，后端回归 297 项通过，16 项降级用例 NOT_RUN。评审入口见 [执行内核评审](docs/reviews/PHASE_B_2_2_2_4_EXECUTION_KERNEL_REVIEW.md) 和 [测试证据](docs/reviews/PHASE_B_2_2_2_4_EXECUTION_KERNEL_TEST_EVIDENCE.md)。
 

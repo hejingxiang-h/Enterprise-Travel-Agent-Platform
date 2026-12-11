@@ -1,8 +1,9 @@
 # 当前任务
 
-PHASE B.2.2.2-4 已冻结隔离执行源码，当前交付供统一人工评审。权威事实、审批、Decision、Proof、原子消费、Mock HTTP 发送和 Attempt 关闭的证据见 [执行内核报告](docs/reviews/PHASE_B_2_2_2_4_EXECUTION_KERNEL_REVIEW.md)。
+Evidence + Recovery 已完成 M39 隔离工程验证，等待统一人工评审。M31 隔离执行闭环已通过人工验收。
 
-- 当前阻断为下一大型阶段尚未获得人工准入。生产风险按 [阶段验收](PHASE_ACCEPTANCE.md) 追踪。
-- 下一项具体操作是评审 VERIFIED 包，并在阶段验收记录中登记人工结论和遗留项。
-- 冻结验收核对 Alembic Head、源码与既有测试证据、83 项专项和 297 项回归的 JUnit、16 项 NOT_RUN、Git diff、归档 CRC 和全文件 SHA-256。真实复现命令见 [测试证据](docs/reviews/PHASE_B_2_2_2_4_EXECUTION_KERNEL_TEST_EVIDENCE.md)。
-- 本轮禁止修改业务逻辑和 Migration、操作持久化业务数据库、执行降级、开放真实供应商、提交或推送 Git，以及进入 Evidence + Recovery。
+- Alembic Head 为 `20261203_39`。隔离路径已覆盖签名原件校验、Evidence 与观察待办原子登记、Recovery 领取及交接、只读查单、成功及封存拒绝归约、人工审批与处理回执。M39 增加领取历史、有限退避和转人工。
+- 非空历史库前向升级、94 项 PostgreSQL 专项、320 项后端全量回归、Ruff 与 Git diff 检查通过。16 项降级用例按约束记为 NOT_RUN。阶段结果以 [阶段评审](docs/reviews/PHASE_B_2_2_2_EVIDENCE_RECOVERY_REVIEW.md) 及其原始证据为准。
+- 当前任务为人工核验 VERIFIED 包。生产接入风险单独跟踪，Harness 完整集成验收须另获准入。
+- 遵循 [V3 FINAL](docs/reviews/PHASE3_3_C_3_2_B_2_2_2_WRITE_CONTRACT_V3_FINAL.md) 及 [全局锁顺序](docs/reviews/PHASE3_3_C_3_2_A_LOCK_ORDER_AUDIT.md)。Mock 数据集中使用 `mock_data/`。
+- 本阶段仅使用隔离环境，禁止开放真实供应商、操作持久化业务数据库、修改历史 Migration、提交或推送 Git。

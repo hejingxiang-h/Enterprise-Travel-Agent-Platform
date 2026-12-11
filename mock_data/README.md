@@ -23,3 +23,11 @@ Fixture Loader 使用独立的 Draft 2020-12 Schema，调用方显式指定 Sche
 - 4.2-BC 的 `travel/execution_proof_v1.json` 使用 `schemas/execution_proof_v1.schema.json`。向量 ID 为 `travel.execution-proof.ed25519.v1`，包含虚构授权字段、固定正文摘要、公钥和真实签名，仅用于规范化与验签测试。生成签名的临时私钥未保存。
 
 - `travel/execution_authority_fixture.json` 使用同名 Schema。`travel.isolated.execution-authority.v1` 提供虚构预算、角色、预订方案、报价与规则。预订请求摘要固定为独立 `mock-flight-booking` 连接器的黄金向量。专项测试使用独立 LOGIN、隔离数据库和可信对象夹具，未发出 HTTP 请求。
+
+## Evidence + Recovery 夹具入口
+
+- [Evidence](evidence/README.md)
+- [Recovery](recovery/README.md)
+- [Reconciliation](reconciliation/README.md)
+- [人工审批](manual_approval/README.md)
+- [固定向量](golden_vectors/README.md)

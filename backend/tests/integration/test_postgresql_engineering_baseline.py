@@ -10,6 +10,8 @@ from uuid import UUID, uuid4
 
 import asyncpg
 import pytest
+from alembic.config import Config
+from alembic.script import ScriptDirectory
 from fastapi import Request
 from fixture_loader import load_fixture
 from httpx import ASGITransport, AsyncClient
@@ -131,13 +133,15 @@ async def baseline_tasks():
 
 
 async def test_catalog_and_migration_head():
+    expected_head = ScriptDirectory.from_config(Config("alembic.ini")).get_current_head()
+    assert expected_head is not None
     # 目录由迁移登录读取，验收数据访问另由真实运行登录执行。
     async with connect_as("app_migrator") as conn:
         assert (
-            await conn.fetchval("SELECT version_num FROM public.alembic_version") == "20261203_31"
+            await conn.fetchval("SELECT version_num FROM public.alembic_version") == expected_head
         )
         assert await conn.fetchval("SELECT to_regclass('public.worker_operation_ledgers')") is None
-        print("SERVER", await conn.fetchval("SELECT version()"), "ALEMBIC 20261203_31")
+        print("SERVER", await conn.fetchval("SELECT version()"), "ALEMBIC", expected_head)
         tables = await conn.fetch(
             """
             SELECT c.relname,c.relrowsecurity,c.relforcerowsecurity,c.relowner::regrole::text owner

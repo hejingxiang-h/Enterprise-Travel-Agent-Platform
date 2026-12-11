@@ -1,0 +1,12 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["fixture_id", "version", "lost_success", "lost_sealed_rejection"],
+  "properties": {
+    "fixture_id": { "const": "reconciliation.provider.scenarios.v1" },
+    "version": { "const": 1 },
+    "lost_success": { "const": "lost" },
+    "lost_sealed_rejection": { "const": "rejected-lost" }
+  }
+}

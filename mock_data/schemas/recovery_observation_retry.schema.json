@@ -1,0 +1,12 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["fixture_id", "version", "transient_error", "manual_error"],
+  "properties": {
+    "fixture_id": { "const": "recovery.observation.retry.v1" },
+    "version": { "const": 1 },
+    "transient_error": { "const": "TRANSIENT_TIMEOUT" },
+    "manual_error": { "const": "MISSING_EVIDENCE" }
+  }
+}

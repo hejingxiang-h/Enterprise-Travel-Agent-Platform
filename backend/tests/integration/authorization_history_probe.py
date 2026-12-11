@@ -4,6 +4,8 @@ import asyncio
 import hashlib
 import sys
 
+from alembic.config import Config
+from alembic.script import ScriptDirectory
 from test_postgresql_engineering_baseline import baseline_tasks, connect_as, seed_attempt
 
 _HISTORY = (
@@ -84,7 +86,7 @@ async def main(step: str) -> None:
                 FROM principal JOIN parent USING(tenant_id)"""
             )
         elif step == "head":
-            assert version == "20261203_31"
+            assert version == ScriptDirectory.from_config(Config("alembic.ini")).get_current_head()
             assert await conn.fetchval("SELECT count(*) FROM public.worker_permit_commands") == 0
             assert (
                 await conn.fetchval("""

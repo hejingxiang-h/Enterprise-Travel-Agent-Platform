@@ -1,0 +1,11 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["fixture_id", "version", "reason_code"],
+  "properties": {
+    "fixture_id": { "const": "reconciliation.manual.late-confirmation.v1" },
+    "version": { "const": 1 },
+    "reason_code": { "const": "LATE_PROVIDER_SUCCESS" }
+  }
+}

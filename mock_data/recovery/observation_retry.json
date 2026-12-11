@@ -1,0 +1,6 @@
+{
+  "fixture_id": "recovery.observation.retry.v1",
+  "version": 1,
+  "transient_error": "TRANSIENT_TIMEOUT",
+  "manual_error": "MISSING_EVIDENCE"
+}

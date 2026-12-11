@@ -1,5 +1,5 @@
 # 一次性真实 PostgreSQL/Redis 验收。只允许正向迁移。
-param([switch]$FromPopulated18, [switch]$CeleryStabilityOnly, [switch]$InvalidPermitHistoryOnly, [switch]$ReservationOnly, [switch]$ConsumptionPrerequisitesOnly, [switch]$TrustedRequestsOnly, [switch]$ExecutionAuthorityOnly, [switch]$ProofKeysOnly)
+param([switch]$FromPopulated18, [switch]$CeleryStabilityOnly, [switch]$InvalidPermitHistoryOnly, [switch]$ReservationOnly, [switch]$ConsumptionPrerequisitesOnly, [switch]$TrustedRequestsOnly, [switch]$ExecutionAuthorityOnly, [switch]$ProofKeysOnly, [switch]$RecoveryEvidenceStorageOnly, [switch]$EvidenceRegistrationOnly)
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
 $runId = (Get-Date -Format 'yyyyMMdd-HHmmss') + '-' + [guid]::NewGuid().ToString('N').Substring(0,12)
@@ -212,6 +212,24 @@ FROM public.worker_side_effect_attempts a;
             'tests/integration/test_internal_proof_keys_postgres.py') $true
         return
     }
+    if ($EvidenceRegistrationOnly) {
+        Invoke-Tests 'evidence-registration-tests' @('-m','pytest','-p','no:cacheprovider',
+            '-vv','-s',
+            'tests/integration/test_execution_approval_postgres.py::test_approval_session_identity_separation_and_revocation[proof-evidence]',
+            'tests/integration/test_execution_approval_postgres.py::test_approval_session_identity_separation_and_revocation[proof-reconcile]',
+            'tests/integration/test_execution_approval_postgres.py::test_approval_session_identity_separation_and_revocation[proof-handoff]',
+            'tests/integration/test_execution_approval_postgres.py::test_approval_session_identity_separation_and_revocation[proof-manual]',
+            'tests/integration/test_execution_approval_postgres.py::test_approval_session_identity_separation_and_revocation[proof-sealed-rejection]',
+            'tests/integration/test_execution_approval_postgres.py::test_approval_session_identity_separation_and_revocation[proof-defer]',
+            'tests/integration/test_execution_approval_postgres.py::test_approval_session_identity_separation_and_revocation[proof-investigate]',
+            'tests/integration/test_postgresql_engineering_baseline.py::test_catalog_and_migration_head') $true
+        return
+    }
+    if ($RecoveryEvidenceStorageOnly) {
+        Invoke-Tests 'recovery-evidence-storage-tests' @('-m','pytest','-p','no:cacheprovider',
+            '-vv','-s','tests/integration/test_recovery_evidence_storage_postgres.py') $true
+        return
+    }
     if ($ExecutionAuthorityOnly) {
         Invoke-Tests 'execution-authority-tests' @('-m','pytest','-p','no:cacheprovider','-vv','-s',
             'tests/integration/test_execution_authority_postgres.py',
@@ -250,6 +268,7 @@ FROM public.worker_side_effect_attempts a;
             'tests/integration/test_trusted_request_postgres.py',
             'tests/integration/test_execution_authority_postgres.py',
             'tests/integration/test_execution_approval_postgres.py',
+            'tests/integration/test_recovery_evidence_storage_postgres.py',
             'tests/integration/test_internal_proof_keys_postgres.py') $true
     } catch {
         $baselineFailure = $_

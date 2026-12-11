@@ -1,0 +1,6 @@
+{
+  "fixture_id": "reconciliation.provider.scenarios.v1",
+  "version": 1,
+  "lost_success": "lost",
+  "lost_sealed_rejection": "rejected-lost"
+}

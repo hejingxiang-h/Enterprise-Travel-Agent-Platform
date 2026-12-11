@@ -264,11 +264,19 @@ async def test_isolated_celery_worker_receives_real_relay_messages(
 
     async def await_count(metrics, total):
         async with asyncio.timeout(25):
-            while not metrics.exists() or f"worker_message_received_total {total}\n" not in (
-                metrics.read_text(encoding="utf-8")
-            ):
+            while True:
+                try:
+                    output = metrics.read_text(encoding="utf-8")
+                except FileNotFoundError:
+                    pass
+                except PermissionError:
+                    if os.name != "nt":
+                        raise
+                    # Windows 下读取可能撞上 Worker 原子发布指标文件，仍在原有时限内重试。
+                else:
+                    if f"worker_message_received_total {total}\n" in output:
+                        return output
                 await asyncio.sleep(0.1)
-        return metrics.read_text(encoding="utf-8")
 
     def send(payload, task_id):
         client.send_task(

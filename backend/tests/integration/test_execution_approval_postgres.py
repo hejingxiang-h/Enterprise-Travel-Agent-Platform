@@ -1,13 +1,17 @@
 """审批主体从真实 PostgreSQL 会话派生，覆盖审批和撤销入口。"""
 
 import asyncio
+import hashlib
 import json
 import os
 import secrets
+import sys
 from dataclasses import replace
 from datetime import timedelta
+from pathlib import Path
+from tempfile import TemporaryDirectory
 from threading import Thread
-from uuid import uuid4
+from uuid import UUID, uuid4
 
 import asyncpg
 import pytest
@@ -46,8 +50,22 @@ from app.workers.isolated_booking_request import (
     flight_booking_build_digest,
 )
 from app.workers.isolated_execution_dispatch import dispatch_booking
+from app.workers.isolated_reconciliation_query import query_isolated_booking
 from app.workers.permit_command_repository import PermitCommandRequest
-from app.workers.trusted_request import ConnectorBinding, canonical_json
+from app.workers.recovery_evidence_crypto import RecoveryEvidenceEnvelope, RecoveryEvidenceFact
+from app.workers.recovery_evidence_registration import (
+    _SOURCE_DOMAIN,
+    TrustedEvidenceSource,
+    evidence_observation_id,
+    register_verified_evidence,
+    verify_and_register_evidence,
+)
+from app.workers.recovery_observation_repository import (
+    ObservationTarget,
+    RecoveryObservationRepository,
+)
+from app.workers.recovery_reconciliation_service import investigate_observation
+from app.workers.trusted_request import ConnectorBinding, ImmutableObjectStore, canonical_json
 from app.workers.trusted_request_repository import TrustedRequestRepository
 
 pytestmark = pytest.mark.anyio
@@ -68,6 +86,13 @@ _GUC = text("SELECT set_config('app.tenant_id',:tenant,true)")
         "proof-lost",
         "proof-rejected",
         "proof-timeout",
+        "proof-evidence",
+        "proof-reconcile",
+        "proof-handoff",
+        "proof-manual",
+        "proof-sealed-rejection",
+        "proof-defer",
+        "proof-investigate",
     ],
 )
 async def test_approval_session_identity_separation_and_revocation(trusted_case, mode):  # noqa: F811
@@ -698,9 +723,62 @@ async def _exercise_proof(scope, permit, approval, decision, fixture, prepared, 
                 async with db.begin_nested():
                     await repo.register(proof)
         await _exercise_consumption(tenant, task, payload.proof_id, gateway_login)
-        await _exercise_dispatch(
-            tenant, task, payload.proof_id, gateway_login, compiled.wire, binding.account_ref, mode
+        if mode == "handoff":
+            await _exercise_recovery_handoff(payload)
+            return
+        if mode == "investigate":
+
+            async def inspect(query):
+                await _exercise_evidence_registration(
+                    payload,
+                    store,
+                    None,
+                    sealed_rejection=None,
+                    manual=False,
+                    defer=False,
+                    query_followup=query,
+                )
+
+            await _exercise_dispatch(
+                tenant,
+                task,
+                payload.proof_id,
+                gateway_login,
+                compiled.wire,
+                binding.account_ref,
+                "lost",
+                inspect=inspect,
+            )
+            return
+        scenarios = load_fixture(
+            "reconciliation/provider_scenarios.json",
+            schema="reconciliation_provider_scenarios.schema.json",
+            expected_version=1,
         )
+        reference, operation = await _exercise_dispatch(
+            tenant,
+            task,
+            payload.proof_id,
+            gateway_login,
+            compiled.wire,
+            binding.account_ref,
+            {
+                "evidence": scenarios["lost_success"],
+                "reconcile": scenarios["lost_success"],
+                "manual": scenarios["lost_success"],
+                "defer": scenarios["lost_success"],
+                "sealed-rejection": scenarios["lost_sealed_rejection"],
+            }.get(mode, mode),
+        )
+        if mode in {"evidence", "reconcile", "manual", "sealed-rejection", "defer"}:
+            await _exercise_evidence_registration(
+                payload,
+                store,
+                reference if mode not in {"evidence", "defer"} else None,
+                sealed_rejection=operation if mode == "sealed-rejection" else None,
+                manual=mode == "manual",
+                defer=mode == "defer",
+            )
         async with AsyncSession(key_admin) as db, db.begin():
             await db.execute(_GUC, {"tenant": str(tenant)})
             await ExecutionProofRepository(db).revoke(tenant, task, payload.proof_id)
@@ -721,6 +799,623 @@ async def _exercise_proof(scope, permit, approval, decision, fixture, prepared, 
                 payload.proof_id,
             )
             == verifier_id
+        )
+
+
+async def _exercise_evidence_registration(
+    payload: ExecutionProofPayloadV2,
+    store: ImmutableObjectStore,
+    confirmed_reference: str | None,
+    *,
+    sealed_rejection: UUID | None,
+    manual: bool,
+    defer: bool,
+    query_followup=None,
+) -> None:
+    """同一临时真实 LOGIN 原子登记，拒绝伪造请求及冲突证据。"""
+    tenant, task, ledger = payload.tenant_id, payload.task_id, payload.ledger_id
+    provider, account = payload.provider_id, payload.provider_account_id
+    verifier, key_id = uuid4(), str(uuid4())
+    source = str(uuid4()) if sealed_rejection is None else f"sealed-rejection.{sealed_rejection}"
+    key = Ed25519PrivateKey.generate()
+    async with connect_as("postgres") as admin, admin.transaction():
+        login = await _unique_login(admin, "worker_evidence_verifier")
+        attempt = await admin.fetchrow(
+            "SELECT provider_request_id, clock_timestamp() AS observed_at "
+            "FROM public.worker_side_effect_attempts WHERE (tenant_id,permit_id)=($1,$2)",
+            tenant,
+            payload.permit_id,
+        )
+        now = attempt["observed_at"]
+        await admin.execute(
+            """INSERT INTO public.worker_evidence_verifier_principals
+            (tenant_id,verifier_id,login_name,status,credential_version,created_at,expires_at)
+            VALUES($1,$2,$3,'ACTIVE',1,$4,$5)""",
+            tenant,
+            verifier,
+            login,
+            now - timedelta(minutes=1),
+            now + timedelta(minutes=5),
+        )
+        await admin.execute(
+            """INSERT INTO public.worker_provider_trust_keys
+            (tenant_id,signing_key_id,provider,provider_account_ref,verifier_id,algorithm,
+             signature_version,public_key,not_before,expires_at)
+            VALUES($1,$2,$3,$4,$5,'Ed25519',1,$6,$7,$8)""",
+            tenant,
+            key_id,
+            provider,
+            account,
+            verifier,
+            key.public_key().public_bytes_raw(),
+            now - timedelta(minutes=1),
+            now + timedelta(minutes=5),
+        )
+        await admin.execute(
+            """INSERT INTO public.worker_evidence_verifier_task_grants
+            (tenant_id,task_id,verifier_id,ledger_id,generation,provider,provider_account_ref,
+             purpose,grant_version,status,issued_by,issued_at,not_before,expires_at)
+            VALUES($1,$2,$3,$4,$5,$6,$7,'VERIFY_AUTHENTICATED_PROVIDER_QUERY',1,'ACTIVE',$3,$8,$8,$9)""",
+            tenant,
+            task,
+            verifier,
+            ledger,
+            payload.generation,
+            provider,
+            account,
+            now - timedelta(minutes=1),
+            now + timedelta(minutes=5),
+        )
+    fixture = load_fixture(
+        "evidence/query_inconclusive.json",
+        schema="recovery_evidence_query.schema.json",
+        expected_version=1,
+    )
+    fact = RecoveryEvidenceFact(
+        tenant_id=tenant,
+        task_id=task,
+        ledger_id=ledger,
+        permit_id=payload.permit_id,
+        generation=payload.generation,
+        observation_id=evidence_observation_id(tenant, provider, account, source),
+        provider=provider,
+        provider_account_ref=account,
+        provider_request_id=attempt["provider_request_id"],
+        request_digest=payload.provider_request_digest,
+        source_ref=source,
+        source_kind=fixture["source_kind"],
+        contract_version=payload.connector_version,
+        observed_at=now,
+        outcome=(
+            "FAILED_CONFIRMED"
+            if sealed_rejection is not None
+            else ("SUCCEEDED" if confirmed_reference is not None else fixture["outcome"])
+        ),
+        external_reference=confirmed_reference,
+    )
+    envelope = RecoveryEvidenceEnvelope(
+        fact=fact, verifier_id=verifier, signing_key_id=key_id, signed_at=now
+    )
+    engine = create_async_engine(
+        make_url(os.environ["TASK_KERNEL_TEST_MIGRATION_URL"]).set(username=login)
+    )
+    sessions = async_sessionmaker(engine)
+    try:
+        bad = envelope.model_copy(
+            update={"fact": fact.model_copy(update={"request_digest": bytes(32)})}
+        )
+        with pytest.raises(DBAPIError) as denied:
+            await register_verified_evidence(sessions, bad, bad.sign(key), key.public_key())
+        assert denied.value.orig.sqlstate == "42501"
+        source_key = Ed25519PrivateKey.generate()
+        source_adapter = TrustedEvidenceSource(provider, account, source_key.public_key())
+        raw = fact.model_dump_json().encode()
+        original = store.write_version(tenant, raw)
+        args = dict(
+            tenant=tenant,
+            object_ref=original,
+            source_signature=source_key.sign(_SOURCE_DOMAIN + raw),
+            verifier_id=verifier,
+            signing_key_id=key_id,
+            signed_at=now,
+            signer=key,
+        )
+        for _ in range(2):
+            assert (
+                await verify_and_register_evidence(sessions, source_adapter, store, **args)
+                == fact.observation_id
+            )
+        collision = envelope.model_copy(
+            update={
+                "fact": fact.model_copy(
+                    update={
+                        "outcome": "INCONCLUSIVE" if sealed_rejection else "FAILED_CONFIRMED",
+                        "external_reference": None,
+                    }
+                )
+            }
+        )
+        with pytest.raises(DBAPIError) as conflict:
+            await register_verified_evidence(
+                sessions, collision, collision.sign(key), key.public_key()
+            )
+        assert conflict.value.orig.sqlstate == "23505"
+        if query_followup is not None:
+
+            async def register_followup() -> ObservationTarget:
+                queried = await query_followup()
+                assert queried.outcome == "SUCCEEDED"
+                identity = uuid4().hex
+                observation = evidence_observation_id(tenant, provider, account, identity)
+                followup = fact.model_copy(
+                    update={
+                        "source_ref": identity,
+                        "observation_id": observation,
+                        "outcome": queried.outcome,
+                        "external_reference": queried.reference,
+                    }
+                )
+                content = followup.model_dump_json().encode()
+                await verify_and_register_evidence(
+                    sessions,
+                    source_adapter,
+                    store,
+                    **(
+                        args
+                        | dict(
+                            object_ref=store.write_version(tenant, content),
+                            source_signature=source_key.sign(_SOURCE_DOMAIN + content),
+                        )
+                    ),
+                )
+                return ObservationTarget(tenant, task, ledger, observation)
+
+            await _exercise_scheduled_query(fact, register_followup)
+            return
+        await _exercise_evidence_revocation_wait(login, sessions, envelope, key)
+    finally:
+        await engine.dispose()
+    async with connect_as("postgres") as admin:
+        assert (
+            await admin.fetchval(
+                "SELECT count(*) FROM public.worker_attempt_evidence_facts WHERE tenant_id=$1",
+                tenant,
+            )
+            == 1
+        )
+        assert (
+            await admin.fetchval(
+                "SELECT count(*) FROM public.worker_evidence_processing_todos WHERE tenant_id=$1",
+                tenant,
+            )
+            == 1
+        )
+    await _exercise_recovery_observation(fact, manual=manual, defer=defer)
+
+
+async def _exercise_scheduled_query(fact, register_followup):
+    """初始观察领取提交后，才允许实际只读查询并登记第二份证据。"""
+    tenant, task, ledger = fact.tenant_id, fact.task_id, fact.ledger_id
+    async with connect_as("postgres") as admin, admin.transaction():
+        recovery_login = await _seed_recovery_login(admin, tenant, task, "RECONCILE")
+    engine = create_async_engine(
+        make_url(os.environ["TASK_KERNEL_TEST_MIGRATION_URL"]).set(username=recovery_login)
+    )
+    target = ObservationTarget(tenant, task, ledger, fact.observation_id)
+    found = None
+
+    async def inspect():
+        nonlocal found
+        async with connect_as("postgres") as admin:
+            assert (
+                await admin.fetchval(
+                    "SELECT claim_generation FROM public.worker_evidence_processing_todos "
+                    "WHERE (tenant_id,ledger_id,observation_id)=($1,$2,$3)",
+                    tenant,
+                    ledger,
+                    fact.observation_id,
+                )
+                == 1
+            )
+        assert found is None
+        found = await register_followup()
+        return found
+
+    try:
+        repo = RecoveryObservationRepository(async_sessionmaker(engine))
+        result = await investigate_observation(repo, target, version=4, query_and_register=inspect)
+        assert (result.initial_sequence, result.followup_sequence) == (5, 6)
+        replay = await investigate_observation(repo, target, version=4, query_and_register=inspect)
+        assert (replay.initial_sequence, replay.followup_sequence) == (5, None)
+        assert found is not None
+        async with connect_as(recovery_login) as db, db.transaction():
+            await db.execute(_CONTEXT, str(tenant))
+            assert (
+                await db.fetchval(
+                    "SELECT reconciliation_api.resolve_success($1,$2,$3,$4,6)",
+                    tenant,
+                    task,
+                    ledger,
+                    found.observation,
+                )
+                == 8
+            )
+    finally:
+        await engine.dispose()
+    print("Committed recovery claim preceded one read-only provider query and follow-up receipt")
+
+
+async def _exercise_evidence_revocation_wait(
+    login: str, sessions, envelope: RecoveryEvidenceEnvelope, key: Ed25519PrivateKey
+) -> None:
+    """锁等待由 PostgreSQL 实际观测；撤销提交后旧 Verifier 写入被拒绝。"""
+    pending = None
+    try:
+        async with connect_as("postgres") as admin, connect_as("postgres") as observer:
+            async with admin.transaction():
+                await admin.execute(
+                    "UPDATE public.worker_provider_trust_keys SET revoked_at=clock_timestamp() "
+                    "WHERE (tenant_id,signing_key_id)=($1,$2)",
+                    envelope.fact.tenant_id,
+                    envelope.signing_key_id,
+                )
+                pending = asyncio.create_task(
+                    register_verified_evidence(
+                        sessions, envelope, envelope.sign(key), key.public_key()
+                    )
+                )
+                async with asyncio.timeout(1):
+                    while not await observer.fetchval(
+                        "SELECT EXISTS(SELECT 1 FROM pg_stat_activity a WHERE a.usename=$1 "
+                        "AND $2=ANY(pg_blocking_pids(a.pid)))",
+                        login,
+                        admin.get_server_pid(),
+                    ):
+                        await asyncio.sleep(0.01)
+                print("Evidence registration observed a real PostgreSQL wait on Key revocation")
+            with pytest.raises(DBAPIError) as denied:
+                await pending
+            assert denied.value.orig.sqlstate == "42501"
+    finally:
+        if pending is not None and not pending.done():
+            pending.cancel()
+            await asyncio.gather(pending, return_exceptions=True)
+
+
+async def _exercise_recovery_observation(
+    fact: RecoveryEvidenceFact, *, manual: bool, defer: bool
+) -> None:
+    """验证隔离恢复领取、代次接管、事务回滚及历史回执读回。"""
+    tenant, task, ledger = fact.tenant_id, fact.task_id, fact.ledger_id
+    args = tenant, task, ledger, fact.observation_id
+    claim = "SELECT recovery_observation_api.claim($1,$2,$3,$4)"
+    adopt = "SELECT recovery_observation_api.adopt($1,$2,$3,$4,$5,$6)"
+    receipt = "SELECT recovery_observation_api.read_receipt($1,$2,$3,$4)"
+    async with connect_as("postgres") as admin, admin.transaction():
+        logins = [await _seed_recovery_login(admin, tenant, task, "RECONCILE") for _ in range(2)]
+
+    async def call(login: str, operation: str, *params: object):
+        async with connect_as(login) as db, db.transaction():
+            await db.execute(_CONTEXT, str(tenant))
+            return await db.fetchval(operation, *params)
+
+    tokens = await asyncio.gather(*(call(login, claim, *args) for login in logins))
+    assert sorted(tokens, key=lambda token: token or 0) == [None, 1]
+    winner, successor = logins[tokens.index(1)], logins[tokens.index(None)]
+    async with connect_as("postgres") as admin:
+        await admin.execute(
+            "UPDATE public.worker_evidence_processing_todos "
+            "SET claim_until=now()-interval '1 second' "
+            "WHERE (tenant_id,ledger_id,observation_id)=($1,$2,$3)",
+            tenant,
+            ledger,
+            fact.observation_id,
+        )
+        version = await admin.fetchval(
+            "SELECT version FROM public.worker_side_effects WHERE (tenant_id,id)=($1,$2)",
+            tenant,
+            ledger,
+        )
+    assert await call(successor, claim, *args) == 2
+    with pytest.raises(asyncpg.InsufficientPrivilegeError):
+        await call(winner, adopt, *args, 1, version)
+    if defer:
+        errors = load_fixture(
+            "recovery/observation_retry.json",
+            schema="recovery_observation_retry.schema.json",
+            expected_version=1,
+        )
+        pause = "SELECT recovery_observation_api.defer($1,$2,$3,$4,$5,$6)"
+        assert await call(successor, pause, *args, 2, errors["transient_error"]) is False
+        assert await call(winner, claim, *args) is None
+        async with connect_as("postgres") as admin:
+            await admin.execute(
+                "UPDATE public.worker_evidence_processing_todos "
+                "SET next_retry_at=clock_timestamp() "
+                "WHERE (tenant_id,ledger_id,observation_id)=($1,$2,$3)",
+                tenant,
+                ledger,
+                fact.observation_id,
+            )
+        assert await call(winner, claim, *args) == 3
+        assert await call(winner, pause, *args, 3, errors["manual_error"]) is True
+        assert await call(successor, claim, *args) is None
+        assert await call(successor, receipt, *args) is None
+        return
+
+    child = await asyncio.create_subprocess_exec(
+        sys.executable,
+        str(Path(__file__).with_name("recovery_abort_probe.py")),
+        successor,
+        *(str(value) for value in (*args, 2, version)),
+        stdout=asyncio.subprocess.PIPE,
+        stderr=asyncio.subprocess.PIPE,
+    )
+    try:
+        assert child.stdout is not None
+        assert (await asyncio.wait_for(child.stdout.readline(), 8)).strip() == b"UNCOMMITTED"
+    finally:
+        if child.returncode is None:
+            child.kill()
+        assert await child.wait() != 0
+    print("Recovery process killed after database writes and before commit")
+    assert await call(successor, receipt, *args) is None
+    engine = create_async_engine(
+        make_url(os.environ["TASK_KERNEL_TEST_MIGRATION_URL"]).set(username=successor)
+    )
+    repo = RecoveryObservationRepository(async_sessionmaker(engine))
+    target = ObservationTarget(*args)
+    try:
+        assert await repo.adopt(target, claim=2, version=version) == version + 1
+        assert await repo.read_receipt(target) == version + 1
+        assert await repo.adopt(target, claim=2, version=version) == version + 1
+        assert await repo.claim(target) is None
+    finally:
+        await engine.dispose()
+    assert await call(winner, claim, *args) is None
+    async with connect_as("postgres") as admin:
+        assert tuple(
+            await admin.fetchrow(
+                "SELECT effect_status,version FROM public.worker_side_effects "
+                "WHERE (tenant_id,id)=($1,$2)",
+                tenant,
+                ledger,
+            )
+        ) == ("UNKNOWN", version + 1)
+    resolve = (
+        "SELECT reconciliation_api.resolve_sealed_rejection($1,$2,$3,$4,$5)"
+        if fact.outcome == "FAILED_CONFIRMED"
+        else "SELECT reconciliation_api.resolve_success($1,$2,$3,$4,$5)"
+    )
+    read = "SELECT reconciliation_api.read_receipt($1,$2,$3,$4)"
+    assert await call(winner, read, *args) is None
+    if fact.outcome == "INCONCLUSIVE":
+        with pytest.raises(asyncpg.InsufficientPrivilegeError):
+            await call(successor, resolve, *args, version + 1)
+        return
+    if manual:
+        await _exercise_manual_reconciliation(fact, successor, version + 1)
+    else:
+        pending = None
+        try:
+            async with connect_as(winner) as resolving, connect_as("postgres") as observer:
+                async with resolving.transaction():
+                    await resolving.execute(_CONTEXT, str(tenant))
+                    assert await resolving.fetchval(resolve, *args, version + 1) == version + 3
+                    pending = asyncio.create_task(call(successor, resolve, *args, version + 1))
+                    async with asyncio.timeout(1.5):
+                        while not await observer.fetchval(
+                            "SELECT EXISTS(SELECT 1 FROM pg_stat_activity a WHERE a.usename=$1 "
+                            "AND $2=ANY(pg_blocking_pids(a.pid)))",
+                            successor,
+                            resolving.get_server_pid(),
+                        ):
+                            await asyncio.sleep(0.01)
+                    print("Contending reconciliation waited for original receipt")
+                assert await pending == version + 3
+        finally:
+            if pending is not None and not pending.done():
+                pending.cancel()
+                await asyncio.gather(pending, return_exceptions=True)
+        assert await call(successor, resolve, *args, version + 1) == version + 3
+    assert await call(winner, read, *args) == version + 3
+    async with connect_as("postgres") as admin:
+        assert tuple(
+            await admin.fetchrow(
+                "SELECT effect_status,version,external_reference FROM public.worker_side_effects "
+                "WHERE (tenant_id,id)=($1,$2)",
+                tenant,
+                ledger,
+            )
+        ) == (fact.outcome, version + 3, fact.external_reference)
+
+
+async def _exercise_manual_reconciliation(
+    fact: RecoveryEvidenceFact, executor: str, version: int
+) -> None:
+    tenant, task, ledger = fact.tenant_id, fact.task_id, fact.ledger_id
+    args = (tenant, task, ledger, fact.observation_id)
+    request = "SELECT reconciliation_api.request_review($1,$2,$3,$4,$5,$6)"
+    decide = "SELECT reconciliation_api.decide_review($1,$2,$3,$4)"
+    resolve = "SELECT reconciliation_api.resolve_approved_success($1,$2,$3,$4,$5,$6)"
+
+    async def call(login: str, operation: str, *params: object):
+        async with connect_as(login) as db, db.transaction():
+            await db.execute(_CONTEXT, str(tenant))
+            return await db.fetchval(operation, *params)
+
+    applicant = uuid4()
+    async with connect_as("postgres") as admin, admin.transaction():
+        requester = await _unique_login(admin, "reconciliation_requester")
+        self_approver = await _unique_login(admin, "reconciliation_approver")
+        approver = await _unique_login(admin, "reconciliation_approver")
+        revoker = await _unique_login(admin, "reconciliation_approver")
+        for login, actor, purpose in (
+            (requester, applicant, "REQUEST"),
+            (self_approver, applicant, "APPROVE"),
+            (approver, uuid4(), "APPROVE"),
+            (revoker, uuid4(), "REVOKE"),
+            (executor, uuid4(), "EXECUTE"),
+        ):
+            await admin.execute(
+                "INSERT INTO public.worker_reconciliation_human_scopes"
+                " VALUES($1,$2,$3,$4,$5,now()+interval '5 minutes',NULL)",
+                tenant,
+                task,
+                login,
+                actor,
+                purpose,
+            )
+    manual_fixture = load_fixture(
+        "manual_approval/late_confirmation.json",
+        schema="manual_reconciliation_reason.schema.json",
+        expected_version=1,
+    )
+    reason = manual_fixture["reason_code"]
+    approval = await call(requester, request, *args, version, reason)
+    with pytest.raises(asyncpg.InsufficientPrivilegeError):
+        await call(self_approver, decide, tenant, task, approval, "APPROVE")
+    with pytest.raises(asyncpg.InsufficientPrivilegeError):
+        await call(
+            executor, "SELECT reconciliation_api.resolve_success($1,$2,$3,$4,$5)", *args, version
+        )
+    await call(approver, decide, tenant, task, approval, "APPROVE")
+    pending = None
+    try:
+        async with connect_as(revoker) as revocation, connect_as("postgres") as observer:
+            async with revocation.transaction():
+                await revocation.execute(_CONTEXT, str(tenant))
+                await revocation.fetchval(decide, tenant, task, approval, "REVOKE")
+                pending = asyncio.create_task(call(executor, resolve, *args, version, approval))
+                async with asyncio.timeout(1.5):
+                    while not await observer.fetchval(
+                        "SELECT EXISTS(SELECT 1 FROM pg_stat_activity a WHERE a.usename=$1 "
+                        "AND $2=ANY(pg_blocking_pids(a.pid)))",
+                        executor,
+                        revocation.get_server_pid(),
+                    ):
+                        await asyncio.sleep(0.01)
+                print("Manual reconciliation execution waited for approval revocation")
+            with pytest.raises(asyncpg.InsufficientPrivilegeError):
+                await pending
+    finally:
+        if pending is not None and not pending.done():
+            pending.cancel()
+            await asyncio.gather(pending, return_exceptions=True)
+    fresh = await call(requester, request, *args, version, reason)
+    await call(approver, decide, tenant, task, fresh, "APPROVE")
+    assert await call(executor, resolve, *args, version, fresh) == version + 2
+    assert await call(executor, resolve, *args, version, fresh) == version + 2
+    async with connect_as("postgres") as admin:
+        assert (
+            await admin.fetchval(
+                "SELECT actor_role FROM public.worker_side_effect_events "
+                "WHERE (tenant_id,ledger_id,sequence)=($1,$2,$3)",
+                tenant,
+                ledger,
+                version + 2,
+            )
+            == "HUMAN_RECONCILIATION"
+        )
+
+
+async def _seed_recovery_login(admin, tenant, task, purpose):
+    principal = uuid4()
+    login = await _unique_login(admin, "worker_recovery")
+    await admin.execute(
+        """INSERT INTO public.worker_recovery_principals
+        (tenant_id,recovery_id,login_name,status,credential_version,created_at,expires_at)
+        VALUES($1,$2,$3,'ACTIVE',1,now()-interval '1 minute',now()+interval '5 minutes')""",
+        tenant,
+        principal,
+        login,
+    )
+    await admin.execute(
+        """INSERT INTO public.worker_recovery_task_grants
+        (tenant_id,task_id,recovery_id,grant_version,authorization_id,status,purposes,
+         issued_by,issued_at,not_before,expires_at)
+        VALUES($1,$2,$3,1,gen_random_uuid(),'ACTIVE',ARRAY[$4::text],
+          $3,now()-interval '1 minute',now()-interval '1 minute',now()+interval '5 minutes')""",
+        tenant,
+        task,
+        principal,
+        purpose,
+    )
+    return login
+
+
+async def _exercise_recovery_handoff(payload: ExecutionProofPayloadV2) -> None:
+    """Gateway 被撤销后，两个 Recovery 会话只能形成一个 UNKNOWN 回执。"""
+    tenant, task, ledger = payload.tenant_id, payload.task_id, payload.ledger_id
+    async with connect_as("postgres") as admin, admin.transaction():
+        logins = [
+            await _seed_recovery_login(admin, tenant, task, "UNKNOWN_HANDOFF") for _ in range(2)
+        ]
+
+    async def handoff(login: str):
+        async with connect_as(login) as db, db.transaction():
+            await db.execute(_CONTEXT, str(tenant))
+            return await db.fetchval(
+                "SELECT recovery_handoff_api.handoff_unknown($1,$2,$3,$4,$5)",
+                tenant,
+                task,
+                ledger,
+                payload.generation,
+                3,
+            )
+
+    with pytest.raises(asyncpg.InsufficientPrivilegeError):
+        await handoff(logins[0])
+    async with (
+        connect_as("postgres") as admin,
+        connect_as("postgres") as observer,
+        connect_as(logins[0]) as recovery,
+    ):
+        waiting = None
+        try:
+            async with recovery.transaction():
+                await recovery.execute(_CONTEXT, str(tenant))
+                async with admin.transaction():
+                    await admin.execute(
+                        "UPDATE public.worker_gateway_principals SET status='REVOKED',"
+                        "revoked_at=clock_timestamp() WHERE (tenant_id,gateway_id)=($1,$2)",
+                        tenant,
+                        payload.gateway_id,
+                    )
+                    waiting = asyncio.create_task(
+                        recovery.fetchval(
+                            "SELECT recovery_handoff_api.handoff_unknown($1,$2,$3,$4,3)",
+                            tenant,
+                            task,
+                            ledger,
+                            payload.generation,
+                        )
+                    )
+                    async with asyncio.timeout(1):
+                        while admin.get_server_pid() not in await observer.fetchval(
+                            "SELECT pg_blocking_pids($1)", recovery.get_server_pid()
+                        ):
+                            await asyncio.sleep(0.01)
+                    print("Recovery handoff observed a real PostgreSQL wait on Gateway revocation")
+                assert await waiting == 4
+        finally:
+            if waiting is not None and not waiting.done():
+                waiting.cancel()
+                await asyncio.gather(waiting, return_exceptions=True)
+    assert await asyncio.gather(*(handoff(login) for login in logins)) == [4, 4]
+    async with connect_as("postgres") as admin:
+        assert (
+            await admin.fetchval(
+                "SELECT count(*) FROM public.isolated_execution_dispatches WHERE tenant_id=$1",
+                tenant,
+            )
+            == 0
+        )
+        assert (
+            await admin.fetchval(
+                "SELECT count(*) FROM public.worker_recovery_handoffs WHERE tenant_id=$1", tenant
+            )
+            == 1
         )
 
 
@@ -762,7 +1457,9 @@ async def _exercise_consumption(tenant, task, proof, gateway_login):
         assert tuple(row) == ("EXECUTING", "AUTHORIZED", "ATTEMPT_AUTHORIZED")
 
 
-async def _exercise_dispatch(tenant, task, proof, gateway_login, wire, account, mode):
+async def _exercise_dispatch(
+    tenant, task, proof, gateway_login, wire, account, mode, *, inspect=None
+):
     """消费提交后走真实 HTTP，独立关闭会话只读取持久观察。"""
     async with connect_as("postgres") as db, db.transaction():
         login = await _unique_login(db, "isolated_execution_sender")
@@ -788,7 +1485,9 @@ async def _exercise_dispatch(tenant, task, proof, gateway_login, wire, account, 
                 async with db.transaction():
                     await db.fetchrow(statement, *args)
     secret = secrets.token_bytes(32)
-    server = MockFlightServer(secret, account, mode=mode)
+    journal_directory = TemporaryDirectory() if mode == "rejected-lost" else None
+    journal = Path(journal_directory.name) / "provider-journal.json" if journal_directory else None
+    server = MockFlightServer(secret, account, mode=mode, journal=journal)
     server_thread = Thread(target=server.serve_forever, daemon=True)
     server_thread.start()
     url = make_url(os.environ["TASK_KERNEL_TEST_MIGRATION_URL"])
@@ -814,7 +1513,7 @@ async def _exercise_dispatch(tenant, task, proof, gateway_login, wire, account, 
         expected = {"success": "SUCCEEDED", "rejected": "FAILED_CONFIRMED"}.get(mode, "UNKNOWN")
         assert result.outcome == expected
         assert server.requests == 1
-        assert len(server.orders) == int(mode != "rejected")
+        assert len(server.orders) == int(mode not in {"rejected", "rejected-lost"})
         print(
             f"Mock HTTP {mode}: outcome={expected}, requests={server.requests}, "
             f"effects={len(server.orders)}"
@@ -823,8 +1522,40 @@ async def _exercise_dispatch(tenant, task, proof, gateway_login, wire, account, 
             await db.execute(_CONTEXT, str(tenant))
             assert tuple(await db.fetchrow(close, tenant, task, proof)) == (expected, 4)
             assert tuple(await db.fetchrow(close, tenant, task, proof)) == (expected, 4)
+        async with connect_as("postgres") as db:
+            operation = await db.fetchval(
+                "SELECT operation_id FROM public.isolated_execution_dispatches "
+                "WHERE (tenant_id,proof_id)=($1,$2)",
+                tenant,
+                proof,
+            )
+
+        async def lookup():
+            return await asyncio.to_thread(
+                query_isolated_booking,
+                port=server.server_port,
+                query_secret=server.query_secret,
+                query_key=server.query_key.public_key(),
+                account=account,
+                operation=operation,
+                body_digest=hashlib.sha256(json.loads(wire)[7].encode()).digest(),
+            )
+
+        if inspect is not None:
+            await inspect(lookup)
+            assert server.requests == 1 and server.query_requests == 1
+            return None, operation
+        queried = await lookup()
+        assert queried.outcome == {
+            "rejected": "UNKNOWN",
+            "rejected-lost": "FAILED_CONFIRMED",
+        }.get(mode, "SUCCEEDED")
+        assert server.requests == 1 and server.query_requests == 1
+        return queried.reference, operation
     finally:
         await engine.dispose()
         await asyncio.to_thread(server.shutdown)
         server.server_close()
         server_thread.join(timeout=2)
+        if journal_directory:
+            journal_directory.cleanup()

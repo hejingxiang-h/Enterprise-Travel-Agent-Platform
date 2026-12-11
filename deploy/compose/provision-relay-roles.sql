@@ -154,7 +154,9 @@ BEGIN
         'execution_decision_owner', 'execution_decider',
         'execution_proof_key_owner', 'execution_proof_issuer', 'execution_proof_verifier',
         'execution_proof_key_admin', 'execution_proof_owner', 'execution_consumption_owner',
-        'isolated_dispatch_owner', 'isolated_execution_sender'
+        'isolated_dispatch_owner', 'isolated_execution_sender', 'evidence_function_owner',
+        'recovery_observation_owner', 'reconciliation_function_owner', 'recovery_handoff_owner',
+        'reconciliation_requester', 'reconciliation_approver'
     ]::name[] LOOP
         IF NOT EXISTS (SELECT 1 FROM pg_catalog.pg_roles WHERE rolname = role_name) THEN
             EXECUTE pg_catalog.format(
@@ -170,6 +172,27 @@ BEGIN
     END LOOP;
 END;
 $restricted$;
+GRANT USAGE ON SCHEMA public TO evidence_function_owner;
+GRANT evidence_function_owner TO app_migrator WITH INHERIT FALSE, SET TRUE;
+CREATE SCHEMA IF NOT EXISTS evidence_api AUTHORIZATION evidence_function_owner;
+REVOKE ALL ON SCHEMA evidence_api FROM PUBLIC;
+GRANT USAGE ON SCHEMA evidence_api TO worker_evidence_verifier;
+GRANT USAGE ON SCHEMA public TO recovery_observation_owner;
+GRANT recovery_observation_owner TO app_migrator WITH INHERIT FALSE, SET TRUE;
+CREATE SCHEMA IF NOT EXISTS recovery_observation_api AUTHORIZATION recovery_observation_owner;
+REVOKE ALL ON SCHEMA recovery_observation_api FROM PUBLIC;
+GRANT USAGE ON SCHEMA recovery_observation_api TO worker_recovery;
+GRANT USAGE ON SCHEMA public TO reconciliation_function_owner;
+GRANT reconciliation_function_owner TO app_migrator WITH INHERIT FALSE, SET TRUE;
+CREATE SCHEMA IF NOT EXISTS reconciliation_api AUTHORIZATION reconciliation_function_owner;
+REVOKE ALL ON SCHEMA reconciliation_api FROM PUBLIC;
+GRANT USAGE ON SCHEMA reconciliation_api TO worker_recovery;
+GRANT USAGE ON SCHEMA reconciliation_api TO reconciliation_requester, reconciliation_approver;
+GRANT USAGE ON SCHEMA public TO recovery_handoff_owner;
+GRANT recovery_handoff_owner TO app_migrator WITH INHERIT FALSE, SET TRUE;
+CREATE SCHEMA IF NOT EXISTS recovery_handoff_api AUTHORIZATION recovery_handoff_owner;
+REVOKE ALL ON SCHEMA recovery_handoff_api FROM PUBLIC;
+GRANT USAGE ON SCHEMA recovery_handoff_api TO worker_recovery;
 GRANT USAGE ON SCHEMA public TO recovery_auth_function_owner;
 GRANT recovery_auth_function_owner TO app_migrator WITH INHERIT FALSE, SET TRUE;
 CREATE SCHEMA IF NOT EXISTS recovery_api AUTHORIZATION recovery_auth_function_owner;

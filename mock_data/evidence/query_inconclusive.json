@@ -1,0 +1,6 @@
+{
+  "fixture_id": "recovery.evidence.query-inconclusive.v1",
+  "version": 1,
+  "source_kind": "AUTHENTICATED_PROVIDER_QUERY",
+  "outcome": "INCONCLUSIVE"
+}

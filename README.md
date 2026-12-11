@@ -4,7 +4,7 @@
 
 ## 当前状态
 
-**阶段 B.2.2.2-4 已完成隔离环境中的可信授权与执行闭环，待统一人工验收。** 当前 Alembic Head 为 `20261203_31`。真实 PostgreSQL 专项 83 项通过，后端全量回归 297 项通过，16 项降级相关用例为 NOT_RUN。真实供应商接入与生产对账接管仍待实施。[阶段验收](PHASE_ACCEPTANCE.md) · [测试证据](docs/reviews/PHASE_B_2_2_2_4_EXECUTION_KERNEL_TEST_EVIDENCE.md)
+**Evidence + Recovery 已完成隔离工程验收，待统一人工评审。** 当前 Alembic Head 为 `20261203_39`。真实 PostgreSQL 专项 94 项通过，后端全量回归 320 项通过，16 项降级用例为 NOT_RUN。真实供应商、生产 Evidence、生产对账和 IAM/KMS 仍待上线验证。[阶段验收](PHASE_ACCEPTANCE.md) · [测试证据](docs/reviews/PHASE_B_2_2_2_EVIDENCE_RECOVERY_TEST_EVIDENCE.md)
 
 ## Docker Compose 本地启动
 
@@ -104,6 +104,12 @@ Beat 默认每 60 秒投递一次只读 `system.health_check`，结果默认保�
 按阶段从新到旧记录已交付的内容。后续计划见[开发路线图](docs/DEVELOPMENT_ROADMAP.md)。
 
 后续评审 ZIP 和原始验收日志保存在本地，仓库保留源码、测试、评审 Markdown 和复现脚本。
+
+### Evidence + Recovery · 证据登记、接管与对账
+
+- Migration 32～39 建立证据、待办与回执存储，交付独立验签、受限登记、Recovery 领取与过期接管，以及重试历史。
+- 隔离只读查单支持可信成功和封存拒绝归约，证据不足时保持 UNKNOWN。人工审批按独立身份申请、批准和执行，并保留撤销与消费审计。
+- 在临时 PostgreSQL 验证锁竞争、重复回执读回、子进程崩溃回滚和非空历史库前向升级。[工程评审](docs/reviews/PHASE_B_2_2_2_EVIDENCE_RECOVERY_REVIEW.md)
 
 ### 阶段 B.2.2.2-4 · 可信授权与执行内核
 

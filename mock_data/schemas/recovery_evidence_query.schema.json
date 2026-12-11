@@ -1,0 +1,12 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["fixture_id", "version", "source_kind", "outcome"],
+  "properties": {
+    "fixture_id": { "const": "recovery.evidence.query-inconclusive.v1" },
+    "version": { "const": 1 },
+    "source_kind": { "const": "AUTHENTICATED_PROVIDER_QUERY" },
+    "outcome": { "const": "INCONCLUSIVE" }
+  }
+}

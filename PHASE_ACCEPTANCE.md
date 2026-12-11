@@ -9,8 +9,10 @@
 | 前向迁移与权限并发 | 临时库及非空历史库升级至 M31，专项 83 项通过 |
 | 后端回归与静态检查 | 297 项通过，16 项降级相关用例 NOT_RUN；Ruff 与 Git diff 检查通过 |
 | 正式交付 | 以冻结源码、原始证据和 VERIFIED 包复验结果为准 |
-| 人工验收 | 待统一评审 |
+| 人工验收 | 通过。人工核验评审包及 SHA-256、Migration 24～31、83 项 PostgreSQL 专项、297 项后端回归及四种 Mock HTTP 端到端场景。 |
 
 [正式报告](docs/reviews/PHASE_B_2_2_2_4_EXECUTION_KERNEL_REVIEW.md) · [原始证据入口](docs/reviews/PHASE_B_2_2_2_4_EXECUTION_KERNEL_TEST_EVIDENCE.md)
 
-下一阶段 Evidence + Recovery 的准入条件为本阶段人工验收通过，并确认其实施范围及证据来源。生产上线须单独完成真实供应商、生产对账接管和相关身份凭据准入。
+## Evidence + Recovery
+
+M32 首轮冻结未通过；整改至 M39 的隔离工程验收通过，**待统一人工评审**。真实 PostgreSQL 专项 94 项通过，后端全量回归 320 项通过，16 项降级用例为 NOT_RUN。Harness 完整集成验收尚未获准。生产上线门禁独立跟踪。[阶段评审](docs/reviews/PHASE_B_2_2_2_EVIDENCE_RECOVERY_REVIEW.md) · [上线前风险](docs/reviews/HARNESS_ENGINEERING_RISKS.md)
