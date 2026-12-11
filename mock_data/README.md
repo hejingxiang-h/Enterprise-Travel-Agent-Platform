@@ -19,3 +19,7 @@ Fixture Loader 使用独立的 Draft 2020-12 Schema，调用方显式指定 Sche
 - 4.2-PRE 静态向量：travel/execution_authorization_vectors.json，Schema 为 schemas/execution_authorization_vectors.schema.json。fixture_id 唯一，正常、金额篡改及账号替换数据均为虚构。向量只验证有序字段摘要差异，不是完整供方协议、HMAC、签名或审批证明。
 
 - 4.2-A 隔离 mock-travel 真实编译契约向量位于 travel/trusted_request_fixture.json，对应 schemas/trusted_request_fixture.schema.json。固定请求摘要可用单元/集成测试复算；构件摘要由实际测试连接器模块产生。
+
+- 4.2-BC 的 `travel/execution_proof_v1.json` 使用 `schemas/execution_proof_v1.schema.json`。向量 ID 为 `travel.execution-proof.ed25519.v1`，包含虚构授权字段、固定正文摘要、公钥和真实签名，仅用于规范化与验签测试。生成签名的临时私钥未保存。
+
+- `travel/execution_authority_fixture.json` 使用同名 Schema。`travel.isolated.execution-authority.v1` 提供虚构预算、角色、预订方案、报价与规则。预订请求摘要固定为独立 `mock-flight-booking` 连接器的黄金向量。专项测试使用独立 LOGIN、隔离数据库和可信对象夹具，未发出 HTTP 请求。

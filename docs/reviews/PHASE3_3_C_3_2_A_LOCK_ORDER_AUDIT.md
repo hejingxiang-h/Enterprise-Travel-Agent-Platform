@@ -4,6 +4,27 @@
 
 > 本节及 V3 FINAL 之前的旧锁顺序只作为历史基线与兼容例外记录。新增业务事务统一使用 V3 FINAL 的 00～20 等级表及完整事务矩阵，两者共同作为唯一实现依据。不得从旧版局部矩阵推导新增路径的锁顺序。
 
+### 隔离权威事实发布与审批的已实现锁序
+
+| 事务 | 取锁及事务边界 |
+| --- | --- |
+| 发布事实 | 01 发布 LOGIN Scope S → 02 当前锚 U（若已存在）→ 06 Task K → 追加新事实及绑定新锚。并发首发由完整主键仲裁，冲突回滚整条事实。Task FK 已取父键 K，新版本 FK 指向本事务插入的事实。 |
+| 撤销事实 | 01 发布 Scope S → 02 当前锚 U → 追加原版本撤销 → 更新锚。撤销 FK 引用同一锚当前指向的不可变事实，禁止直接删除历史版本。 |
+| 审批 | 01 审批 Scope S、同租户用户行按 ID S → 02 Policy 锚 S、事实 K → 02 Role 锚 S、事实 K → 06 Task S → 10a Snapshot K → 10b Artifact K → 16 追加 Approval。定位阶段读取 Task 发起人，持锁后重新核对。三个复合 FK 的父行在插入前已保护。 |
+| 撤销审批 | 01 审批 Scope S → 16 本人 Approval U → 追加撤销，约束保证同审批一次撤销。隐式 FK 复用已保护的 Approval。 |
+| 决策登记 | 01 决策 Scope S 与按 ID 排序的用户 S → 02 完整事实锚 S 与对应版本 K（按类别、主体排序）→ 06 Task S → 10 Ledger S → 10a Snapshot K → 10b Artifact K → 11 Permit S → 13 Attempt S → 16 Approval S（适用时）→ 16a Decision 及事实版本关联。所有复合 FK 引用此前保护的父行。 |
+| 决策撤销 | 01 决策 Scope S → 16a Decision U → 追加撤销。 |
+| Proof 公钥读取 | 先定位不可变 Key，再按 01 Issuer S → Verifier S → 02 Key S 取锁，核对真实 LOGIN、凭据代、撤销与时效。 |
+| Proof 公钥撤销 | 01 Key Admin S → 02 Key U → 追加撤销事实。 |
+| Proof 签发登记和验签登记 | 01 Gateway S → Issuer S → Verifier S（适用时）→ 02 Key S → Connector S → 固定顺序的事实锚 S 与版本 K → 06 Task S → 08 Intent S → 09 Registry S → 10 Ledger S → 10a Snapshot K → 10b Artifact K → 11 Permit S → 12 Lease S → 13 Attempt S → 16 Approval、Decision S → 16b Proof S 或插入 → 16c 验签回执。对象复算、签名和独立验签在登记事务外。 |
+| Proof 撤销 | 01 Key Admin S → 16b Proof U → 追加撤销。 |
+| Permit 消费 | 01 Gateway、Issuer、Verifier S → 02 Key、Connector、当前事实 S 及版本 K → 03 Outbox S → 04 Receipt S → 06 Task S → 08 Intent S → 09 Registry S → 10 Ledger U → 10a Snapshot K → 10b Artifact K → 11 Permit S → 12 Lease S → 13 Attempt U → 16/16a Approval、Decision S → 16b Proof S → 18 Event、消费回执。独立验签回执事先提交，正文摘要固定。 |
+| Mock 发送领取 | 01 Gateway、Sender Scope S → 06 Task S → 10 Ledger U → 12 Lease S → 13 Attempt U → 16b Proof S → 发送资格插入。消费回执先提交，领取提交后才发起 HTTP。 |
+| 发送观察 | 01 Sender Scope S → 发送资格 S → 观察插入。独立服务的签名在事务外核验，响应丢失与超时记为 UNKNOWN。 |
+| Attempt 关闭 | 01 原 Gateway S → 06 Task S → 10 Ledger U → 12 Lease S → 13 Attempt U → 观察 K → 18 Event、关闭回执。已提交关闭按原 Gateway 身份只读回执。 |
+
+以上入口只在隔离数据库启用，等待后以数据库时间复核有效期。持久决策在库内最终判定策略，消费、发送和关闭按表中顺序分事务进行。
+
 V3 FINAL 之前的历史局部锁顺序为 **Gateway Principal（适用时） → Outbox → Receipt → Relay Publish Attempt → Task → Operation Intent → Registry → Ledger → Gateway Lease → Ledger Attempt → Ledger Event**，可跳过无关级别。该顺序仅用于解释既有实现及兼容例外；新增业务事务唯一遵循 V3 FINAL 的 00～20 等级表及完整事务矩阵。题设候选序漏掉已存在的 Relay 发布预约及新增 Operation Intent，需插入上述位置。任何业务锁前先建立可信租户上下文。既有命令 advisory lock 仅限 TaskManager 入口，并先于该入口持有的任何业务锁。业务元数据父表的 FK 核验视为外层只读引用，禁止并发硬删除或改父键。锁不跨外部连接。
 
 实际基线：Migration 09/11 Relay 对既有 Outbox 先加锁，再处理发布预约；Migration 12 回执按 Outbox → Receipt。TaskManager.create 先插入全新 Task，再追加命令事件和新 Outbox；它不锁任何已存在 Outbox，是私有新行例外。TaskManager.execute 的 Task CAS 不反向访问 Outbox。Migration 14 登记可先由 Task 复合 FK 取 KEY SHARE 再验证 Outbox FK；它必须单独提交，不能与后续 Ledger 事务合并。旧登记事务不取既有 Task 的排他锁，新 Gateway 使用 Task NO KEY UPDATE，兼容上述 Task KEY SHARE。Outbox 维护与登记不可再进入 Task CAS。上线前用真库屏障验证可能的锁等待，不以此静态审计宣称无死锁。

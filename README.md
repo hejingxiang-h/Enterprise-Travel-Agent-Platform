@@ -4,7 +4,7 @@
 
 ## 当前状态
 
-**阶段 B.2.2.2-4.2-A 已交付可信业务快照与供应商请求编译基础，待人工技术验收。** 当前 Alembic Head 为 `20261203_23`。真实 PostgreSQL 专项 70 项通过，后端回归 236 项通过，16 项降级测试记为 NOT_RUN。执行授权消费与真实供应商接入留待后续。 [阶段验收](docs/reviews/PHASE_B_2_2_2_4_2_A_TRUSTED_REQUEST_REVIEW.md)
+**阶段 B.2.2.2-4 已完成隔离环境中的可信授权与执行闭环，待统一人工验收。** 当前 Alembic Head 为 `20261203_31`。真实 PostgreSQL 专项 83 项通过，后端全量回归 297 项通过，16 项降级相关用例为 NOT_RUN。真实供应商接入与生产对账接管仍待实施。[阶段验收](PHASE_ACCEPTANCE.md) · [测试证据](docs/reviews/PHASE_B_2_2_2_4_EXECUTION_KERNEL_TEST_EVIDENCE.md)
 
 ## Docker Compose 本地启动
 
@@ -104,6 +104,12 @@ Beat 默认每 60 秒投递一次只读 `system.health_check`，结果默认保�
 按阶段从新到旧记录已交付的内容。后续计划见[开发路线图](docs/DEVELOPMENT_ROADMAP.md)。
 
 后续评审 ZIP 和原始验收日志保存在本地，仓库保留源码、测试、评审 Markdown 和复现脚本。
+
+### 阶段 B.2.2.2-4 · 可信授权与执行内核
+
+- M24～M29 交付权威事实发布、版本切换与撤销、人工审批、不可变 Execution Decision、Ed25519 Proof 签发及独立验签。
+- M30～M31 交付许可原子消费、持久回执、受控 Mock HTTP 发送及 Attempt 关闭。真实 HTTP 验证覆盖成功、明确拒绝、响应丢失和超时；未知结果冻结自动重派。
+- 隔离环境完成空库及非空历史库前向升级验证。工程评审入口见 [执行内核报告](docs/reviews/PHASE_B_2_2_2_4_EXECUTION_KERNEL_REVIEW.md)，恢复工程上下文从 [项目状态](PROJECT_STATE.md) 和 [当前任务](CURRENT_TASK.md) 开始。
 
 ### 阶段 B.2.2.2-4.2-A · 可信业务快照与供应商请求编译
 

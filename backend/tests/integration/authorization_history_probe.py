@@ -84,7 +84,7 @@ async def main(step: str) -> None:
                 FROM principal JOIN parent USING(tenant_id)"""
             )
         elif step == "head":
-            assert version == "20261203_23"
+            assert version == "20261203_31"
             assert await conn.fetchval("SELECT count(*) FROM public.worker_permit_commands") == 0
             assert (
                 await conn.fetchval("""

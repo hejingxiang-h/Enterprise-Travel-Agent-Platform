@@ -1,0 +1,31 @@
+{
+  "fixture_id": "travel.isolated.execution-authority.v1",
+  "version": 1,
+  "budget": {"available_minor": 45000, "currency": "CNY"},
+  "approver_role": {"role": "TRAVEL_APPROVER"},
+  "requester_role": {"role": "TRAVEL_REQUESTER"},
+  "booking": {
+    "amount_minor": 35000,
+    "currency": "CNY",
+    "offer_id": "isolated-offer-1",
+    "quote_version": 1,
+    "operation_key": "isolated-flight-1"
+  },
+  "quote": {
+    "provider_account": "isolated-flight",
+    "connector_id": "mock-flight-booking",
+    "connector_version": "1.0.0",
+    "request_digest": "cc418fd02ebb85d7c9ecc35fc1ebceab2f0aa56e1f79e2b1c6f8f7e1398b6746",
+    "amount_minor": 35000,
+    "quote_version": 1,
+    "currency": "CNY"
+  },
+  "policy": {
+    "operation": "BOOK_FLIGHT",
+    "provider_account": "isolated-flight",
+    "connector_id": "mock-flight-booking",
+    "connector_version": "1.0.0",
+    "max_minor": 40000,
+    "currency": "CNY"
+  }
+}

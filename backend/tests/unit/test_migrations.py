@@ -10,7 +10,14 @@ from sqlalchemy.dialects import postgresql
 import app.harness.models  # noqa: F401
 import app.harness.outbox  # noqa: F401
 import app.harness.publish_attempt  # noqa: F401
+import app.workers.execution_approval_models  # noqa: F401
+import app.workers.execution_authority_models  # noqa: F401
+import app.workers.execution_consumption_models  # noqa: F401
+import app.workers.execution_decision_models  # noqa: F401
+import app.workers.execution_proof_key_models  # noqa: F401
+import app.workers.execution_proof_models  # noqa: F401
 import app.workers.idempotency_models  # noqa: F401
+import app.workers.isolated_dispatch_models  # noqa: F401
 
 # Register all model sets without establishing a database connection.
 import app.workers.operation_intent_models  # noqa: F401
@@ -49,6 +56,28 @@ def test_metadata_naming_and_vector_type() -> None:
         "worker_connector_bindings",
         "business_execution_snapshots",
         "compiled_provider_requests",
+        "execution_authority_scopes",
+        "execution_authority_facts",
+        "execution_authority_current",
+        "execution_authority_publish_scopes",
+        "execution_authority_revocations",
+        "execution_approver_scopes",
+        "execution_approvals",
+        "execution_approval_revocations",
+        "execution_decisions",
+        "execution_decision_fact_versions",
+        "execution_decision_revocations",
+        "execution_proof_principals",
+        "execution_proof_keys",
+        "execution_proof_key_revocations",
+        "execution_proofs",
+        "execution_proof_verifications",
+        "execution_proof_revocations",
+        "execution_consumption_receipts",
+        "isolated_sender_scopes",
+        "isolated_execution_dispatches",
+        "isolated_dispatch_observations",
+        "isolated_attempt_closures",
         "worker_permit_issuer_scopes",
         "worker_recovery_principals",
         "worker_evidence_verifier_principals",
@@ -77,7 +106,7 @@ def test_metadata_naming_and_vector_type() -> None:
 def test_alembic_revision_and_offline_upgrade_downgrade() -> None:
     output = StringIO()
     config = Config(str(BACKEND / "alembic.ini"), output_buffer=output)
-    assert ScriptDirectory.from_config(config).get_heads() == ["20261203_23"]
+    assert ScriptDirectory.from_config(config).get_heads() == ["20261203_31"]
     command.upgrade(config, "head", sql=True)
     upgrade = output.getvalue()
     assert "pg_available_extensions" in upgrade

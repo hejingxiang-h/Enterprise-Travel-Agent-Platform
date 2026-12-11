@@ -15,3 +15,11 @@
 ## B.2.2.2-4.2-A
 
 增加 mock-travel 隔离请求的可执行 golden vector 和独立 Schema，保留 PRE 向量作为原设计静态参考。数据库夹具和随机 HMAC Key 只在测试建立。
+
+## B.2.2.2-4.2-BC
+
+新增 `travel/execution_proof_v1.json` 和同名 Schema。固定签名向量仅覆盖密码学契约，未经审批或登记，不作为数据库授权事实。
+
+## B.2.2.2-4
+
+新增 `travel/execution_authority_fixture.json` 和同名 Schema。预算、角色、报价、预订参数及政策用于隔离数据库和策略单测；不替换既有 quote 向量。生产代码只经受限入口读取已登记事实。

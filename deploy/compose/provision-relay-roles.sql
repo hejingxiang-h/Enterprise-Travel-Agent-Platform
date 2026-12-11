@@ -147,7 +147,14 @@ BEGIN
         'worker_recovery', 'worker_evidence_verifier',
         'authorization_function_owner', 'principal_admin', 'verifier_grant_admin', 'provider_trust_admin',
         'permit_command_owner', 'permit_command_issuer', 'gateway_reservation_owner', 'gateway_reservation_runtime',
-        'trusted_request_owner', 'trusted_snapshot_producer', 'trusted_request_compiler'
+        'trusted_request_owner', 'trusted_snapshot_producer', 'trusted_request_compiler',
+        'execution_authority_owner', 'execution_authority_reader',
+        'execution_authority_publication_owner', 'execution_authority_publisher',
+        'execution_approval_owner', 'execution_approver',
+        'execution_decision_owner', 'execution_decider',
+        'execution_proof_key_owner', 'execution_proof_issuer', 'execution_proof_verifier',
+        'execution_proof_key_admin', 'execution_proof_owner', 'execution_consumption_owner',
+        'isolated_dispatch_owner', 'isolated_execution_sender'
     ]::name[] LOOP
         IF NOT EXISTS (SELECT 1 FROM pg_catalog.pg_roles WHERE rolname = role_name) THEN
             EXECUTE pg_catalog.format(
@@ -189,4 +196,44 @@ GRANT trusted_request_owner TO app_migrator WITH INHERIT FALSE, SET TRUE;
 CREATE SCHEMA IF NOT EXISTS trusted_request_api AUTHORIZATION trusted_request_owner;
 REVOKE ALL ON SCHEMA trusted_request_api FROM PUBLIC;
 GRANT USAGE ON SCHEMA trusted_request_api TO trusted_snapshot_producer, trusted_request_compiler;
+GRANT USAGE ON SCHEMA public TO execution_authority_owner;
+GRANT execution_authority_owner TO app_migrator WITH INHERIT FALSE, SET TRUE;
+CREATE SCHEMA IF NOT EXISTS execution_authority_api AUTHORIZATION execution_authority_owner;
+REVOKE ALL ON SCHEMA execution_authority_api FROM PUBLIC;
+GRANT USAGE ON SCHEMA execution_authority_api TO execution_authority_reader;
+GRANT USAGE ON SCHEMA public TO execution_authority_publication_owner;
+GRANT execution_authority_publication_owner TO app_migrator WITH INHERIT FALSE, SET TRUE;
+CREATE SCHEMA IF NOT EXISTS authority_publication_api AUTHORIZATION execution_authority_publication_owner;
+REVOKE ALL ON SCHEMA authority_publication_api FROM PUBLIC;
+GRANT USAGE ON SCHEMA authority_publication_api TO execution_authority_publisher;
+GRANT USAGE ON SCHEMA public TO execution_approval_owner;
+GRANT execution_approval_owner TO app_migrator WITH INHERIT FALSE, SET TRUE;
+CREATE SCHEMA IF NOT EXISTS execution_approval_api AUTHORIZATION execution_approval_owner;
+REVOKE ALL ON SCHEMA execution_approval_api FROM PUBLIC;
+GRANT USAGE ON SCHEMA execution_approval_api TO execution_approver;
+GRANT USAGE ON SCHEMA public TO execution_decision_owner;
+GRANT execution_decision_owner TO app_migrator WITH INHERIT FALSE, SET TRUE;
+CREATE SCHEMA IF NOT EXISTS execution_decision_api AUTHORIZATION execution_decision_owner;
+REVOKE ALL ON SCHEMA execution_decision_api FROM PUBLIC;
+GRANT USAGE ON SCHEMA execution_decision_api TO execution_decider;
+GRANT USAGE ON SCHEMA public TO execution_proof_key_owner;
+GRANT execution_proof_key_owner TO app_migrator WITH INHERIT FALSE, SET TRUE;
+CREATE SCHEMA IF NOT EXISTS execution_proof_key_api AUTHORIZATION execution_proof_key_owner;
+REVOKE ALL ON SCHEMA execution_proof_key_api FROM PUBLIC;
+GRANT USAGE ON SCHEMA execution_proof_key_api TO execution_proof_verifier, execution_proof_key_admin;
+GRANT USAGE ON SCHEMA public TO execution_proof_owner;
+GRANT execution_proof_owner TO app_migrator WITH INHERIT FALSE, SET TRUE;
+CREATE SCHEMA IF NOT EXISTS execution_proof_api AUTHORIZATION execution_proof_owner;
+REVOKE ALL ON SCHEMA execution_proof_api FROM PUBLIC;
+GRANT USAGE ON SCHEMA execution_proof_api TO execution_proof_issuer, execution_proof_verifier, execution_proof_key_admin;
+GRANT USAGE ON SCHEMA public TO execution_consumption_owner;
+GRANT execution_consumption_owner TO app_migrator WITH INHERIT FALSE, SET TRUE;
+CREATE SCHEMA IF NOT EXISTS execution_consumption_api AUTHORIZATION execution_consumption_owner;
+REVOKE ALL ON SCHEMA execution_consumption_api FROM PUBLIC;
+GRANT USAGE ON SCHEMA execution_consumption_api TO gateway_reservation_runtime;
+GRANT USAGE ON SCHEMA public TO isolated_dispatch_owner;
+GRANT isolated_dispatch_owner TO app_migrator WITH INHERIT FALSE, SET TRUE;
+CREATE SCHEMA IF NOT EXISTS isolated_dispatch_api AUTHORIZATION isolated_dispatch_owner;
+REVOKE ALL ON SCHEMA isolated_dispatch_api FROM PUBLIC;
+GRANT USAGE ON SCHEMA isolated_dispatch_api TO isolated_execution_sender, gateway_reservation_runtime;
 COMMIT;

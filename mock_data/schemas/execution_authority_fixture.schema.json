@@ -1,0 +1,65 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["fixture_id", "version", "budget", "approver_role", "requester_role", "booking", "quote", "policy"],
+  "properties": {
+    "fixture_id": {"const": "travel.isolated.execution-authority.v1"},
+    "version": {"const": 1},
+    "approver_role": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["role"],
+      "properties": {"role": {"const": "TRAVEL_APPROVER"}}
+    },
+    "requester_role": {"const": {"role": "TRAVEL_REQUESTER"}},
+    "booking": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["amount_minor", "currency", "offer_id", "quote_version", "operation_key"],
+      "properties": {
+        "amount_minor": {"type": "integer", "minimum": 1},
+        "currency": {"const": "CNY"},
+        "offer_id": {"type": "string", "minLength": 1},
+        "quote_version": {"type": "integer", "minimum": 1},
+        "operation_key": {"type": "string", "minLength": 1}
+      }
+    },
+    "quote": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["provider_account", "connector_id", "connector_version", "request_digest", "amount_minor", "quote_version", "currency"],
+      "properties": {
+        "provider_account": {"type": "string", "minLength": 1},
+        "connector_id": {"type": "string", "minLength": 1},
+        "connector_version": {"type": "string", "minLength": 1},
+        "request_digest": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "quote_version": {"type": "integer", "minimum": 1},
+        "amount_minor": {"type": "integer", "minimum": 1},
+        "currency": {"const": "CNY"}
+      }
+    },
+    "policy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["operation", "provider_account", "connector_id", "connector_version", "max_minor", "currency"],
+      "properties": {
+        "operation": {"const": "BOOK_FLIGHT"},
+        "provider_account": {"type": "string", "minLength": 1},
+        "connector_id": {"type": "string", "minLength": 1},
+        "connector_version": {"type": "string", "minLength": 1},
+        "max_minor": {"type": "integer", "minimum": 1},
+        "currency": {"const": "CNY"}
+      }
+    },
+    "budget": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["available_minor", "currency"],
+      "properties": {
+        "available_minor": {"type": "integer", "minimum": 0},
+        "currency": {"const": "CNY"}
+      }
+    }
+  }
+}

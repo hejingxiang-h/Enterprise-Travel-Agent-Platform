@@ -8,6 +8,7 @@ from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.workers.idempotency_contracts import OperationContract, RequestFingerprinter
+from app.workers.isolated_booking_request import compile_flight_booking, verify_booking_original
 from app.workers.trusted_request import (
     ConnectorBinding,
     ImmutableObjectStore,
@@ -47,7 +48,10 @@ class TrustedRequestRepository:
     ) -> UUID:
         """重算原始对象的双历史指纹，然后由库内再次约束版本及归属。"""
         raw = read_verified(self._store, target.tenant, target.object_ref)
-        digest = verify_original(raw, contract, fingerprinter, intent, registry)
+        verify = (
+            verify_booking_original if contract.operation_type == "BOOK_FLIGHT" else verify_original
+        )
+        digest = verify(raw, contract, fingerprinter, intent, registry)
         return await self._session.scalar(
             text(
                 "SELECT trusted_request_api.register_snapshot(:tenant,:task,:ledger,:snapshot,"
@@ -80,7 +84,12 @@ class TrustedRequestRepository:
     ) -> UUID:
         """先核验对象版本、编译与写入对象，再登记库内固定目录版本。"""
         raw = read_verified(self._store, target.tenant, target.object_ref)
-        compiled = compile_mock_travel(raw, target.tenant, target.snapshot, binding)
+        compile_request = (
+            compile_flight_booking
+            if binding.connector_id == "mock-flight-booking"
+            else compile_mock_travel
+        )
+        compiled = compile_request(raw, target.tenant, target.snapshot, binding)
         ref = self._store.write_version(target.tenant, compiled.wire)
         if ref != f"sha256:{compiled.request_digest.hex()}":
             raise RequestIntegrityError("Artifact object reference mismatch")

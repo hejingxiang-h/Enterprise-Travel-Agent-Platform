@@ -226,6 +226,123 @@ async def test_real_trusted_roles_and_immutable_registration(trusted_case):
             await engine.dispose()
 
 
+@pytest.mark.parametrize(
+    "different_content", [False, True], ids=["same-content", "different-content"]
+)
+async def test_two_compiler_logins_compete_for_same_artifact(trusted_case, different_content):
+    """两个真实编译者竞争时保留首个登记身份和请求字节摘要。"""
+    target, _, _, mac, producer, compiler = trusted_case
+    context = "SELECT set_config('app.tenant_id',$1,true)"
+    async with connect_as(producer) as db, db.transaction():
+        await db.execute(context, str(target.tenant))
+        await db.fetchval(
+            "SELECT trusted_request_api.register_snapshot($1,$2,$3,$4,1,$5,$6,$7,$7,'v1',"
+            "1::smallint,1::smallint,1::smallint,1::smallint)",
+            target.tenant,
+            target.task,
+            target.ledger,
+            target.snapshot,
+            target.object_ref,
+            bytes.fromhex(target.object_ref[7:]),
+            mac,
+        )
+    async with connect_as("postgres") as db, db.transaction():
+        competitor = await _unique_login(db, "trusted_request_compiler")
+        # 同内容时，两条 LOGIN 模拟同一可信编译服务的独立连接身份。
+        await db.execute(
+            """INSERT INTO public.worker_request_producer_scopes
+               SELECT tenant_id,$2,task_id,capability,producer_id,expires_at,revoked_at
+               FROM public.worker_request_producer_scopes WHERE login_name=$1""",
+            compiler,
+            competitor,
+        )
+
+    artifact = uuid4()
+    compiled = compile_mock_travel(_RAW, target.tenant, target.snapshot, _BINDING)
+    source = bytes.fromhex(target.object_ref[7:])
+    competing_digest = hashlib.sha256(compiled.wire + b" ").digest()
+    # 构造可通过信封格式校验的不同请求，确保拒绝来自持久幂等约束。
+    envelope = json.dumps(
+        [
+            "travel-artifact-envelope-v1",
+            str(target.tenant),
+            str(target.snapshot),
+            source.hex(),
+            _BINDING.connector_id,
+            _BINDING.version,
+            _BUILD.hex(),
+            _BINDING.provider,
+            _BINDING.account_ref,
+            _BINDING.operation_type,
+            competing_digest.hex(),
+        ],
+        separators=(",", ":"),
+    ).encode()
+    statement = (
+        "SELECT trusted_request_api.register_artifact($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,"
+        "$11,$12,$13,$14)"
+    )
+    args = (
+        target.tenant,
+        target.task,
+        target.ledger,
+        target.snapshot,
+        artifact,
+        _BINDING.connector_id,
+        _BINDING.version,
+        _BINDING.provider,
+        _BINDING.account_ref,
+        _BINDING.operation_type,
+        _BUILD,
+    )
+    original = (compiled.request_digest, compiled.envelope_digest, source)
+    competing = (competing_digest, hashlib.sha256(envelope).digest(), source)
+    async with (
+        connect_as(compiler) as first,
+        connect_as(competitor) as second,
+        connect_as("postgres") as observer,
+    ):
+        pending = None
+        async with second.transaction():
+            await second.execute(context, str(target.tenant))
+            try:
+                async with first.transaction():
+                    await first.execute(context, str(target.tenant))
+                    assert await first.fetchval(statement, *args, *original) == artifact
+
+                    # 保存点允许在冲突后继续检查同一个连接的事务状态。
+                    async def register_competitor():
+                        async with second.transaction():
+                            return await second.fetchval(
+                                statement, *args, *(competing if different_content else original)
+                            )
+
+                    pending = asyncio.create_task(register_competitor())
+                    async with asyncio.timeout(1.5):
+                        while first.get_server_pid() not in await observer.fetchval(
+                            "SELECT pg_blocking_pids($1)", second.get_server_pid()
+                        ):
+                            await asyncio.sleep(0.01)
+                    print("Verified PostgreSQL blocking between independent compiler LOGINs")
+                if different_content:
+                    with pytest.raises(asyncpg.UniqueViolationError) as conflict:
+                        await pending
+                    assert conflict.value.sqlstate == "23505"
+                else:
+                    assert await pending == artifact
+            finally:
+                if pending is not None and not pending.done():
+                    pending.cancel()
+                    await asyncio.gather(pending, return_exceptions=True)
+        rows = await observer.fetch(
+            "SELECT request_digest,envelope_digest FROM public.compiled_provider_requests "
+            "WHERE tenant_id=$1 AND snapshot_id=$2",
+            target.tenant,
+            target.snapshot,
+        )
+        assert [tuple(row) for row in rows] == [original[:2]]
+
+
 async def test_same_snapshot_real_connection_competition(trusted_case):
     target, _, _, mac, producer, _ = trusted_case
     statement = (

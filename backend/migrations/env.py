@@ -10,7 +10,14 @@ from sqlalchemy.ext.asyncio import create_async_engine
 import app.harness.models  # noqa: F401
 import app.harness.outbox  # noqa: F401
 import app.harness.publish_attempt  # noqa: F401
+import app.workers.execution_approval_models  # noqa: F401
+import app.workers.execution_authority_models  # noqa: F401
+import app.workers.execution_consumption_models  # noqa: F401
+import app.workers.execution_decision_models  # noqa: F401
+import app.workers.execution_proof_key_models  # noqa: F401
+import app.workers.execution_proof_models  # noqa: F401
 import app.workers.idempotency_models  # noqa: F401
+import app.workers.isolated_dispatch_models  # noqa: F401
 import app.workers.operation_intent_models  # noqa: F401
 import app.workers.permit_command_models  # noqa: F401
 import app.workers.receipt_models  # noqa: F401
